@@ -18,6 +18,18 @@ subprojects {
 subprojects {
     project.evaluationDependsOn(":app")
 }
+subprojects {
+    val pinNdk: Project.() -> Unit = {
+        extensions.findByType(com.android.build.gradle.BaseExtension::class.java)?.let {
+            it.ndkVersion = "30.0.16248370"
+        }
+    }
+    if (state.executed) {
+        pinNdk()
+    } else {
+        afterEvaluate { pinNdk() }
+    }
+}
 
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)

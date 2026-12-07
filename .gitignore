@@ -55,3 +55,4 @@ android/key.properties
 *.jks
 *.keystore
 build/symbols/
+supabase/.temp/
