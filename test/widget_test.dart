@@ -2,7 +2,18 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zuno/core/utils/app_bootstrap.dart';
+import 'package:zuno/data/database/zuno_database.dart';
+import 'package:zuno/data/sync/sync_engine.dart';
 import 'package:zuno/main.dart';
+
+final class _FakeSyncEngine extends SyncEngine {
+  @override
+  SyncStatus build() => const SyncStatus(phase: SyncPhase.synced, pendingCount: 0);
+
+  @override
+  Future<void> flushOutbox() async {}
+}
 
 void main() {
   setUp(() {
@@ -12,7 +23,24 @@ void main() {
   testWidgets('launch sequence completes and navigates into user shell', (
     tester,
   ) async {
-    await tester.pumpWidget(const ProviderScope(child: ZunoApp()));
+    final db = ZunoDatabase.inMemory();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          zunoDatabaseProvider.overrideWithValue(db),
+          syncEngineProvider.overrideWith(_FakeSyncEngine.new),
+          bootstrapProvider.overrideWith(
+            (ref) async => const BootstrapResult(
+              isFirstLaunch: true,
+              initialRoute: '/today',
+              envConfigured: false,
+            ),
+          ),
+        ],
+        child: const ZunoApp(),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 100));
 
     // Advance past full first-launch sequence (3.8s) and page transition.
@@ -25,16 +53,6 @@ void main() {
     expect(find.text('STATS'), findsOneWidget);
     expect(find.text('COACH'), findsOneWidget);
 
-    // Switch bottom navigation branch.
-    await tester.tap(find.text('PLAN'));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(
-      find.text(
-        'Split picker, day editor, and muscle browser land in Phase 4.',
-      ),
-      findsOneWidget,
-    );
-
     // Open Settings and toggle Light theme.
     await tester.tap(find.byKey(const Key('zuno_settings_button')));
     await tester.pump();
@@ -43,18 +61,39 @@ void main() {
     await tester.tap(find.text('Light'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(db.close);
   });
 
   testWidgets('launch sequence honors system reduce motion', (tester) async {
+    final db = ZunoDatabase.inMemory();
+
     await tester.pumpWidget(
-      const MediaQuery(
-        data: MediaQueryData(disableAnimations: true),
-        child: ProviderScope(child: ZunoApp()),
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: ProviderScope(
+          overrides: [
+            zunoDatabaseProvider.overrideWithValue(db),
+            syncEngineProvider.overrideWith(_FakeSyncEngine.new),
+            bootstrapProvider.overrideWith(
+              (ref) async => const BootstrapResult(
+                isFirstLaunch: true,
+                initialRoute: '/today',
+                envConfigured: false,
+              ),
+            ),
+          ],
+          child: const ZunoApp(),
+        ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('TODAY'), findsAtLeastNWidgets(1));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(db.close);
   });
 }

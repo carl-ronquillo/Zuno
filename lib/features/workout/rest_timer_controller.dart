@@ -1,0 +1,191 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_overlay_window/flutter_overlay_window.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zuno/domain/rest_timer_state.dart';
+
+const String _kTimerEndMsKey = 'zuno.rest_timer.end_ms';
+const String _kTimerDurationKey = 'zuno.rest_timer.duration_sec';
+const String _kTimerVibrateKey = 'zuno.rest_timer.vibrate';
+
+final restTimerProvider = NotifierProvider<RestTimerController, RestTimerState>(
+  RestTimerController.new,
+);
+
+/// Manages timestamp-based rest countdown, Android floating overlay lifecycle,
+/// and ongoing notification fallback if overlay permission is denied.
+final class RestTimerController extends Notifier<RestTimerState> {
+  final FlutterLocalNotificationsPlugin _notifications =
+      FlutterLocalNotificationsPlugin();
+  StreamSubscription<Object?>? _overlaySub;
+  bool _notificationsReady = false;
+  bool _vibrateOnZero = false;
+
+  @override
+  RestTimerState build() {
+    unawaited(_restorePersisted());
+    if (Platform.isAndroid) {
+      _overlaySub = FlutterOverlayWindow.overlayListener.listen((event) {
+        if (event == 'skip_rest') {
+          unawaited(skip());
+        } else if (event == 'return_to_app') {
+          unawaited(hideOverlay());
+        }
+      });
+      ref.onDispose(() {
+        unawaited(_overlaySub?.cancel() ?? Future<void>.value());
+      });
+    }
+    return const RestTimerState.idle();
+  }
+
+  Future<void> _restorePersisted() async {
+    final prefs = await SharedPreferences.getInstance();
+    final endMs = prefs.getInt(_kTimerEndMsKey) ?? 0;
+    final dur = prefs.getInt(_kTimerDurationKey) ?? 180;
+    _vibrateOnZero = prefs.getBool(_kTimerVibrateKey) ?? false;
+    if (endMs > DateTime.now().millisecondsSinceEpoch) {
+      state = RestTimerState(
+        isActive: true,
+        totalDurationSec: dur,
+        endEpochMs: endMs,
+      );
+    }
+  }
+
+  Future<void> setVibrateOnZero(bool enabled) async {
+    _vibrateOnZero = enabled;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kTimerVibrateKey, enabled);
+  }
+
+  Future<void> start({
+    required int durationSec,
+    String? exerciseSlug,
+    String? exerciseName,
+  }) async {
+    final next = RestTimerState.start(
+      durationSec: durationSec,
+      now: DateTime.now(),
+      exerciseSlug: exerciseSlug,
+      exerciseName: exerciseName,
+    );
+    state = next;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_kTimerEndMsKey, next.endEpochMs);
+    await prefs.setInt(_kTimerDurationKey, next.totalDurationSec);
+  }
+
+  Future<void> adjust(int deltaSeconds) async {
+    final next = state.adjust(deltaSeconds, DateTime.now());
+    state = next;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_kTimerEndMsKey, next.endEpochMs);
+    if (Platform.isAndroid && await FlutterOverlayWindow.isActive()) {
+      await FlutterOverlayWindow.shareData(next.endEpochMs);
+    }
+  }
+
+  Future<void> skip() async {
+    state = const RestTimerState.idle();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_kTimerEndMsKey);
+    await hideOverlay();
+    await _cancelFallbackNotification();
+  }
+
+  Future<bool> hasOverlayPermission() async {
+    if (!Platform.isAndroid) return false;
+    try {
+      return await FlutterOverlayWindow.isPermissionGranted();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> requestOverlayPermission() async {
+    if (!Platform.isAndroid) return false;
+    try {
+      return (await FlutterOverlayWindow.requestPermission()) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Called when app goes to background during an active rest timer.
+  Future<void> onAppBackgrounded() async {
+    if (!state.isActive || !Platform.isAndroid) return;
+    final granted = await hasOverlayPermission();
+    if (granted) {
+      final alreadyActive = await FlutterOverlayWindow.isActive();
+      if (!alreadyActive) {
+        await FlutterOverlayWindow.showOverlay(
+          height: 150,
+          width: 300,
+          alignment: OverlayAlignment.topRight,
+          enableDrag: true,
+          overlayTitle: 'Zuno Rest Timer',
+          overlayContent: 'Tap to return. Long press to skip.',
+          flag: OverlayFlag.defaultFlag,
+          positionGravity: PositionGravity.auto,
+        );
+      }
+      await FlutterOverlayWindow.shareData(state.endEpochMs);
+    } else {
+      await _showFallbackNotification();
+    }
+  }
+
+  Future<void> hideOverlay() async {
+    if (!Platform.isAndroid) return;
+    try {
+      if (await FlutterOverlayWindow.isActive()) {
+        await FlutterOverlayWindow.closeOverlay();
+      }
+    } catch (_) {}
+  }
+
+  Future<void> notifyZeroIfNeeded() async {
+    if (_vibrateOnZero) {
+      await HapticFeedback.heavyImpact();
+    }
+  }
+
+  Future<void> _showFallbackNotification() async {
+    if (!Platform.isAndroid) return;
+    if (!_notificationsReady) {
+      const initSettings = InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      );
+      await _notifications.initialize(settings: initSettings);
+      _notificationsReady = true;
+    }
+    final remaining = state.remainingSeconds(DateTime.now());
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'zuno_rest_timer',
+        'Rest Timer',
+        channelDescription: 'Ongoing countdown when overlay permission is off.',
+        ongoing: true,
+        silent: true,
+        importance: Importance.low,
+        priority: Priority.low,
+      ),
+    );
+    await _notifications.show(
+      id: 4101,
+      title: 'Zuno Rest Timer',
+      body: 'Rest remaining: ${RestTimerState.formatMmSs(remaining)}',
+      notificationDetails: details,
+    );
+  }
+
+  Future<void> _cancelFallbackNotification() async {
+    if (!Platform.isAndroid || !_notificationsReady) return;
+    await _notifications.cancel(id: 4101);
+  }
+}

@@ -8,6 +8,7 @@ import 'package:zuno/core/motion/zuno_motion.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 import 'package:zuno/core/utils/app_bootstrap.dart';
 import 'package:zuno/core/widgets/dot_matrix_painter.dart';
+import 'package:zuno/core/widgets/uno_mascot.dart';
 import 'package:zuno/features/splash/launch_timeline.dart';
 
 /// Hero launch sequence from docs/spec/03-design.md.
@@ -236,9 +237,24 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
               const SizedBox(height: ZunoSpacing.s24),
               Opacity(
                 opacity: frame.wordmarkOpacity,
-                child: Text(
-                  frame.wordmarkText,
-                  style: ZunoTextStyles.displayLarge(colors.text),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      frame.wordmarkText,
+                      style: ZunoTextStyles.displayLarge(colors.text),
+                    ),
+                    if (_controller.value >= 0.76) ...<Widget>[
+                      const SizedBox(width: ZunoSpacing.s12),
+                      UnoMascot(
+                        expression: _controller.value < 0.84
+                            ? UnoExpression.blink
+                            : UnoExpression.idle,
+                        size: 36,
+                        autoBlink: false,
+                      ),
+                    ],
+                  ],
                 ),
               ),
               const SizedBox(height: ZunoSpacing.s8),

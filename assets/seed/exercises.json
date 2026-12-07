@@ -1,0 +1,4316 @@
+[
+  {
+    "slug": "pec-deck",
+    "name": "Pec Deck",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "front_delts"
+    ],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Set seat so handles line up with mid-chest",
+      "Keep scapulae pinned to pad and arc elbows together"
+    ],
+    "common_mistakes": [
+      "Rolling shoulders forward at lockout",
+      "Bouncing the stack at the stretch"
+    ],
+    "evidence_note": "Stable resistance profile through horizontal adduction with high pec tension.",
+    "traditional_note": "Staple pre-exhaust or finisher for clean chest contraction without joint fatigue.",
+    "swap_alternative_slugs": [
+      "cable-fly-mid",
+      "dumbbell-fly"
+    ]
+  },
+  {
+    "slug": "incline-dumbbell-press",
+    "name": "Incline Dumbbell Press",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "front_delts",
+      "triceps"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Set bench to 15 to 30 degrees",
+      "Lower dumbbells to upper chest with elbows at 45 degrees"
+    ],
+    "common_mistakes": [
+      "Setting bench too steep so front delts take over",
+      "Flaring elbows to 90 degrees"
+    ],
+    "evidence_note": "30-degree incline biases clavicular pec fibers while allowing deep humeral stretch.",
+    "traditional_note": "Go-to upper chest builder that lets wrists track naturally.",
+    "swap_alternative_slugs": [
+      "incline-barbell-press",
+      "incline-machine-press"
+    ]
+  },
+  {
+    "slug": "flat-barbell-bench-press",
+    "name": "Flat Barbell Bench Press",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "front_delts",
+      "triceps"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 5,
+    "default_rep_max": 10,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Retract shoulder blades, drive feet into floor",
+      "Touch lower sternum and press slightly back toward rack"
+    ],
+    "common_mistakes": [
+      "Bouncing bar off sternum",
+      "Lifting hips off the bench"
+    ],
+    "evidence_note": "High mechanical tension and easy micro-loading make it a strong horizontal press benchmark.",
+    "traditional_note": "Classic strength anchor; control the descent for pec hypertrophy.",
+    "swap_alternative_slugs": [
+      "flat-dumbbell-press",
+      "machine-chest-press"
+    ]
+  },
+  {
+    "slug": "flat-dumbbell-press",
+    "name": "Flat Dumbbell Press",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "front_delts",
+      "triceps"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Plant feet firmly and keep slight arch",
+      "Sink bells deep beside chest before pressing cleanly"
+    ],
+    "common_mistakes": [
+      "Clanking bells together and losing tension",
+      "Cutting bottom range short"
+    ],
+    "evidence_note": "Greater stretched-position range of motion than a fixed bar.",
+    "traditional_note": "Balances left-right strength gaps and spares cranky shoulders.",
+    "swap_alternative_slugs": [
+      "flat-barbell-bench-press",
+      "machine-chest-press"
+    ]
+  },
+  {
+    "slug": "machine-chest-press",
+    "name": "Machine Chest Press",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "front_delts",
+      "triceps"
+    ],
+    "equipment": "machine",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Adjust seat so grips align with mid-chest",
+      "Drive handles smoothly without shrugging"
+    ],
+    "common_mistakes": [
+      "Losing back contact with pad",
+      "Half-repping heavy stacks"
+    ],
+    "evidence_note": "External stability allows high motor unit recruitment close to failure safely.",
+    "traditional_note": "Great when training solo without a spotter.",
+    "swap_alternative_slugs": [
+      "flat-dumbbell-press",
+      "flat-barbell-bench-press"
+    ]
+  },
+  {
+    "slug": "incline-barbell-press",
+    "name": "Incline Barbell Press",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "front_delts",
+      "triceps"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 6,
+    "default_rep_max": 10,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Grip slightly wider than shoulders",
+      "Lower bar cleanly to upper chest under control"
+    ],
+    "common_mistakes": [
+      "Flaring elbows hard",
+      "Excessive lower-back arch turning it flat"
+    ],
+    "evidence_note": "Heavy progressive loading for clavicular head of pectoralis major.",
+    "traditional_note": "Old-school upper-shelf builder.",
+    "swap_alternative_slugs": [
+      "incline-dumbbell-press",
+      "incline-smith-press"
+    ]
+  },
+  {
+    "slug": "incline-smith-press",
+    "name": "Incline Smith Press",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "front_delts",
+      "triceps"
+    ],
+    "equipment": "smith",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Align upper chest directly under bar path",
+      "Pause briefly near chest before driving up"
+    ],
+    "common_mistakes": [
+      "Placing bench too far forward",
+      "Locking out hard every rep"
+    ],
+    "evidence_note": "Fixed bar path eliminates stabilization demand for maximal pec stimulus.",
+    "traditional_note": "Bodybuilder favorite for pushing hard sets safely to 0-1 RIR.",
+    "swap_alternative_slugs": [
+      "incline-dumbbell-press",
+      "incline-machine-press"
+    ]
+  },
+  {
+    "slug": "incline-machine-press",
+    "name": "Incline Machine Press",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "front_delts",
+      "triceps"
+    ],
+    "equipment": "machine",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Keep chest proud into the pad",
+      "Control the negative to full stretch"
+    ],
+    "common_mistakes": [
+      "Letting shoulders roll forward",
+      "Rushing eccentric"
+    ],
+    "evidence_note": "Converging arms match natural pec line of pull.",
+    "traditional_note": "Reliable heavy upper chest swap when dumbbells are busy.",
+    "swap_alternative_slugs": [
+      "incline-dumbbell-press",
+      "incline-smith-press"
+    ]
+  },
+  {
+    "slug": "cable-fly-mid",
+    "name": "Seated Cable Fly",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "front_delts"
+    ],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Set pulleys at shoulder height",
+      "Squeeze palms together in a wide hug arc"
+    ],
+    "common_mistakes": [
+      "Turning fly into a press",
+      "Using torso momentum"
+    ],
+    "evidence_note": "Constant cable tension across both lengthened and shortened ranges.",
+    "traditional_note": "Clean pump movement for finishing chest work.",
+    "swap_alternative_slugs": [
+      "pec-deck",
+      "cable-fly-low-to-high"
+    ]
+  },
+  {
+    "slug": "cable-fly-high-to-low",
+    "name": "High-to-Low Cable Crossover",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "front_delts"
+    ],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Lean forward slightly with braced core",
+      "Bring hands down and together in front of hips"
+    ],
+    "common_mistakes": [
+      "Bending elbows too far",
+      "Swinging upper body"
+    ],
+    "evidence_note": "Aligns cable path with lower costal pec fibers.",
+    "traditional_note": "Targets lower chest sweep cleanly.",
+    "swap_alternative_slugs": [
+      "chest-dip",
+      "decline-dumbbell-press"
+    ]
+  },
+  {
+    "slug": "cable-fly-low-to-high",
+    "name": "Low-to-High Cable Fly",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "front_delts"
+    ],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Step slightly ahead of pulleys",
+      "Sweep arms up and inward to upper chest height"
+    ],
+    "common_mistakes": [
+      "Shrugging traps",
+      "Bending wrists backward"
+    ],
+    "evidence_note": "Follows upper clavicular fiber orientation in adduction plus flexion.",
+    "traditional_note": "Strong upper-chest isolation finisher.",
+    "swap_alternative_slugs": [
+      "incline-dumbbell-press",
+      "pec-deck"
+    ]
+  },
+  {
+    "slug": "chest-dip",
+    "name": "Weighted Chest Dip",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "triceps",
+      "front_delts"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "compound",
+    "default_rep_min": 6,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Lean torso forward 20 to 30 degrees",
+      "Descend until shoulders sit slightly below elbows"
+    ],
+    "common_mistakes": [
+      "Staying upright and shifting load to triceps",
+      "Dropping too fast into shoulder capsule"
+    ],
+    "evidence_note": "Deep stretched-position stimulus for lower and sternal pec fibers.",
+    "traditional_note": "Upper-body squat when loaded progressively with a dip belt.",
+    "swap_alternative_slugs": [
+      "decline-machine-press",
+      "cable-fly-high-to-low"
+    ]
+  },
+  {
+    "slug": "decline-dumbbell-press",
+    "name": "Decline Dumbbell Press",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "triceps"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Lock ankles securely",
+      "Lower bells to lower chest edge and press straight up"
+    ],
+    "common_mistakes": [
+      "Bouncing out of bottom",
+      "Excessive decline angle"
+    ],
+    "evidence_note": "Strong sternocostal pec leverage with less anterior delt stress.",
+    "traditional_note": "Good alternative if flat bench irritates shoulders.",
+    "swap_alternative_slugs": [
+      "chest-dip",
+      "flat-dumbbell-press"
+    ]
+  },
+  {
+    "slug": "decline-machine-press",
+    "name": "Decline Plate-Loaded Press",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "triceps"
+    ],
+    "equipment": "machine",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Keep ribcage up and shoulders depressed",
+      "Drive smoothly through mid-range"
+    ],
+    "common_mistakes": [
+      "Lifting glutes off seat",
+      "Short-stroking top half"
+    ],
+    "evidence_note": "Stable downward press vector for lower chest.",
+    "traditional_note": "Heavy lower-chest option without setup hassle.",
+    "swap_alternative_slugs": [
+      "chest-dip",
+      "cable-fly-high-to-low"
+    ]
+  },
+  {
+    "slug": "dumbbell-fly",
+    "name": "Flat Dumbbell Fly",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "front_delts"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Maintain a soft locked elbow bend",
+      "Open arms wide until a deep chest stretch"
+    ],
+    "common_mistakes": [
+      "Dropping bells below safe shoulder depth",
+      "Touching bells at top where tension is zero"
+    ],
+    "evidence_note": "Peak torque occurs at the stretched bottom position.",
+    "traditional_note": "Old-school stretch movement; stop short of vertical to keep tension.",
+    "swap_alternative_slugs": [
+      "pec-deck",
+      "cable-fly-mid"
+    ]
+  },
+  {
+    "slug": "push-up-weighted",
+    "name": "Deficit Push-Up",
+    "primary_muscle": "chest",
+    "secondary_muscles": [
+      "triceps",
+      "front_delts"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "compound",
+    "default_rep_min": 10,
+    "default_rep_max": 20,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Hands on push-up handles or plates for extra depth",
+      "Keep body rigid from heels to head"
+    ],
+    "common_mistakes": [
+      "Sagging hips",
+      "Flaring elbows straight out"
+    ],
+    "evidence_note": "Allows natural scapular upward rotation and deep pec stretch.",
+    "traditional_note": "Reliable home or travel pressing staple.",
+    "swap_alternative_slugs": [
+      "flat-dumbbell-press",
+      "machine-chest-press"
+    ]
+  },
+  {
+    "slug": "lat-pulldown-wide",
+    "name": "Wide-Grip Lat Pulldown",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "biceps",
+      "rear_delts"
+    ],
+    "equipment": "cable",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Lock thighs under pad, slight chest lift",
+      "Drive elbows down toward hips until bar reaches collarbone"
+    ],
+    "common_mistakes": [
+      "Leaning far back and turning it into a row",
+      "Pulling with wrists instead of elbows"
+    ],
+    "evidence_note": "Frontal-plane vertical pull targeting upper lats and teres major.",
+    "traditional_note": "Gym staple for building back width.",
+    "swap_alternative_slugs": [
+      "pull-up",
+      "neutral-lat-pulldown"
+    ]
+  },
+  {
+    "slug": "neutral-lat-pulldown",
+    "name": "Neutral-Grip Lat Pulldown",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "biceps",
+      "forearms"
+    ],
+    "equipment": "cable",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Use shoulder-width neutral MAG or D-handle attachment",
+      "Pull elbows tight past ribs"
+    ],
+    "common_mistakes": [
+      "Rounding shoulders at the bottom",
+      "Jerking weight off the stack"
+    ],
+    "evidence_note": "Sagittal shoulder extension lines up directly with lower and mid lat fibers.",
+    "traditional_note": "Easier on wrists and elbows while hitting lats hard.",
+    "swap_alternative_slugs": [
+      "lat-pulldown-wide",
+      "single-arm-cable-pulldown"
+    ]
+  },
+  {
+    "slug": "pull-up",
+    "name": "Weighted Pull-Up",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "biceps",
+      "forearms"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "compound",
+    "default_rep_min": 6,
+    "default_rep_max": 10,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Start from a controlled dead hang",
+      "Pull chest toward bar without kipping"
+    ],
+    "common_mistakes": [
+      "Cutting bottom third of rep",
+      "Craining chin over bar"
+    ],
+    "evidence_note": "High lat and brachialis recruitment across full shoulder flexion.",
+    "traditional_note": "Gold-standard measure of relative upper-body pulling strength.",
+    "swap_alternative_slugs": [
+      "lat-pulldown-wide",
+      "chin-up"
+    ]
+  },
+  {
+    "slug": "chin-up",
+    "name": "Weighted Chin-Up",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "biceps",
+      "forearms"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "compound",
+    "default_rep_min": 6,
+    "default_rep_max": 10,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Supinated shoulder-width grip",
+      "Drive elbows down and back, lower to full stretch"
+    ],
+    "common_mistakes": [
+      "Swinging legs",
+      "Shortening extension at bottom"
+    ],
+    "evidence_note": "Strong dual stimulus for lats and biceps in shoulder extension.",
+    "traditional_note": "Classic mass builder for both back and arms.",
+    "swap_alternative_slugs": [
+      "pull-up",
+      "neutral-lat-pulldown"
+    ]
+  },
+  {
+    "slug": "chest-supported-row",
+    "name": "Chest-Supported T-Bar Row",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "rear_delts",
+      "biceps"
+    ],
+    "equipment": "machine",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Plant chest firmly into pad",
+      "Let shoulder blades protract on stretch, then squeeze back hard"
+    ],
+    "common_mistakes": [
+      "Lifting chest off pad to heave weight",
+      "Shrugging traps up"
+    ],
+    "evidence_note": "Removes lower-back fatigue so upper back and traps can be pushed near failure.",
+    "traditional_note": "Top-tier thickness builder for mid-back and rhomboids.",
+    "swap_alternative_slugs": [
+      "chest-supported-db-row",
+      "seated-cable-row"
+    ]
+  },
+  {
+    "slug": "barbell-row",
+    "name": "Barbell Bent-Over Row",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "rear_delts",
+      "biceps",
+      "hamstrings"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 6,
+    "default_rep_max": 10,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Hinge torso to 30 to 45 degrees with braced trunk",
+      "Pull bar to lower ribs and control descent"
+    ],
+    "common_mistakes": [
+      "Standing nearly upright and shrugging",
+      "Rounding lumbar spine"
+    ],
+    "evidence_note": "Heavy total-back overload building spinal erectors, traps, and lats together.",
+    "traditional_note": "Foundation movement for dense back thickness.",
+    "swap_alternative_slugs": [
+      "pendlay-row",
+      "chest-supported-row"
+    ]
+  },
+  {
+    "slug": "seated-cable-row",
+    "name": "Seated Cable Row",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "biceps",
+      "rear_delts"
+    ],
+    "equipment": "cable",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Keep torso tall with slight forward stretch",
+      "Pull handle to lower abdomen while driving elbows back"
+    ],
+    "common_mistakes": [
+      "Excessive torso rocking",
+      "Pulling high toward chest with shrugged shoulders"
+    ],
+    "evidence_note": "Smooth resistance curve through horizontal pulling.",
+    "traditional_note": "Easy to adjust grip width to shift bias from lats to mid-traps.",
+    "swap_alternative_slugs": [
+      "chest-supported-row",
+      "machine-seated-row"
+    ]
+  },
+  {
+    "slug": "single-arm-dumbbell-row",
+    "name": "Single-Arm Dumbbell Row",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "biceps",
+      "rear_delts"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Brace hand on bench or rack with flat back",
+      "Sweep dumbbell back toward hip rather than straight up"
+    ],
+    "common_mistakes": [
+      "Twisting spine wildly",
+      "Using bicep curl motion"
+    ],
+    "evidence_note": "Unilateral loading fixes side imbalances and allows deep lat stretch.",
+    "traditional_note": "Gym classic for heavy lat work.",
+    "swap_alternative_slugs": [
+      "single-arm-cable-row",
+      "machine-seated-row"
+    ]
+  },
+  {
+    "slug": "machine-seated-row",
+    "name": "Plate-Loaded High/Low Row",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "biceps",
+      "rear_delts"
+    ],
+    "equipment": "machine",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Anchor chest into pad",
+      "Pull handles smoothly with full scapular glide"
+    ],
+    "common_mistakes": [
+      "Bouncing off bottom stop",
+      "Twisting torso on unilateral reps"
+    ],
+    "evidence_note": "High stability supports clean progressive overload.",
+    "traditional_note": "Ideal second row after compounds.",
+    "swap_alternative_slugs": [
+      "seated-cable-row",
+      "chest-supported-row"
+    ]
+  },
+  {
+    "slug": "straight-arm-pulldown",
+    "name": "Straight-Arm Cable Pulldown",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "triceps"
+    ],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Hinge slightly at hips with soft elbows",
+      "Sweep bar in an arc to thighs using lats"
+    ],
+    "common_mistakes": [
+      "Bending elbows into a tricep pushdown",
+      "Rounding upper back"
+    ],
+    "evidence_note": "Isolates shoulder extension without biceps becoming the limiting factor.",
+    "traditional_note": "Great mind-muscle connector for lats.",
+    "swap_alternative_slugs": [
+      "dumbbell-pullover",
+      "single-arm-cable-pulldown"
+    ]
+  },
+  {
+    "slug": "single-arm-cable-pulldown",
+    "name": "Single-Arm Iliac Lat Pulldown",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "biceps"
+    ],
+    "equipment": "cable",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Kneel or sit angled toward pulley",
+      "Drive elbow down into your side pocket"
+    ],
+    "common_mistakes": [
+      "Rotating torso away from cable",
+      "Pulling past hip line"
+    ],
+    "evidence_note": "Lines up cable vector directly with lower lat fibers.",
+    "traditional_note": "Modern hypertrophy staple for lower-lat detail.",
+    "swap_alternative_slugs": [
+      "neutral-lat-pulldown",
+      "straight-arm-pulldown"
+    ]
+  },
+  {
+    "slug": "single-arm-cable-row",
+    "name": "Single-Arm Cable Row",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "biceps"
+    ],
+    "equipment": "cable",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Keep elbow tucked close to ribs",
+      "Stretch forward with shoulder blade then pull to hip"
+    ],
+    "common_mistakes": [
+      "Yanking with torso twist",
+      "Flaring elbow wide"
+    ],
+    "evidence_note": "Constant cable tension in the lengthened lat range.",
+    "traditional_note": "Smooth substitute for heavy dumbbell rows.",
+    "swap_alternative_slugs": [
+      "single-arm-dumbbell-row",
+      "seated-cable-row"
+    ]
+  },
+  {
+    "slug": "chest-supported-db-row",
+    "name": "Chest-Supported Dumbbell Row",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "rear_delts",
+      "biceps"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Lie prone on 30-degree incline bench",
+      "Pull dumbbells toward hips or wide for upper back"
+    ],
+    "common_mistakes": [
+      "Craining neck up",
+      "Swinging weights"
+    ],
+    "evidence_note": "Zero lower-back fatigue with natural wrist freedom.",
+    "traditional_note": "Clean upper-back work on heavy leg weeks.",
+    "swap_alternative_slugs": [
+      "chest-supported-row",
+      "seated-cable-row"
+    ]
+  },
+  {
+    "slug": "pendlay-row",
+    "name": "Pendlay Row",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "rear_delts",
+      "biceps"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 5,
+    "default_rep_max": 8,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Torso parallel to floor, bar starts dead on ground every rep",
+      "Explode bar to lower chest and reset cleanly"
+    ],
+    "common_mistakes": [
+      "Rising torso up each rep",
+      "Dropping bar uncontrollably"
+    ],
+    "evidence_note": "Dead-stop reps remove stretch reflex for pure concentric back power.",
+    "traditional_note": "Great carryover to deadlift lockout and upper-back rigidity.",
+    "swap_alternative_slugs": [
+      "barbell-row",
+      "chest-supported-row"
+    ]
+  },
+  {
+    "slug": "meadows-row",
+    "name": "Meadows Row",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "rear_delts",
+      "forearms"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Stand perpendicular to landmine sleeve, staggered stance",
+      "Pull elbow high and back with straps if grip limits"
+    ],
+    "common_mistakes": [
+      "Standing too upright",
+      "Shortening the deep bottom stretch"
+    ],
+    "evidence_note": "Unique angled resistance arc loads upper back and rear delts heavily.",
+    "traditional_note": "Beloved hypertrophy variation for stubborn upper-back growth.",
+    "swap_alternative_slugs": [
+      "single-arm-dumbbell-row",
+      "chest-supported-row"
+    ]
+  },
+  {
+    "slug": "rack-pull",
+    "name": "Below-Knee Rack Pull",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "glutes",
+      "hamstrings",
+      "forearms"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 5,
+    "default_rep_max": 8,
+    "load_increment_kg": 5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Set pins just below kneecap",
+      "Brace lats hard and drive hips cleanly to lockout"
+    ],
+    "common_mistakes": [
+      "Hyperextending lower back at top",
+      "Hitching bar up thighs"
+    ],
+    "evidence_note": "High mechanical overload on spinal erectors and upper traps.",
+    "traditional_note": "Classic heavy back-density movement.",
+    "swap_alternative_slugs": [
+      "barbell-deadlift",
+      "barbell-shrug"
+    ]
+  },
+  {
+    "slug": "barbell-shrug",
+    "name": "Barbell Shrug",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "forearms"
+    ],
+    "equipment": "barbell",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Hold bar slightly wider than thighs",
+      "Elevate shoulders straight toward ears and pause 1 second"
+    ],
+    "common_mistakes": [
+      "Rolling shoulders in circles",
+      "Bending elbows to lift bar"
+    ],
+    "evidence_note": "Direct upper-trapezius elevation loading.",
+    "traditional_note": "Use straps so grip never cuts trap sets short.",
+    "swap_alternative_slugs": [
+      "dumbbell-shrug",
+      "kelso-shrug"
+    ]
+  },
+  {
+    "slug": "dumbbell-shrug",
+    "name": "Dumbbell Shrug",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "forearms"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Slight forward lean aligns traps cleanly",
+      "Pause at the peak contraction"
+    ],
+    "common_mistakes": [
+      "Bouncing hips",
+      "Rushing eccentric"
+    ],
+    "evidence_note": "Hands at sides match upper-trap fiber angle nicely.",
+    "traditional_note": "Simple, effective trap isolation.",
+    "swap_alternative_slugs": [
+      "barbell-shrug",
+      "kelso-shrug"
+    ]
+  },
+  {
+    "slug": "kelso-shrug",
+    "name": "Chest-Supported Kelso Shrug",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "rear_delts"
+    ],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Keep arms straight on a chest-supported row",
+      "Retract shoulder blades hard together and pause"
+    ],
+    "common_mistakes": [
+      "Bending elbows",
+      "Shrugging upward instead of backward"
+    ],
+    "evidence_note": "Directly isolates middle trapezius and rhomboids without arm fatigue.",
+    "traditional_note": "High-return drill for mid-back thickness.",
+    "swap_alternative_slugs": [
+      "chest-supported-row",
+      "barbell-shrug"
+    ]
+  },
+  {
+    "slug": "back-extension",
+    "name": "45-Degree Back Extension",
+    "primary_muscle": "back",
+    "secondary_muscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "compound",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Set pad at hip crease",
+      "Hinge cleanly and extend to neutral spine without overarching"
+    ],
+    "common_mistakes": [
+      "Hyperextending lumbar spine at top",
+      "Bouncing at bottom"
+    ],
+    "evidence_note": "Safe progressive loading for spinal erectors and posterior chain.",
+    "traditional_note": "Keep lower back resilient for heavy squats and rows.",
+    "swap_alternative_slugs": [
+      "romanian-deadlift",
+      "good-morning"
+    ]
+  },
+  {
+    "slug": "lateral-raise-machine",
+    "name": "Lateral Raise Machine",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Align shoulder joint with machine pivot",
+      "Drive elbows out to shoulder height without shrugging"
+    ],
+    "common_mistakes": [
+      "Heaving torso backward",
+      "Swinging pads past shoulder height"
+    ],
+    "evidence_note": "Even torque curve loads lateral delts cleanly without wrist strain.",
+    "traditional_note": "Core push-day staple for wide capped shoulders.",
+    "swap_alternative_slugs": [
+      "cable-lateral-raise",
+      "dumbbell-lateral-raise"
+    ]
+  },
+  {
+    "slug": "machine-shoulder-press",
+    "name": "Machine Shoulder Press",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [
+      "triceps",
+      "chest"
+    ],
+    "equipment": "machine",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Set seat so handles start near ear level",
+      "Press cleanly overhead keeping ribs stacked"
+    ],
+    "common_mistakes": [
+      "Flaring ribs and overarching back",
+      "Stopping halfway down"
+    ],
+    "evidence_note": "External stability lets anterior and lateral delts push close to failure.",
+    "traditional_note": "Joint-friendly heavy overhead press.",
+    "swap_alternative_slugs": [
+      "seated-dumbbell-shoulder-press",
+      "overhead-barbell-press"
+    ]
+  },
+  {
+    "slug": "dumbbell-lateral-raise",
+    "name": "Dumbbell Lateral Raise",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [],
+    "equipment": "dumbbell",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 20,
+    "load_increment_kg": 1,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Raise arms in scapular plane 20 to 30 degrees forward",
+      "Lead with elbows and control the negative"
+    ],
+    "common_mistakes": [
+      "Swinging hips to launch heavy bells",
+      "Shrugging upper traps"
+    ],
+    "evidence_note": "Peak tension at top of shoulder abduction; pair with cable variation for full curve.",
+    "traditional_note": "Timeless side-delt builder.",
+    "swap_alternative_slugs": [
+      "lateral-raise-machine",
+      "cable-lateral-raise"
+    ]
+  },
+  {
+    "slug": "cable-lateral-raise",
+    "name": "Cable Lateral Raise",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 18,
+    "load_increment_kg": 1.25,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Set pulley around wrist or hip height",
+      "Sweep arm across body into full abduction cleanly"
+    ],
+    "common_mistakes": [
+      "Leaning away excessively",
+      "Rotating thumb sharply downward"
+    ],
+    "evidence_note": "Loads lateral deltoid maximally in the stretched bottom half.",
+    "traditional_note": "Best complement or swap for dumbbell raises.",
+    "swap_alternative_slugs": [
+      "lateral-raise-machine",
+      "dumbbell-lateral-raise"
+    ]
+  },
+  {
+    "slug": "seated-dumbbell-shoulder-press",
+    "name": "Seated Dumbbell Shoulder Press",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [
+      "triceps"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Set bench one notch below vertical",
+      "Keep elbows slightly ahead of torso and press cleanly"
+    ],
+    "common_mistakes": [
+      "Arching lower back off pad",
+      "Clanking bells together"
+    ],
+    "evidence_note": "Strong anterior delt and tricep stimulus with natural scapular-plane path.",
+    "traditional_note": "Classic mass builder for shoulders.",
+    "swap_alternative_slugs": [
+      "machine-shoulder-press",
+      "overhead-barbell-press"
+    ]
+  },
+  {
+    "slug": "overhead-barbell-press",
+    "name": "Standing Barbell Overhead Press",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [
+      "triceps",
+      "abs"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 5,
+    "default_rep_max": 8,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Squeeze glutes and brace abs hard",
+      "Move head back slightly to clear bar, then lock overhead"
+    ],
+    "common_mistakes": [
+      "Excessive lumbar lean",
+      "Bouncing knees like a push press"
+    ],
+    "evidence_note": "Full-body braced vertical press for raw overhead strength.",
+    "traditional_note": "Old-school benchmark press.",
+    "swap_alternative_slugs": [
+      "seated-dumbbell-shoulder-press",
+      "machine-shoulder-press"
+    ]
+  },
+  {
+    "slug": "arnold-press",
+    "name": "Arnold Press",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [
+      "triceps"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Start palms facing you at chin height",
+      "Rotate smoothly outward as you press overhead"
+    ],
+    "common_mistakes": [
+      "Rushing the rotation",
+      "Going too heavy and losing shoulder control"
+    ],
+    "evidence_note": "Long time under tension through anterior and medial delts.",
+    "traditional_note": "Classic golden-era shoulder variation.",
+    "swap_alternative_slugs": [
+      "seated-dumbbell-shoulder-press",
+      "machine-shoulder-press"
+    ]
+  },
+  {
+    "slug": "smith-overhead-press",
+    "name": "Seated Smith Overhead Press",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [
+      "triceps"
+    ],
+    "equipment": "smith",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Sit on high-incline bench so bar clears nose cleanly",
+      "Control down to chin height"
+    ],
+    "common_mistakes": [
+      "Flaring elbows straight out",
+      "Using too steep a bench lean"
+    ],
+    "evidence_note": "High stability allows heavy overload on front delts.",
+    "traditional_note": "Easy to push safely near failure.",
+    "swap_alternative_slugs": [
+      "machine-shoulder-press",
+      "seated-dumbbell-shoulder-press"
+    ]
+  },
+  {
+    "slug": "reverse-pec-deck",
+    "name": "Reverse Pec Deck",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [
+      "back"
+    ],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 18,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Keep chest planted on pad, arms slightly bent",
+      "Sweep handles back focusing on rear delts, not just squeezing blades"
+    ],
+    "common_mistakes": [
+      "Over-retracting scapulae so traps do all the work",
+      "Dropping elbows low"
+    ],
+    "evidence_note": "Direct horizontal abduction isolation for posterior deltoid.",
+    "traditional_note": "Cleanest machine option for rear delts.",
+    "swap_alternative_slugs": [
+      "cable-rear-delt-fly",
+      "face-pull"
+    ]
+  },
+  {
+    "slug": "face-pull",
+    "name": "Rope Face Pull",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [
+      "back"
+    ],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 20,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Pull rope toward forehead while externally rotating hands",
+      "Pause briefly with knuckles back"
+    ],
+    "common_mistakes": [
+      "Pulling to chest like a row",
+      "Leaning back and using body weight"
+    ],
+    "evidence_note": "Combines horizontal abduction and external rotation for rear delts and cuff health.",
+    "traditional_note": "Keeps pressing shoulders feeling solid.",
+    "swap_alternative_slugs": [
+      "reverse-pec-deck",
+      "cable-rear-delt-fly"
+    ]
+  },
+  {
+    "slug": "cable-rear-delt-fly",
+    "name": "Cross-Cable Rear Delt Fly",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [
+      "back"
+    ],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 18,
+    "load_increment_kg": 1.25,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Grab opposite high cables without handles",
+      "Pull arms down and back at 45-degree angle"
+    ],
+    "common_mistakes": [
+      "Shrugging shoulders",
+      "Bending elbows heavily"
+    ],
+    "evidence_note": "Matches posterior deltoid fiber angle with continuous cable resistance.",
+    "traditional_note": "High-tension rear delt builder.",
+    "swap_alternative_slugs": [
+      "reverse-pec-deck",
+      "dumbbell-rear-delt-fly"
+    ]
+  },
+  {
+    "slug": "dumbbell-rear-delt-fly",
+    "name": "Chest-Supported Rear Delt Fly",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [
+      "back"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 20,
+    "load_increment_kg": 1,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Lie prone on incline bench",
+      "Sweep light dumbbells out wide with pinkies neutral"
+    ],
+    "common_mistakes": [
+      "Swinging torso",
+      "Going too heavy and rowing"
+    ],
+    "evidence_note": "Simple free-weight rear delt isolation.",
+    "traditional_note": "Easy to superset after heavy rows.",
+    "swap_alternative_slugs": [
+      "reverse-pec-deck",
+      "cable-rear-delt-fly"
+    ]
+  },
+  {
+    "slug": "upright-row-cable",
+    "name": "Wide-Grip Cable Upright Row",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [
+      "back"
+    ],
+    "equipment": "cable",
+    "movement_type": "compound",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Use shoulder-width straight or EZ bar",
+      "Pull elbows out and up to chest height only"
+    ],
+    "common_mistakes": [
+      "Narrow grip causing shoulder impingement",
+      "Pulling wrists above elbows"
+    ],
+    "evidence_note": "Strong lateral delt and upper trap stimulus when grip is shoulder-width.",
+    "traditional_note": "Classic mass builder for yoke and side delts.",
+    "swap_alternative_slugs": [
+      "lateral-raise-machine",
+      "dumbbell-lateral-raise"
+    ]
+  },
+  {
+    "slug": "lu-raise",
+    "name": "Plate / Dumbbell Y-Raise",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [
+      "back"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 15,
+    "load_increment_kg": 1,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Lift arms forward at 30 to 45 degree Y angle",
+      "Control smoothly overhead and back down"
+    ],
+    "common_mistakes": [
+      "Arching lower back",
+      "Using momentum"
+    ],
+    "evidence_note": "Recruits lateral delts and lower traps across wide range.",
+    "traditional_note": "Good shoulder-health accessory.",
+    "swap_alternative_slugs": [
+      "dumbbell-lateral-raise",
+      "cable-lateral-raise"
+    ]
+  },
+  {
+    "slug": "front-raise-cable",
+    "name": "Cable Front Raise",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 15,
+    "load_increment_kg": 1.25,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Stand facing away from low pulley with rope",
+      "Raise arms smoothly to eye level"
+    ],
+    "common_mistakes": [
+      "Swinging hips",
+      "Locking elbows stiff"
+    ],
+    "evidence_note": "Targeted anterior delt isolation when pressing volume is low.",
+    "traditional_note": "Optional finisher; skip if pressing volume already hits front delts hard.",
+    "swap_alternative_slugs": [
+      "machine-shoulder-press",
+      "seated-dumbbell-shoulder-press"
+    ]
+  },
+  {
+    "slug": "landmine-press",
+    "name": "Single-Arm Landmine Press",
+    "primary_muscle": "shoulders",
+    "secondary_muscles": [
+      "chest",
+      "triceps"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Half-kneeling or staggered stance, ribcage stacked",
+      "Press sleeve along natural upward arc"
+    ],
+    "common_mistakes": [
+      "Flaring ribs",
+      "Overextending elbow at lockout"
+    ],
+    "evidence_note": "Friendly arc for lifters with limited overhead shoulder mobility.",
+    "traditional_note": "Solid swap when vertical pressing irritates shoulders.",
+    "swap_alternative_slugs": [
+      "incline-dumbbell-press",
+      "machine-shoulder-press"
+    ]
+  },
+  {
+    "slug": "barbell-curl",
+    "name": "Standing Barbell Curl",
+    "primary_muscle": "biceps",
+    "secondary_muscles": [
+      "forearms"
+    ],
+    "equipment": "barbell",
+    "movement_type": "isolation",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Keep elbows pinned near ribs",
+      "Curl smoothly to full flexion without leaning back"
+    ],
+    "common_mistakes": [
+      "Swinging torso to start reps",
+      "Cutting bottom stretch short"
+    ],
+    "evidence_note": "Straightforward heavy progressive overload for elbow flexors.",
+    "traditional_note": "The classic arm mass staple.",
+    "swap_alternative_slugs": [
+      "ez-bar-curl",
+      "dumbbell-curl"
+    ]
+  },
+  {
+    "slug": "ez-bar-curl",
+    "name": "EZ-Bar Curl",
+    "primary_muscle": "biceps",
+    "secondary_muscles": [
+      "forearms"
+    ],
+    "equipment": "barbell",
+    "movement_type": "isolation",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Grip angled camber comfortably",
+      "Control 2-second negative to full extension"
+    ],
+    "common_mistakes": [
+      "Rocking hips",
+      "Lifting elbows forward too early"
+    ],
+    "evidence_note": "Semi-supinated grip reduces wrist ulnar stress while keeping heavy bicep load.",
+    "traditional_note": "Most lifters handle heavier loads cleanly on EZ bar vs straight bar.",
+    "swap_alternative_slugs": [
+      "barbell-curl",
+      "cable-curl-bar"
+    ]
+  },
+  {
+    "slug": "incline-dumbbell-curl",
+    "name": "Incline Dumbbell Curl",
+    "primary_muscle": "biceps",
+    "secondary_muscles": [
+      "forearms"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "isolation",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 1,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Set bench to 45 to 60 degrees, shoulders back",
+      "Keep upper arm behind torso throughout the curl"
+    ],
+    "common_mistakes": [
+      "Swinging elbows forward on every rep",
+      "Turning wrists half-way"
+    ],
+    "evidence_note": "Places long head of biceps in a lengthened shoulder-extended position.",
+    "traditional_note": "High-value stretch curl for bicep peak and fullness.",
+    "swap_alternative_slugs": [
+      "bayesian-cable-curl",
+      "dumbbell-curl"
+    ]
+  },
+  {
+    "slug": "bayesian-cable-curl",
+    "name": "Bayesian Single-Arm Cable Curl",
+    "primary_muscle": "biceps",
+    "secondary_muscles": [
+      "forearms"
+    ],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 1.25,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Face away from low pulley so arm trails slightly behind torso",
+      "Curl without drifting elbow forward"
+    ],
+    "common_mistakes": [
+      "Stepping too close so cable goes slack",
+      "Twisting shoulder"
+    ],
+    "evidence_note": "Combines stretched shoulder extension with peak cable resistance at the bottom.",
+    "traditional_note": "One of the cleanest high-tension bicep isolations.",
+    "swap_alternative_slugs": [
+      "incline-dumbbell-curl",
+      "cable-curl-bar"
+    ]
+  },
+  {
+    "slug": "preacher-curl-machine",
+    "name": "Preacher Curl Machine",
+    "primary_muscle": "biceps",
+    "secondary_muscles": [
+      "forearms"
+    ],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Armpits snug over top of pad",
+      "Lower slowly to near-full extension and curl smoothly"
+    ],
+    "common_mistakes": [
+      "Lifting elbows off pad",
+      "Bouncing hard at the bottom"
+    ],
+    "evidence_note": "Locks upper arm in place for pure elbow flexion overload near full stretch.",
+    "traditional_note": "Zero cheating possible; build clean bicep size.",
+    "swap_alternative_slugs": [
+      "preacher-curl-ez",
+      "concentration-curl"
+    ]
+  },
+  {
+    "slug": "preacher-curl-ez",
+    "name": "EZ-Bar Preacher Curl",
+    "primary_muscle": "biceps",
+    "secondary_muscles": [
+      "forearms"
+    ],
+    "equipment": "barbell",
+    "movement_type": "isolation",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Back of upper arms flat on bench",
+      "Stop just before vertical at top to keep tension"
+    ],
+    "common_mistakes": [
+      "Dropping bar rapidly into full elbow extension",
+      "Heaving chest upward"
+    ],
+    "evidence_note": "Heavy lengthened-position elbow flexion.",
+    "traditional_note": "Golden-era staple for lower bicep fullness.",
+    "swap_alternative_slugs": [
+      "preacher-curl-machine",
+      "spider-curl"
+    ]
+  },
+  {
+    "slug": "hammer-curl",
+    "name": "Dumbbell Hammer Curl",
+    "primary_muscle": "biceps",
+    "secondary_muscles": [
+      "forearms"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "isolation",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Neutral palms-facing grip throughout",
+      "Control weight down without swinging"
+    ],
+    "common_mistakes": [
+      "Turning wrists supinated",
+      "Using body english"
+    ],
+    "evidence_note": "Strong brachialis and brachioradialis activation alongside biceps.",
+    "traditional_note": "Builds thick upper arms and sturdy forearms.",
+    "swap_alternative_slugs": [
+      "rope-hammer-curl",
+      "reverse-ez-curl"
+    ]
+  },
+  {
+    "slug": "rope-hammer-curl",
+    "name": "Cable Rope Hammer Curl",
+    "primary_muscle": "biceps",
+    "secondary_muscles": [
+      "forearms"
+    ],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Keep elbows tucked at sides",
+      "Pull rope ends up cleanly with neutral wrists"
+    ],
+    "common_mistakes": [
+      "Flaring elbows wide",
+      "Leaning back"
+    ],
+    "evidence_note": "Constant cable tension across brachioradialis and brachialis.",
+    "traditional_note": "Smooth alternative when dumbbells are tied up.",
+    "swap_alternative_slugs": [
+      "hammer-curl",
+      "cable-curl-bar"
+    ]
+  },
+  {
+    "slug": "dumbbell-curl",
+    "name": "Alternating Dumbbell Curl",
+    "primary_muscle": "biceps",
+    "secondary_muscles": [
+      "forearms"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "isolation",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 1,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Supinate pinky firmly as you curl",
+      "Keep shoulder down and still"
+    ],
+    "common_mistakes": [
+      "Leaning sideways to heave bell",
+      "Rushing eccentric"
+    ],
+    "evidence_note": "Trains both elbow flexion and forearm supination.",
+    "traditional_note": "Simple, effective, needs zero setup.",
+    "swap_alternative_slugs": [
+      "incline-dumbbell-curl",
+      "ez-bar-curl"
+    ]
+  },
+  {
+    "slug": "cable-curl-bar",
+    "name": "Low Cable Straight-Bar Curl",
+    "primary_muscle": "biceps",
+    "secondary_muscles": [
+      "forearms"
+    ],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Step back one pace for clean cable angle",
+      "Keep elbows quiet and squeeze at top"
+    ],
+    "common_mistakes": [
+      "Hunching forward",
+      "Letting stack slam between reps"
+    ],
+    "evidence_note": "Smooth tension profile through mid and shortened range.",
+    "traditional_note": "Fast setup for high-rep arm finishers.",
+    "swap_alternative_slugs": [
+      "ez-bar-curl",
+      "bayesian-cable-curl"
+    ]
+  },
+  {
+    "slug": "spider-curl",
+    "name": "Chest-Supported Spider Curl",
+    "primary_muscle": "biceps",
+    "secondary_muscles": [],
+    "equipment": "dumbbell",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 1,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Chest flat on 45-degree bench, arms hanging vertically",
+      "Curl smoothly and pause at peak squeeze"
+    ],
+    "common_mistakes": [
+      "Swinging arms backward",
+      "Dropping elbows"
+    ],
+    "evidence_note": "Peak torque at shortened top range with zero momentum.",
+    "traditional_note": "Great pairing with an incline or Bayesian stretch curl.",
+    "swap_alternative_slugs": [
+      "preacher-curl-ez",
+      "concentration-curl"
+    ]
+  },
+  {
+    "slug": "concentration-curl",
+    "name": "Seated Concentration Curl",
+    "primary_muscle": "biceps",
+    "secondary_muscles": [],
+    "equipment": "dumbbell",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 1,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Brace tricep against inner thigh",
+      "Curl smoothly with strong pinky supination"
+    ],
+    "common_mistakes": [
+      "Using shoulder heave",
+      "Cutting bottom extension"
+    ],
+    "evidence_note": "Strict unilateral isolation with high peak activation.",
+    "traditional_note": "Classic focus movement for lagging arm.",
+    "swap_alternative_slugs": [
+      "preacher-curl-machine",
+      "spider-curl"
+    ]
+  },
+  {
+    "slug": "reverse-ez-curl",
+    "name": "Reverse-Grip EZ-Bar Curl",
+    "primary_muscle": "biceps",
+    "secondary_muscles": [
+      "forearms"
+    ],
+    "equipment": "barbell",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Pronated grip with flat wrists",
+      "Curl smoothly without flaring elbows"
+    ],
+    "common_mistakes": [
+      "Curling wrists down",
+      "Swinging torso"
+    ],
+    "evidence_note": "Biases brachioradialis and forearm extensors heavily.",
+    "traditional_note": "Useful for forearm size and elbow resilience.",
+    "swap_alternative_slugs": [
+      "hammer-curl",
+      "wrist-curl"
+    ]
+  },
+  {
+    "slug": "chin-up-bicep-focus",
+    "name": "Close-Grip Bicep Chin-Up",
+    "primary_muscle": "biceps",
+    "secondary_muscles": [
+      "back",
+      "forearms"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "compound",
+    "default_rep_min": 6,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Narrow supinated grip, stay upright",
+      "Pull chin cleanly over bar focusing on elbow bend"
+    ],
+    "common_mistakes": [
+      "Kipping legs",
+      "Stopping half-way down"
+    ],
+    "evidence_note": "High mechanical tension compound movement for biceps.",
+    "traditional_note": "Effective bodyweight option when equipment is minimal.",
+    "swap_alternative_slugs": [
+      "ez-bar-curl",
+      "chin-up"
+    ]
+  },
+  {
+    "slug": "tricep-pushdown",
+    "name": "Tricep Pushdown",
+    "primary_muscle": "triceps",
+    "secondary_muscles": [],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Pin elbows gently at sides, slight forward lean",
+      "Extend fully to lockout and control return past 90 degrees"
+    ],
+    "common_mistakes": [
+      "Dropping shoulders and pressing down with body weight",
+      "Flaring elbows far out"
+    ],
+    "evidence_note": "High lateral and medial head activation with minimal joint stress.",
+    "traditional_note": "Default push-day staple; works with straight bar, V-bar, or cuffs.",
+    "swap_alternative_slugs": [
+      "rope-tricep-pushdown",
+      "dip-machine"
+    ]
+  },
+  {
+    "slug": "tricep-extension",
+    "name": "Overhead Cable Tricep Extension",
+    "primary_muscle": "triceps",
+    "secondary_muscles": [],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Face away from pulley, elbows pointing forward/up",
+      "Allow deep stretch behind head before extending cleanly"
+    ],
+    "common_mistakes": [
+      "Flaring elbows wildly",
+      "Overarching lower back"
+    ],
+    "evidence_note": "Shoulder flexion stretches the biarticular long head of the triceps for superior hypertrophy.",
+    "traditional_note": "Must-have pairing with pushdowns for full three-head arm thickness.",
+    "swap_alternative_slugs": [
+      "ez-bar-skullcrusher",
+      "dumbbell-overhead-extension"
+    ]
+  },
+  {
+    "slug": "rope-tricep-pushdown",
+    "name": "Rope Tricep Pushdown",
+    "primary_muscle": "triceps",
+    "secondary_muscles": [],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Keep upper arms quiet at ribs",
+      "Drive hands down and slightly apart at lockout"
+    ],
+    "common_mistakes": [
+      "Pulling rope too far wide and losing line of pull",
+      "Swinging torso"
+    ],
+    "evidence_note": "Neutral wrist position feels smooth on elbows.",
+    "traditional_note": "Easy pushdown swap for drop sets or higher reps.",
+    "swap_alternative_slugs": [
+      "tricep-pushdown",
+      "single-arm-cable-pushdown"
+    ]
+  },
+  {
+    "slug": "ez-bar-skullcrusher",
+    "name": "EZ-Bar Skullcrusher",
+    "primary_muscle": "triceps",
+    "secondary_muscles": [],
+    "equipment": "barbell",
+    "movement_type": "isolation",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Angle upper arms slightly back behind vertical",
+      "Lower bar behind forehead for full stretch and extend"
+    ],
+    "common_mistakes": [
+      "Flaring elbows straight out",
+      "Dropping bar to nose with vertical arms"
+    ],
+    "evidence_note": "Heavy progressive loading through deep elbow flexion.",
+    "traditional_note": "Classic mass builder for the long head.",
+    "swap_alternative_slugs": [
+      "tricep-extension",
+      "incline-skullcrusher"
+    ]
+  },
+  {
+    "slug": "incline-skullcrusher",
+    "name": "Incline EZ-Bar Extension",
+    "primary_muscle": "triceps",
+    "secondary_muscles": [],
+    "equipment": "barbell",
+    "movement_type": "isolation",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Set bench to 30 degrees",
+      "Lower bar cleanly behind head and keep tension through lockout"
+    ],
+    "common_mistakes": [
+      "Rushing the stretched turnaround",
+      "Lifting head off bench"
+    ],
+    "evidence_note": "Increases long-head stretch compared to flat bench.",
+    "traditional_note": "Often kinder on elbows than flat skullcrushers.",
+    "swap_alternative_slugs": [
+      "ez-bar-skullcrusher",
+      "tricep-extension"
+    ]
+  },
+  {
+    "slug": "dumbbell-overhead-extension",
+    "name": "Seated Dumbbell Overhead Extension",
+    "primary_muscle": "triceps",
+    "secondary_muscles": [],
+    "equipment": "dumbbell",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Support back on upright pad",
+      "Lower dumbbell deep behind neck with controlled elbows"
+    ],
+    "common_mistakes": [
+      "Flaring ribs",
+      "Cutting bottom stretch"
+    ],
+    "evidence_note": "Loads long head in deep stretch using simple free weights.",
+    "traditional_note": "Reliable overhead option in dumbbell-only gyms.",
+    "swap_alternative_slugs": [
+      "tricep-extension",
+      "ez-bar-skullcrusher"
+    ]
+  },
+  {
+    "slug": "close-grip-bench-press",
+    "name": "Close-Grip Bench Press",
+    "primary_muscle": "triceps",
+    "secondary_muscles": [
+      "chest",
+      "front_delts"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 6,
+    "default_rep_max": 10,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Grip roughly shoulder-width (not touching)",
+      "Keep elbows tucked near torso as bar touches lower chest"
+    ],
+    "common_mistakes": [
+      "Gripping too narrow and hurting wrists",
+      "Bouncing bar off chest"
+    ],
+    "evidence_note": "Heavy compound overload across all three tricep heads.",
+    "traditional_note": "Builds lockout power and dense arm mass.",
+    "swap_alternative_slugs": [
+      "tricep-dip",
+      "jm-press"
+    ]
+  },
+  {
+    "slug": "tricep-dip",
+    "name": "Weighted Parallel-Bar Dip",
+    "primary_muscle": "triceps",
+    "secondary_muscles": [
+      "chest",
+      "front_delts"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "compound",
+    "default_rep_min": 6,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Keep torso fairly upright and elbows tracking back",
+      "Lower to 90 degrees and drive smoothly to lockout"
+    ],
+    "common_mistakes": [
+      "Shrugging shoulders into ears",
+      "Flaring elbows far outward"
+    ],
+    "evidence_note": "High mechanical tension compound elbow extension.",
+    "traditional_note": "Heavy staple when shoulders tolerate dips well.",
+    "swap_alternative_slugs": [
+      "dip-machine",
+      "close-grip-bench-press"
+    ]
+  },
+  {
+    "slug": "dip-machine",
+    "name": "Seated Dip Machine",
+    "primary_muscle": "triceps",
+    "secondary_muscles": [
+      "chest"
+    ],
+    "equipment": "machine",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Use narrow handles and stay upright",
+      "Press down cleanly without lifting off seat"
+    ],
+    "common_mistakes": [
+      "Shrugging traps at the top",
+      "Half-repping"
+    ],
+    "evidence_note": "Stable heavy tricep press without bodyweight setup.",
+    "traditional_note": "Great heavy compound swap for bar dips.",
+    "swap_alternative_slugs": [
+      "tricep-dip",
+      "tricep-pushdown"
+    ]
+  },
+  {
+    "slug": "single-arm-cable-pushdown",
+    "name": "Single-Arm Cross-Body Tricep Extension",
+    "primary_muscle": "triceps",
+    "secondary_muscles": [],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 1.25,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Use wrist cuff or bare cable at chest height",
+      "Extend arm across body along natural elbow arc"
+    ],
+    "common_mistakes": [
+      "Rotating torso",
+      "Letting shoulder hike up"
+    ],
+    "evidence_note": "Aligns resistance with elbow hinge while eliminating grip fatigue.",
+    "traditional_note": "Super smooth on cranky elbows.",
+    "swap_alternative_slugs": [
+      "tricep-pushdown",
+      "rope-tricep-pushdown"
+    ]
+  },
+  {
+    "slug": "jm-press",
+    "name": "Smith JM Press",
+    "primary_muscle": "triceps",
+    "secondary_muscles": [
+      "chest"
+    ],
+    "equipment": "smith",
+    "movement_type": "compound",
+    "default_rep_min": 6,
+    "default_rep_max": 10,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Lower bar toward chin/upper chest while letting elbows drift forward",
+      "Drive back up aggressively with triceps"
+    ],
+    "common_mistakes": [
+      "Turning it into a plain bench press",
+      "Losing wrist alignment"
+    ],
+    "evidence_note": "Hybrid press/extension permitting heavy elbow-extensor overload.",
+    "traditional_note": "Powerlifter favorite for lockout strength.",
+    "swap_alternative_slugs": [
+      "close-grip-bench-press",
+      "ez-bar-skullcrusher"
+    ]
+  },
+  {
+    "slug": "katana-extension",
+    "name": "Dual-Cable Katana Overhead Extension",
+    "primary_muscle": "triceps",
+    "secondary_muscles": [],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 1.25,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Hold two low cables behind head",
+      "Extend both arms up and slightly outward cleanly"
+    ],
+    "common_mistakes": [
+      "Overarching back",
+      "Using too much load and jerking"
+    ],
+    "evidence_note": "Matches individual arm paths under constant tension.",
+    "traditional_note": "Great unilateral feel with bilateral speed.",
+    "swap_alternative_slugs": [
+      "tricep-extension",
+      "dumbbell-overhead-extension"
+    ]
+  },
+  {
+    "slug": "diamond-push-up",
+    "name": "Diamond Push-Up",
+    "primary_muscle": "triceps",
+    "secondary_muscles": [
+      "chest"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "compound",
+    "default_rep_min": 10,
+    "default_rep_max": 20,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Hands close under chest, elbows tucked back",
+      "Lower sternum toward hands and lock out"
+    ],
+    "common_mistakes": [
+      "Sagging hips",
+      "Flaring elbows"
+    ],
+    "evidence_note": "Accessible bodyweight tricep overload.",
+    "traditional_note": "Handy home or travel finisher.",
+    "swap_alternative_slugs": [
+      "close-grip-bench-press",
+      "tricep-pushdown"
+    ]
+  },
+  {
+    "slug": "cable-kickback",
+    "name": "Cable Tricep Kickback",
+    "primary_muscle": "triceps",
+    "secondary_muscles": [],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 18,
+    "load_increment_kg": 1.25,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Hinge torso forward, upper arm parallel to floor",
+      "Extend forearm fully back and hold briefly"
+    ],
+    "common_mistakes": [
+      "Swinging upper arm",
+      "Using heavy dumbbell instead of cable"
+    ],
+    "evidence_note": "Peak torque at fully shortened shoulder-extended position.",
+    "traditional_note": "Cable keeps tension smooth compared to gravity-limited dumbbell kickbacks.",
+    "swap_alternative_slugs": [
+      "single-arm-cable-pushdown",
+      "tricep-pushdown"
+    ]
+  },
+  {
+    "slug": "barbell-back-squat",
+    "name": "High-Bar Back Squat",
+    "primary_muscle": "quads",
+    "secondary_muscles": [
+      "glutes",
+      "abs"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 5,
+    "default_rep_max": 10,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Brace trunk, break at knees and hips together",
+      "Sink past parallel keeping mid-foot balance and drive up"
+    ],
+    "common_mistakes": [
+      "Caving knees hard inward",
+      "Rising hips faster than chest"
+    ],
+    "evidence_note": "Deep knee flexion under heavy axial load yields strong quad and glute hypertrophy.",
+    "traditional_note": "Cornerstone lower-body lift.",
+    "swap_alternative_slugs": [
+      "hack-squat",
+      "leg-press"
+    ]
+  },
+  {
+    "slug": "hack-squat",
+    "name": "Hack Squat Machine",
+    "primary_muscle": "quads",
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": "machine",
+    "movement_type": "compound",
+    "default_rep_min": 6,
+    "default_rep_max": 12,
+    "load_increment_kg": 5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Keep back glued to pad, feet mid-to-low on sled",
+      "Control full knee flexion all the way down"
+    ],
+    "common_mistakes": [
+      "Lifting heels off platform",
+      "Cutting depth to load extra plates"
+    ],
+    "evidence_note": "Eliminates spinal stability limiters so quads hit extreme knee flexion safely.",
+    "traditional_note": "Premier hypertrophy machine for quad sweep.",
+    "swap_alternative_slugs": [
+      "pendulum-squat",
+      "leg-press"
+    ]
+  },
+  {
+    "slug": "leg-press",
+    "name": "45-Degree Leg Press",
+    "primary_muscle": "quads",
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": "machine",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 15,
+    "load_increment_kg": 5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Place feet low-to-mid shoulder width",
+      "Lower sled until hips just begin to curl, keep lower back pinned"
+    ],
+    "common_mistakes": [
+      "Letting pelvis peel off pad",
+      "Slamming knees into hyperextended lockout"
+    ],
+    "evidence_note": "High stable quad overload with low systemic fatigue.",
+    "traditional_note": "Workhorse movement for adding safe leg volume.",
+    "swap_alternative_slugs": [
+      "hack-squat",
+      "barbell-back-squat"
+    ]
+  },
+  {
+    "slug": "leg-extension",
+    "name": "Seated Leg Extension",
+    "primary_muscle": "quads",
+    "secondary_muscles": [],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Align knee joint with machine pivot, lean back slightly",
+      "Extend smoothly to full lockout and control the negative"
+    ],
+    "common_mistakes": [
+      "Kicking pad up with momentum",
+      "Lifting hips off seat"
+    ],
+    "evidence_note": "Uniquely trains rectus femoris (which does not fully shorten during squats).",
+    "traditional_note": "Essential companion to squats or presses for complete quad development.",
+    "swap_alternative_slugs": [
+      "sissy-squat",
+      "hack-squat"
+    ]
+  },
+  {
+    "slug": "bulgarian-split-squat",
+    "name": "Bulgarian Split Squat",
+    "primary_muscle": "quads",
+    "secondary_muscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Keep front foot planted, torso slightly upright for quad bias",
+      "Sink knee forward over toes under control"
+    ],
+    "common_mistakes": [
+      "Standing too close or too far from bench",
+      "Pushing mostly with rear leg"
+    ],
+    "evidence_note": "High unilateral quad and glute tension with low spinal load.",
+    "traditional_note": "Brutal but unmatched for fixing leg imbalances.",
+    "swap_alternative_slugs": [
+      "walking-lunge",
+      "smith-split-squat"
+    ]
+  },
+  {
+    "slug": "front-squat",
+    "name": "Barbell Front Squat",
+    "primary_muscle": "quads",
+    "secondary_muscles": [
+      "abs",
+      "glutes"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 5,
+    "default_rep_max": 8,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Elbows high in clean or cross-arm rack",
+      "Stay upright and let knees track freely forward"
+    ],
+    "common_mistakes": [
+      "Dropping elbows and pitching forward",
+      "Cutting depth"
+    ],
+    "evidence_note": "Upright torso maximizes knee-extensor moment arm.",
+    "traditional_note": "Great quad builder if mobility permits.",
+    "swap_alternative_slugs": [
+      "hack-squat",
+      "barbell-back-squat"
+    ]
+  },
+  {
+    "slug": "pendulum-squat",
+    "name": "Pendulum Squat",
+    "primary_muscle": "quads",
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": "machine",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Feet low on sled, full ankle dorsiflexion",
+      "Descend smoothly into deep pause and drive up"
+    ],
+    "common_mistakes": [
+      "Heels lifting",
+      "Rushing eccentric"
+    ],
+    "evidence_note": "Arced resistance curve matches quad strength across deep knee flexion.",
+    "traditional_note": "Elite quad machine if your gym has one.",
+    "swap_alternative_slugs": [
+      "hack-squat",
+      "leg-press"
+    ]
+  },
+  {
+    "slug": "smith-squat",
+    "name": "Heels-Elevated Smith Squat",
+    "primary_muscle": "quads",
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": "smith",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Feet slightly forward of bar line",
+      "Sit straight down into full knee flexion keeping torso upright"
+    ],
+    "common_mistakes": [
+      "Feet directly under bar causing awkward hip fold",
+      "Half-repping"
+    ],
+    "evidence_note": "Provides hack-squat-like stability in gyms without a hack machine.",
+    "traditional_note": "Easy way to bias quads hard.",
+    "swap_alternative_slugs": [
+      "hack-squat",
+      "barbell-back-squat"
+    ]
+  },
+  {
+    "slug": "walking-lunge",
+    "name": "Dumbbell Walking Lunge",
+    "primary_muscle": "quads",
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 10,
+    "default_rep_max": 14,
+    "load_increment_kg": 2,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Take controlled stride, lower back knee softly near floor",
+      "Drive through front mid-foot"
+    ],
+    "common_mistakes": [
+      "Banging back knee on floor",
+      "Narrow tightrope balance stance"
+    ],
+    "evidence_note": "Dynamic unilateral knee and hip extension.",
+    "traditional_note": "High conditioning and hypertrophy finisher.",
+    "swap_alternative_slugs": [
+      "bulgarian-split-squat",
+      "reverse-lunge"
+    ]
+  },
+  {
+    "slug": "reverse-lunge",
+    "name": "Dumbbell Reverse Lunge",
+    "primary_muscle": "quads",
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Step backward smoothly keeping front shin controlled",
+      "Drive cleanly up through front leg"
+    ],
+    "common_mistakes": [
+      "Pushing off rear toes too aggressively",
+      "Losing trunk brace"
+    ],
+    "evidence_note": "Lower shear force on knees than forward lunges.",
+    "traditional_note": "Knee-friendly unilateral swap.",
+    "swap_alternative_slugs": [
+      "bulgarian-split-squat",
+      "walking-lunge"
+    ]
+  },
+  {
+    "slug": "goblet-squat",
+    "name": "Heels-Elevated Goblet Squat",
+    "primary_muscle": "quads",
+    "secondary_muscles": [
+      "glutes",
+      "abs"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Hold bell tight at sternum, heels on wedge",
+      "Drop hips straight between knees"
+    ],
+    "common_mistakes": [
+      "Letting dumbbell pull shoulders rounded",
+      "Heels slipping"
+    ],
+    "evidence_note": "High quad depth with minimal setup.",
+    "traditional_note": "Solid home-gym or warmup squat.",
+    "swap_alternative_slugs": [
+      "smith-squat",
+      "leg-press"
+    ]
+  },
+  {
+    "slug": "sissy-squat",
+    "name": "Supported Sissy Squat",
+    "primary_muscle": "quads",
+    "secondary_muscles": [],
+    "equipment": "bodyweight",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Hold rack lightly, rise onto balls of feet",
+      "Drive knees far forward while keeping hips extended straight"
+    ],
+    "common_mistakes": [
+      "Bending at hips instead of knees",
+      "Going too fast without knee prep"
+    ],
+    "evidence_note": "Extreme rectus femoris stretch under bodyweight leverage.",
+    "traditional_note": "High-stimulus home swap for leg extensions.",
+    "swap_alternative_slugs": [
+      "leg-extension",
+      "hack-squat"
+    ]
+  },
+  {
+    "slug": "smith-split-squat",
+    "name": "Smith Bulgarian Split Squat",
+    "primary_muscle": "quads",
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": "smith",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Front foot slightly ahead of bar",
+      "Keep balance effortless and focus on quad drive"
+    ],
+    "common_mistakes": [
+      "Standing too close to bench",
+      "Rushing eccentric"
+    ],
+    "evidence_note": "Removes balance wobble so single-leg quad output peaks.",
+    "traditional_note": "Easier to push heavy than free-weight split squats.",
+    "swap_alternative_slugs": [
+      "bulgarian-split-squat",
+      "hack-squat"
+    ]
+  },
+  {
+    "slug": "belt-squat",
+    "name": "Belt Squat",
+    "primary_muscle": "quads",
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": "machine",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 5,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Anchor belt snugly over hips",
+      "Squat deep without spinal compression"
+    ],
+    "common_mistakes": [
+      "Leaning heavily on handles",
+      "Short depth"
+    ],
+    "evidence_note": "Heavy squat stimulus with zero axial spinal fatigue.",
+    "traditional_note": "Ideal when lower back is cooked from deadlifts.",
+    "swap_alternative_slugs": [
+      "hack-squat",
+      "leg-press"
+    ]
+  },
+  {
+    "slug": "step-up",
+    "name": "High Box Step-Up",
+    "primary_muscle": "quads",
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Control descent slowly back to floor",
+      "Avoid pushing off bottom trailing foot"
+    ],
+    "common_mistakes": [
+      "Bouncing off back calf",
+      "Box too high causing lumbar rounding"
+    ],
+    "evidence_note": "Clean single-leg knee and hip extension.",
+    "traditional_note": "Good unilateral option for limited gyms.",
+    "swap_alternative_slugs": [
+      "bulgarian-split-squat",
+      "reverse-lunge"
+    ]
+  },
+  {
+    "slug": "single-leg-press",
+    "name": "Single-Leg Press",
+    "primary_muscle": "quads",
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": "machine",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Foot centered low on sled",
+      "Keep non-working hip neutral on seat"
+    ],
+    "common_mistakes": [
+      "Twisting pelvis off pad",
+      "Locking knee aggressively"
+    ],
+    "evidence_note": "Unilateral quad loading with zero balance constraint.",
+    "traditional_note": "Fixes left-right quad asymmetry cleanly.",
+    "swap_alternative_slugs": [
+      "leg-press",
+      "bulgarian-split-squat"
+    ]
+  },
+  {
+    "slug": "romanian-deadlift",
+    "name": "Barbell Romanian Deadlift",
+    "primary_muscle": "hamstrings",
+    "secondary_muscles": [
+      "glutes",
+      "back"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 6,
+    "default_rep_max": 10,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Keep bar shaved along thighs, slight soft knee bend",
+      "Push hips straight back until hamstrings reach full stretch, then drive hips through"
+    ],
+    "common_mistakes": [
+      "Bending knees into a squat",
+      "Rounding lumbar spine to chase floor depth"
+    ],
+    "evidence_note": "Loaded hip hinge produces massive eccentric hamstring tension.",
+    "traditional_note": "Primary posterior-chain builder.",
+    "swap_alternative_slugs": [
+      "dumbbell-rdl",
+      "stiff-leg-deadlift"
+    ]
+  },
+  {
+    "slug": "seated-leg-curl",
+    "name": "Seated Leg Curl",
+    "primary_muscle": "hamstrings",
+    "secondary_muscles": [],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 8,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Lock lap pad down tight, align knee with pivot",
+      "Curl heels fully under seat and control stretch back"
+    ],
+    "common_mistakes": [
+      "Lifting hips off seat",
+      "Cutting top or bottom range"
+    ],
+    "evidence_note": "Hip-flexed seated position puts hamstrings at longer muscle length, shown to outperform lying curls.",
+    "traditional_note": "Priority hamstring isolation in modern hypertrophy programming.",
+    "swap_alternative_slugs": [
+      "lying-leg-curl",
+      "single-leg-curl"
+    ]
+  },
+  {
+    "slug": "lying-leg-curl",
+    "name": "Lying Leg Curl",
+    "primary_muscle": "hamstrings",
+    "secondary_muscles": [
+      "calves"
+    ],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 8,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Press hips flat into bench throughout rep",
+      "Curl pads cleanly toward glutes and lower slowly"
+    ],
+    "common_mistakes": [
+      "Popping hips off pad to heave weight",
+      "Dropping stack rapidly"
+    ],
+    "evidence_note": "Strong knee-flexion stimulus across biceps femoris and semitendinosus.",
+    "traditional_note": "Gym staple; great swap or partner to seated leg curls.",
+    "swap_alternative_slugs": [
+      "seated-leg-curl",
+      "single-leg-curl"
+    ]
+  },
+  {
+    "slug": "dumbbell-rdl",
+    "name": "Dumbbell Romanian Deadlift",
+    "primary_muscle": "hamstrings",
+    "secondary_muscles": [
+      "glutes",
+      "back"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Keep dumbbells close to thighs/shins",
+      "Hinge back until hips stop moving rearward, then stand tall"
+    ],
+    "common_mistakes": [
+      "Letting weights drift forward",
+      "Overarching at top"
+    ],
+    "evidence_note": "Accessible hip hinge with lower setup friction.",
+    "traditional_note": "Easy swap when barbells are taken.",
+    "swap_alternative_slugs": [
+      "romanian-deadlift",
+      "smith-rdl"
+    ]
+  },
+  {
+    "slug": "barbell-deadlift",
+    "name": "Conventional Deadlift",
+    "primary_muscle": "hamstrings",
+    "secondary_muscles": [
+      "glutes",
+      "back",
+      "forearms"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 3,
+    "default_rep_max": 6,
+    "load_increment_kg": 5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Bar over mid-foot, pull slack out before breaking floor",
+      "Drive legs into floor and lock hips without leaning back"
+    ],
+    "common_mistakes": [
+      "Jerking slack off ground",
+      "Hips shooting up first"
+    ],
+    "evidence_note": "Maximum total posterior-chain force output; high systemic fatigue.",
+    "traditional_note": "Ultimate strength test; program carefully alongside hypertrophy volume.",
+    "swap_alternative_slugs": [
+      "romanian-deadlift",
+      "stiff-leg-deadlift"
+    ]
+  },
+  {
+    "slug": "stiff-leg-deadlift",
+    "name": "Stiff-Leg Deadlift",
+    "primary_muscle": "hamstrings",
+    "secondary_muscles": [
+      "glutes",
+      "back"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 6,
+    "default_rep_max": 10,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Start dead on floor each rep with high hips and slight knee unlock",
+      "Keep lats tight and drive smoothly"
+    ],
+    "common_mistakes": [
+      "Rounding lower back off floor",
+      "Bouncing plates"
+    ],
+    "evidence_note": "Extreme lengthened hamstring load from a dead stop.",
+    "traditional_note": "Pure posterior-chain mass builder.",
+    "swap_alternative_slugs": [
+      "romanian-deadlift",
+      "dumbbell-rdl"
+    ]
+  },
+  {
+    "slug": "smith-rdl",
+    "name": "Smith Machine RDL",
+    "primary_muscle": "hamstrings",
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": "smith",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Stand slightly forward or backward to match bar path cleanly",
+      "Hinge hips straight back under full control"
+    ],
+    "common_mistakes": [
+      "Squatting bar down",
+      "Locking knees completely stiff"
+    ],
+    "evidence_note": "Guided bar path lets you focus purely on hamstring stretch.",
+    "traditional_note": "Low-fuss swap for barbell RDL.",
+    "swap_alternative_slugs": [
+      "romanian-deadlift",
+      "dumbbell-rdl"
+    ]
+  },
+  {
+    "slug": "single-leg-curl",
+    "name": "Standing / Single-Leg Curl",
+    "primary_muscle": "hamstrings",
+    "secondary_muscles": [],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Keep working thigh anchored firmly",
+      "Pause briefly at peak squeeze"
+    ],
+    "common_mistakes": [
+      "Twisting hips",
+      "Swinging lower leg"
+    ],
+    "evidence_note": "Fixes unilateral hamstring discrepancies.",
+    "traditional_note": "Good addition if one leg lags.",
+    "swap_alternative_slugs": [
+      "seated-leg-curl",
+      "lying-leg-curl"
+    ]
+  },
+  {
+    "slug": "nordic-hamstring-curl",
+    "name": "Nordic Hamstring Curl",
+    "primary_muscle": "hamstrings",
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "isolation",
+    "default_rep_min": 5,
+    "default_rep_max": 10,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Anchor ankles firmly, keep hips straight",
+      "Lower torso as slowly as possible and push lightly back up"
+    ],
+    "common_mistakes": [
+      "Folding sharply at hips",
+      "Dropping immediately"
+    ],
+    "evidence_note": "Supramaximal eccentric knee-flexor loading backed by hamstring injury-prevention data.",
+    "traditional_note": "Tough bodyweight finisher.",
+    "swap_alternative_slugs": [
+      "lying-leg-curl",
+      "seated-leg-curl"
+    ]
+  },
+  {
+    "slug": "good-morning",
+    "name": "Barbell Good Morning",
+    "primary_muscle": "hamstrings",
+    "secondary_muscles": [
+      "glutes",
+      "back"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 6,
+    "default_rep_max": 10,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Bar sits low across upper back, knees soft",
+      "Hinge smoothly with braced torso until near parallel"
+    ],
+    "common_mistakes": [
+      "Going too heavy and losing spinal alignment",
+      "Turning into a half squat"
+    ],
+    "evidence_note": "Long lever arm builds erectors and hamstrings together.",
+    "traditional_note": "Strength accessory that carries directly into heavy squats.",
+    "swap_alternative_slugs": [
+      "romanian-deadlift",
+      "back-extension"
+    ]
+  },
+  {
+    "slug": "glute-ham-raise",
+    "name": "Glute-Ham Raise",
+    "primary_muscle": "hamstrings",
+    "secondary_muscles": [
+      "glutes",
+      "calves"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Drive toes into plate and curl torso up smoothly",
+      "Keep hips extended through knee flexion"
+    ],
+    "common_mistakes": [
+      "Piking hips back",
+      "Using momentum off bottom"
+    ],
+    "evidence_note": "Trains hip extension and knee flexion simultaneously.",
+    "traditional_note": "Gold-standard posterior-chain bodyweight station.",
+    "swap_alternative_slugs": [
+      "lying-leg-curl",
+      "nordic-hamstring-curl"
+    ]
+  },
+  {
+    "slug": "single-leg-rdl",
+    "name": "B-Stance Dumbbell RDL",
+    "primary_muscle": "hamstrings",
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 2,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Kickstand rear toes lightly behind heel for balance",
+      "Load 85% weight onto front hip hinge"
+    ],
+    "common_mistakes": [
+      "Twisting pelvis open",
+      "Sharing load 50/50"
+    ],
+    "evidence_note": "Unilateral hamstring overload without balance limiting weight.",
+    "traditional_note": "Much more productive than wobbly floating single-leg RDLs.",
+    "swap_alternative_slugs": [
+      "dumbbell-rdl",
+      "romanian-deadlift"
+    ]
+  },
+  {
+    "slug": "barbell-hip-thrust",
+    "name": "Barbell Hip Thrust",
+    "primary_muscle": "glutes",
+    "secondary_muscles": [
+      "hamstrings",
+      "quads"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 12,
+    "load_increment_kg": 5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Upper back resting across bench edge, shins vertical at top",
+      "Drive hips to full lockout with posterior pelvic tilt, pause 1 second"
+    ],
+    "common_mistakes": [
+      "Hyperextending lower back instead of tucking pelvis",
+      "Feet too close or far"
+    ],
+    "evidence_note": "Peak gluteus maximus tension in the shortened hip-extension position.",
+    "traditional_note": "Heavy direct glute staple.",
+    "swap_alternative_slugs": [
+      "machine-hip-thrust",
+      "kas-glute-bridge"
+    ]
+  },
+  {
+    "slug": "machine-hip-thrust",
+    "name": "Hip Thrust Machine",
+    "primary_muscle": "glutes",
+    "secondary_muscles": [
+      "hamstrings"
+    ],
+    "equipment": "machine",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 15,
+    "load_increment_kg": 5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Secure belt snugly over hip crease",
+      "Lock hips fully with ribs tucked down"
+    ],
+    "common_mistakes": [
+      "Bouncing out of bottom",
+      "Overarching ribs"
+    ],
+    "evidence_note": "Zero plate-loading setup hassle with high glute torque.",
+    "traditional_note": "Fastest way to load hip thrusts heavy.",
+    "swap_alternative_slugs": [
+      "barbell-hip-thrust",
+      "kas-glute-bridge"
+    ]
+  },
+  {
+    "slug": "hip-abduction-machine",
+    "name": "Seated Hip Abduction Machine",
+    "primary_muscle": "glutes",
+    "secondary_muscles": [],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 20,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Sit upright or hinge slightly forward",
+      "Drive knees smoothly outward and control return"
+    ],
+    "common_mistakes": [
+      "Slamming stack together",
+      "Using jerky body heave"
+    ],
+    "evidence_note": "Directly loads gluteus medius and upper glute fibers.",
+    "traditional_note": "Clean upper-glute isolation.",
+    "swap_alternative_slugs": [
+      "cable-hip-abduction",
+      "barbell-hip-thrust"
+    ]
+  },
+  {
+    "slug": "cable-kickback-glute",
+    "name": "Cable Glute Kickback",
+    "primary_muscle": "glutes",
+    "secondary_muscles": [
+      "hamstrings"
+    ],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 18,
+    "load_increment_kg": 1.25,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Slight torso lean holding rack, ankle strap secured",
+      "Extend hip cleanly backward without arching lower back"
+    ],
+    "common_mistakes": [
+      "Swinging lower back",
+      "Bending knee wildly"
+    ],
+    "evidence_note": "Isolates glute hip extension unilaterally.",
+    "traditional_note": "Solid finisher after heavy hinges.",
+    "swap_alternative_slugs": [
+      "barbell-hip-thrust",
+      "glute-hyperextension"
+    ]
+  },
+  {
+    "slug": "glute-hyperextension",
+    "name": "Glute-Biased 45-Degree Extension",
+    "primary_muscle": "glutes",
+    "secondary_muscles": [
+      "hamstrings"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "compound",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Turn toes slightly out and round upper back slightly",
+      "Squeeze glutes hard to bring hips into pad"
+    ],
+    "common_mistakes": [
+      "Extending with lower back",
+      "Dropping too fast"
+    ],
+    "evidence_note": "Targets glutes smoothly in mid-to-shortened hip extension.",
+    "traditional_note": "Easy to load holding a plate or barbell.",
+    "swap_alternative_slugs": [
+      "barbell-hip-thrust",
+      "romanian-deadlift"
+    ]
+  },
+  {
+    "slug": "sumo-deadlift",
+    "name": "Sumo Deadlift",
+    "primary_muscle": "glutes",
+    "secondary_muscles": [
+      "quads",
+      "hamstrings",
+      "back"
+    ],
+    "equipment": "barbell",
+    "movement_type": "compound",
+    "default_rep_min": 4,
+    "default_rep_max": 8,
+    "load_increment_kg": 5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Wide stance with toes turned out, shins near vertical",
+      "Push floor apart and wedge hips close to bar"
+    ],
+    "common_mistakes": [
+      "Hips shooting up early",
+      "Knees collapsing inward"
+    ],
+    "evidence_note": "Strong glute and adductor demand with reduced lumbar shear.",
+    "traditional_note": "Great alternative to conventional pulls for hip-dominant lifters.",
+    "swap_alternative_slugs": [
+      "barbell-deadlift",
+      "romanian-deadlift"
+    ]
+  },
+  {
+    "slug": "kas-glute-bridge",
+    "name": "KAS Glute Bridge",
+    "primary_muscle": "glutes",
+    "secondary_muscles": [],
+    "equipment": "barbell",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Short top-half hip thrust range keeping shins vertical",
+      "Move slowly through glute-dominant arc"
+    ],
+    "common_mistakes": [
+      "Dropping hips too low so quads take over",
+      "Rushing reps"
+    ],
+    "evidence_note": "Maximizes constant tension on glutes without quad involvement.",
+    "traditional_note": "Strong glute pump variation.",
+    "swap_alternative_slugs": [
+      "barbell-hip-thrust",
+      "machine-hip-thrust"
+    ]
+  },
+  {
+    "slug": "cable-pull-through",
+    "name": "Cable Pull-Through",
+    "primary_muscle": "glutes",
+    "secondary_muscles": [
+      "hamstrings"
+    ],
+    "equipment": "cable",
+    "movement_type": "compound",
+    "default_rep_min": 12,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Stand facing away from low rope pulley",
+      "Hinge hips far back then snap glutes cleanly forward"
+    ],
+    "common_mistakes": [
+      "Pulling rope with arms",
+      "Squatting instead of hinging"
+    ],
+    "evidence_note": "Zero axial loading hip hinge.",
+    "traditional_note": "Useful when back is fatigued.",
+    "swap_alternative_slugs": [
+      "romanian-deadlift",
+      "glute-hyperextension"
+    ]
+  },
+  {
+    "slug": "cable-hip-abduction",
+    "name": "Standing Cable Hip Abduction",
+    "primary_muscle": "glutes",
+    "secondary_muscles": [],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 20,
+    "load_increment_kg": 1.25,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Attach ankle cuff, brace hand on column",
+      "Sweep leg out at slight backward diagonal"
+    ],
+    "common_mistakes": [
+      "Tilting torso away",
+      "Swinging momentum"
+    ],
+    "evidence_note": "Unilateral gluteus medius isolation.",
+    "traditional_note": "Great swap when seated abduction machine is absent.",
+    "swap_alternative_slugs": [
+      "hip-abduction-machine",
+      "cable-kickback-glute"
+    ]
+  },
+  {
+    "slug": "hip-adduction-machine",
+    "name": "Seated Hip Adduction Machine",
+    "primary_muscle": "glutes",
+    "secondary_muscles": [
+      "quads"
+    ],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Allow deep comfortable inner-thigh stretch",
+      "Squeeze pads together cleanly and pause"
+    ],
+    "common_mistakes": [
+      "Cutting stretch range short",
+      "Bouncing off stop"
+    ],
+    "evidence_note": "Adductor magnus contributes heavily to inner-thigh mass and squat hip extension.",
+    "traditional_note": "Underrated leg-day staple for thick thighs.",
+    "swap_alternative_slugs": [
+      "sumo-deadlift",
+      "leg-press"
+    ]
+  },
+  {
+    "slug": "standing-calf-raise",
+    "name": "Standing Calf Raise",
+    "primary_muscle": "calves",
+    "secondary_muscles": [],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Keep knees straight (not hyperextended)",
+      "Pause 2 seconds in the deep bottom stretch before pressing onto big toes"
+    ],
+    "common_mistakes": [
+      "Bouncing off Achilles stretch reflex",
+      "Half-repping top inches"
+    ],
+    "evidence_note": "Straight-knee position stretches gastrocnemius maximally, driving superior calf growth.",
+    "traditional_note": "Pause at the bottom on every rep or calves barely grow.",
+    "swap_alternative_slugs": [
+      "leg-press-calf-raise",
+      "smith-calf-raise"
+    ]
+  },
+  {
+    "slug": "seated-calf-raise",
+    "name": "Seated Calf Raise",
+    "primary_muscle": "calves",
+    "secondary_muscles": [],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 20,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Control full ankle dorsiflexion at bottom",
+      "Pause at bottom stretch, press cleanly through ball of foot"
+    ],
+    "common_mistakes": [
+      "Bouncing fast",
+      "Rolling onto pinky toes"
+    ],
+    "evidence_note": "Bent knee biases deeper soleus muscle.",
+    "traditional_note": "Pair with straight-leg calf work if you want full lower-leg thickness.",
+    "swap_alternative_slugs": [
+      "standing-calf-raise",
+      "leg-press-calf-raise"
+    ]
+  },
+  {
+    "slug": "leg-press-calf-raise",
+    "name": "Leg Press Calf Press",
+    "primary_muscle": "calves",
+    "secondary_muscles": [],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Place balls of feet on bottom edge of sled, knees straight",
+      "Let heels sink deep, pause, then press fully"
+    ],
+    "common_mistakes": [
+      "Bending knees to move sled",
+      "Slipping feet off edge"
+    ],
+    "evidence_note": "Straight-leg calf overload with zero shoulder or spinal pad pressure.",
+    "traditional_note": "Often more comfortable than standing calf machines.",
+    "swap_alternative_slugs": [
+      "standing-calf-raise",
+      "smith-calf-raise"
+    ]
+  },
+  {
+    "slug": "smith-calf-raise",
+    "name": "Smith Machine Standing Calf Raise",
+    "primary_muscle": "calves",
+    "secondary_muscles": [],
+    "equipment": "smith",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Stand on sturdy calf block or thick plates",
+      "Pause 2 seconds in full stretch every rep"
+    ],
+    "common_mistakes": [
+      "Using unstable block",
+      "Bouncing"
+    ],
+    "evidence_note": "Heavy straight-leg gastrocnemius stretch when no calf machine exists.",
+    "traditional_note": "Reliable gym fallback.",
+    "swap_alternative_slugs": [
+      "standing-calf-raise",
+      "leg-press-calf-raise"
+    ]
+  },
+  {
+    "slug": "donkey-calf-raise",
+    "name": "Donkey Calf Raise",
+    "primary_muscle": "calves",
+    "secondary_muscles": [],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 5,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Hinge at hips with straight legs",
+      "Control slow descent into deep pause"
+    ],
+    "common_mistakes": [
+      "Bending knees",
+      "Rushing tempo"
+    ],
+    "evidence_note": "Straight knee + flexed hip stretches gastrocnemius cleanly.",
+    "traditional_note": "Golden-era calf builder.",
+    "swap_alternative_slugs": [
+      "standing-calf-raise",
+      "leg-press-calf-raise"
+    ]
+  },
+  {
+    "slug": "single-leg-db-calf-raise",
+    "name": "Single-Leg Dumbbell Calf Raise",
+    "primary_muscle": "calves",
+    "secondary_muscles": [],
+    "equipment": "dumbbell",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 20,
+    "load_increment_kg": 2,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Stand on step holding rail with free hand",
+      "Full stretch pause at bottom, press high onto big toe"
+    ],
+    "common_mistakes": [
+      "Rushing reps",
+      "Not using full depth"
+    ],
+    "evidence_note": "High unilateral load using minimal home equipment.",
+    "traditional_note": "Best home-gym calf option.",
+    "swap_alternative_slugs": [
+      "standing-calf-raise",
+      "tibialis-raise"
+    ]
+  },
+  {
+    "slug": "tibialis-raise",
+    "name": "Wall / Machine Tibialis Raise",
+    "primary_muscle": "calves",
+    "secondary_muscles": [],
+    "equipment": "bodyweight",
+    "movement_type": "isolation",
+    "default_rep_min": 15,
+    "default_rep_max": 25,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Lean hips on wall, heels 1 to 2 feet out",
+      "Pull toes sharply toward shins and lower slowly"
+    ],
+    "common_mistakes": [
+      "Bending knees",
+      "Rushing eccentric"
+    ],
+    "evidence_note": "Strengthens anterior shin muscles for ankle stability and knee resilience.",
+    "traditional_note": "Quick finisher for runners and squatters.",
+    "swap_alternative_slugs": [
+      "standing-calf-raise",
+      "seated-calf-raise"
+    ]
+  },
+  {
+    "slug": "seated-smith-calf-raise",
+    "name": "Seated Dumbbell/Bar Calf Raise",
+    "primary_muscle": "calves",
+    "secondary_muscles": [],
+    "equipment": "dumbbell",
+    "movement_type": "isolation",
+    "default_rep_min": 15,
+    "default_rep_max": 20,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Rest dumbbell or padded bar on knees over step",
+      "Full stretch and deliberate squeeze"
+    ],
+    "common_mistakes": [
+      "Bouncing",
+      "Cutting bottom"
+    ],
+    "evidence_note": "Home-gym soleus option.",
+    "traditional_note": "Simple seated alternative.",
+    "swap_alternative_slugs": [
+      "seated-calf-raise",
+      "single-leg-db-calf-raise"
+    ]
+  },
+  {
+    "slug": "cable-crunch",
+    "name": "Kneeling Cable Crunch",
+    "primary_muscle": "abs",
+    "secondary_muscles": [],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Hold rope beside ears, keep hips stationary",
+      "Flex spine by curling ribs down toward pelvis"
+    ],
+    "common_mistakes": [
+      "Sitting back onto heels and hip-hinging instead of crunching",
+      "Pulling rope with arms"
+    ],
+    "evidence_note": "Easily progressively overloaded spinal flexion for rectus abdominis hypertrophy.",
+    "traditional_note": "Top weighted ab exercise in any gym.",
+    "swap_alternative_slugs": [
+      "machine-crunch",
+      "hanging-leg-raise"
+    ]
+  },
+  {
+    "slug": "hanging-leg-raise",
+    "name": "Hanging Leg Raise",
+    "primary_muscle": "abs",
+    "secondary_muscles": [
+      "forearms"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Stop body swing, curl pelvis upward toward ribs at top",
+      "Lower legs slowly under control"
+    ],
+    "common_mistakes": [
+      "Swinging legs using hip flexors without curling pelvis",
+      "Letting momentum carry reps"
+    ],
+    "evidence_note": "Strong lower-ab and anterior-core loading when posterior pelvic tilt is achieved.",
+    "traditional_note": "Use straps if grip gives out before abs.",
+    "swap_alternative_slugs": [
+      "captains-chair-leg-raise",
+      "cable-crunch"
+    ]
+  },
+  {
+    "slug": "machine-crunch",
+    "name": "Ab Crunch Machine",
+    "primary_muscle": "abs",
+    "secondary_muscles": [],
+    "equipment": "machine",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Focus on curling thoracic spine rather than pulling handles with arms",
+      "Control stretch at top"
+    ],
+    "common_mistakes": [
+      "Yanking weight with hip flexors",
+      "Bouncing stack"
+    ],
+    "evidence_note": "Stable weighted spinal flexion with smooth micro-loading.",
+    "traditional_note": "Easy progressive overload for thicker abs.",
+    "swap_alternative_slugs": [
+      "cable-crunch",
+      "decline-weighted-situp"
+    ]
+  },
+  {
+    "slug": "ab-wheel-rollout",
+    "name": "Ab Wheel Rollout",
+    "primary_muscle": "abs",
+    "secondary_muscles": [
+      "back"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "compound",
+    "default_rep_min": 8,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Tuck pelvis slightly (hollow body) before rolling out",
+      "Extend only as far as lower back stays neutral"
+    ],
+    "common_mistakes": [
+      "Arching lower back at full extension",
+      "Sitting hips back first"
+    ],
+    "evidence_note": "Massive eccentric anti-extension demand on rectus abdominis.",
+    "traditional_note": "Cheap tool that delivers brutal core strength.",
+    "swap_alternative_slugs": [
+      "hanging-leg-raise",
+      "plank-weighted"
+    ]
+  },
+  {
+    "slug": "captains-chair-leg-raise",
+    "name": "Captain's Chair Knee/Leg Raise",
+    "primary_muscle": "abs",
+    "secondary_muscles": [],
+    "equipment": "bodyweight",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Press back into pad, curl hips up off pad at top",
+      "Lower legs smoothly"
+    ],
+    "common_mistakes": [
+      "Only lifting thighs to 90 degrees without curling pelvis",
+      "Swinging"
+    ],
+    "evidence_note": "Removes grip limit from hanging leg raises.",
+    "traditional_note": "Clean lower-ab staple.",
+    "swap_alternative_slugs": [
+      "hanging-leg-raise",
+      "reverse-crunch"
+    ]
+  },
+  {
+    "slug": "decline-weighted-situp",
+    "name": "Decline Bench Crunch",
+    "primary_muscle": "abs",
+    "secondary_muscles": [],
+    "equipment": "bodyweight",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Hold plate at chest or behind head",
+      "Round spine cleanly on the way up and control descent"
+    ],
+    "common_mistakes": [
+      "Pulling neck forward",
+      "Bouncing off bottom pad"
+    ],
+    "evidence_note": "Gravity-loaded spinal flexion.",
+    "traditional_note": "Classic heavy ab trainer.",
+    "swap_alternative_slugs": [
+      "cable-crunch",
+      "machine-crunch"
+    ]
+  },
+  {
+    "slug": "pallof-press",
+    "name": "Cable Pallof Press",
+    "primary_muscle": "abs",
+    "secondary_muscles": [],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 1.25,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Stand perpendicular to chest-height cable",
+      "Press handle straight out and resist torso rotation for 2 seconds"
+    ],
+    "common_mistakes": [
+      "Letting hips twist toward stack",
+      "Shrugging shoulders"
+    ],
+    "evidence_note": "Anti-rotation stability for obliques and transverse abdominis.",
+    "traditional_note": "Direct carryover to heavy squats and unilateral work.",
+    "swap_alternative_slugs": [
+      "cable-woodchop",
+      "suitcase-carry"
+    ]
+  },
+  {
+    "slug": "cable-woodchop",
+    "name": "Cable Woodchop",
+    "primary_muscle": "abs",
+    "secondary_muscles": [
+      "shoulders"
+    ],
+    "equipment": "cable",
+    "movement_type": "compound",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Rotate torso cleanly from ribs while keeping hips controlled",
+      "Control return back to start"
+    ],
+    "common_mistakes": [
+      "Pulling purely with arms",
+      "Jerking lumbar spine"
+    ],
+    "evidence_note": "Dynamic rotational loading for internal and external obliques.",
+    "traditional_note": "Athletic oblique builder.",
+    "swap_alternative_slugs": [
+      "pallof-press",
+      "side-plank"
+    ]
+  },
+  {
+    "slug": "plank-weighted",
+    "name": "Weighted RKC Plank",
+    "primary_muscle": "abs",
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "isolation",
+    "default_rep_min": 30,
+    "default_rep_max": 60,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Squeeze glutes, pull elbows subtly toward toes",
+      "Maintain neutral flat spine"
+    ],
+    "common_mistakes": [
+      "Sagging hips",
+      "Holding breath"
+    ],
+    "evidence_note": "High isometric anti-extension tension when actively braced.",
+    "traditional_note": "Hard 30-second RKC planks beat sloppy 3-minute holds.",
+    "swap_alternative_slugs": [
+      "ab-wheel-rollout",
+      "dead-bug"
+    ]
+  },
+  {
+    "slug": "reverse-crunch",
+    "name": "Bench Reverse Crunch",
+    "primary_muscle": "abs",
+    "secondary_muscles": [],
+    "equipment": "bodyweight",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 20,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Hold bench overhead, curl hips cleanly off pad toward chest",
+      "Unroll spine one segment at a time"
+    ],
+    "common_mistakes": [
+      "Kicking legs up with momentum",
+      "Arching lower back on descent"
+    ],
+    "evidence_note": "Accessible spinal flexion requiring no cable stack.",
+    "traditional_note": "Great home-gym substitute for hanging raises.",
+    "swap_alternative_slugs": [
+      "hanging-leg-raise",
+      "captains-chair-leg-raise"
+    ]
+  },
+  {
+    "slug": "suitcase-carry",
+    "name": "Heavy Suitcase Carry",
+    "primary_muscle": "abs",
+    "secondary_muscles": [
+      "forearms",
+      "back"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 20,
+    "default_rep_max": 40,
+    "load_increment_kg": 2,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Hold one heavy dumbbell at side, stand dead vertical",
+      "Walk briskly without leaning toward or away from weight"
+    ],
+    "common_mistakes": [
+      "Tilting torso sideways",
+      "Rushing steps"
+    ],
+    "evidence_note": "Strong lateral anti-flexion for quadratus lumborum and obliques.",
+    "traditional_note": "Builds brace strength and grip simultaneously.",
+    "swap_alternative_slugs": [
+      "pallof-press",
+      "farmers-walk"
+    ]
+  },
+  {
+    "slug": "side-plank",
+    "name": "Weighted Side Plank",
+    "primary_muscle": "abs",
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "isolation",
+    "default_rep_min": 30,
+    "default_rep_max": 60,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Stack shoulder over elbow, hips straight in line",
+      "Keep ribs braced"
+    ],
+    "common_mistakes": [
+      "Dropping bottom hip",
+      "Rolling chest toward floor"
+    ],
+    "evidence_note": "Direct lateral core endurance.",
+    "traditional_note": "Simple oblique stabilizer.",
+    "swap_alternative_slugs": [
+      "suitcase-carry",
+      "pallof-press"
+    ]
+  },
+  {
+    "slug": "dead-bug",
+    "name": "Weighted Dead Bug",
+    "primary_muscle": "abs",
+    "secondary_muscles": [],
+    "equipment": "bodyweight",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 16,
+    "load_increment_kg": 2,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Press lower back firmly into floor throughout",
+      "Extend opposite arm and leg slowly while exhaling"
+    ],
+    "common_mistakes": [
+      "Letting lumbar arch off floor",
+      "Moving too fast"
+    ],
+    "evidence_note": "Teaches braced lumbar control under limb movement.",
+    "traditional_note": "Useful warmup or rehab core drill.",
+    "swap_alternative_slugs": [
+      "plank-weighted",
+      "ab-wheel-rollout"
+    ]
+  },
+  {
+    "slug": "dragon-flag",
+    "name": "Tuck / Full Dragon Flag",
+    "primary_muscle": "abs",
+    "secondary_muscles": [
+      "back"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "compound",
+    "default_rep_min": 5,
+    "default_rep_max": 10,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Grip bench behind head, keep shoulders anchored",
+      "Lower straight body slowly without bending hips"
+    ],
+    "common_mistakes": [
+      "Piking at hips",
+      "Resting weight on neck"
+    ],
+    "evidence_note": "Extreme eccentric anterior-core demand.",
+    "traditional_note": "Advanced bodyweight milestone.",
+    "swap_alternative_slugs": [
+      "ab-wheel-rollout",
+      "hanging-leg-raise"
+    ]
+  },
+  {
+    "slug": "wrist-curl",
+    "name": "Seated Barbell Wrist Curl",
+    "primary_muscle": "forearms",
+    "secondary_muscles": [],
+    "equipment": "barbell",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 20,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Rest forearms across thighs or bench",
+      "Let bar roll slightly to fingertips then curl wrists up firmly"
+    ],
+    "common_mistakes": [
+      "Lifting elbows off support",
+      "Rushing reps"
+    ],
+    "evidence_note": "Direct overload for forearm wrist flexors.",
+    "traditional_note": "Classic finisher for thicker lower arms.",
+    "swap_alternative_slugs": [
+      "cable-wrist-curl",
+      "behind-back-wrist-curl"
+    ]
+  },
+  {
+    "slug": "reverse-wrist-curl",
+    "name": "Seated Reverse Wrist Curl",
+    "primary_muscle": "forearms",
+    "secondary_muscles": [],
+    "equipment": "dumbbell",
+    "movement_type": "isolation",
+    "default_rep_min": 15,
+    "default_rep_max": 25,
+    "load_increment_kg": 1,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Forearms supported palms down",
+      "Extend knuckles cleanly upward and pause"
+    ],
+    "common_mistakes": [
+      "Going too heavy and jerking",
+      "Bending elbows"
+    ],
+    "evidence_note": "Targets forearm extensors to balance heavy gripping work.",
+    "traditional_note": "Helps keep lateral elbows healthy.",
+    "swap_alternative_slugs": [
+      "reverse-ez-curl",
+      "wrist-curl"
+    ]
+  },
+  {
+    "slug": "behind-back-wrist-curl",
+    "name": "Behind-the-Back Barbell Wrist Curl",
+    "primary_muscle": "forearms",
+    "secondary_muscles": [],
+    "equipment": "barbell",
+    "movement_type": "isolation",
+    "default_rep_min": 12,
+    "default_rep_max": 20,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Stand holding barbell behind glutes",
+      "Open fingers smoothly then squeeze bar tightly and flex wrists"
+    ],
+    "common_mistakes": [
+      "Bending elbows",
+      "Bouncing bar"
+    ],
+    "evidence_note": "Allows heavy wrist-flexor loading without cramped bench posture.",
+    "traditional_note": "Efficient heavy forearm staple.",
+    "swap_alternative_slugs": [
+      "wrist-curl",
+      "cable-wrist-curl"
+    ]
+  },
+  {
+    "slug": "cable-wrist-curl",
+    "name": "Low Cable Wrist Curl",
+    "primary_muscle": "forearms",
+    "secondary_muscles": [],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 15,
+    "default_rep_max": 25,
+    "load_increment_kg": 1.25,
+    "is_most_known": false,
+    "is_best_pick": true,
+    "cues": [
+      "Kneel with forearms supported on bench facing low pulley",
+      "Smooth tension through full wrist flexion"
+    ],
+    "common_mistakes": [
+      "Pulling with biceps",
+      "Short range"
+    ],
+    "evidence_note": "Constant cable tension across entire wrist arc.",
+    "traditional_note": "Very smooth on wrist joints.",
+    "swap_alternative_slugs": [
+      "wrist-curl",
+      "behind-back-wrist-curl"
+    ]
+  },
+  {
+    "slug": "farmers-walk",
+    "name": "Heavy Farmer's Walk",
+    "primary_muscle": "forearms",
+    "secondary_muscles": [
+      "back",
+      "abs"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "compound",
+    "default_rep_min": 20,
+    "default_rep_max": 40,
+    "load_increment_kg": 2,
+    "is_most_known": true,
+    "is_best_pick": true,
+    "cues": [
+      "Pick up heavy dumbbells or handles, stand tall",
+      "Walk crisp controlled steps keeping shoulders packed"
+    ],
+    "common_mistakes": [
+      "Hunching forward",
+      "Letting weights bang knees"
+    ],
+    "evidence_note": "High isometric crushing grip + upper trap and core stimulus.",
+    "traditional_note": "Real-world grip strength builder.",
+    "swap_alternative_slugs": [
+      "dead-hang",
+      "suitcase-carry"
+    ]
+  },
+  {
+    "slug": "dead-hang",
+    "name": "Weighted / Bodyweight Dead Hang",
+    "primary_muscle": "forearms",
+    "secondary_muscles": [
+      "back"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "isolation",
+    "default_rep_min": 30,
+    "default_rep_max": 60,
+    "load_increment_kg": 2.5,
+    "is_most_known": true,
+    "is_best_pick": false,
+    "cues": [
+      "Grip pull-up bar firmly with full thumb wrap",
+      "Hold steadily for target seconds"
+    ],
+    "common_mistakes": [
+      "Shrugging loosely if shoulder feels unstable",
+      "Dropping early"
+    ],
+    "evidence_note": "Strong isometric finger-flexor endurance plus shoulder decompression.",
+    "traditional_note": "Zero-equipment grip staple.",
+    "swap_alternative_slugs": [
+      "farmers-walk",
+      "plate-pinch"
+    ]
+  },
+  {
+    "slug": "plate-pinch",
+    "name": "Two-Plate Pinch Hold",
+    "primary_muscle": "forearms",
+    "secondary_muscles": [],
+    "equipment": "barbell",
+    "movement_type": "isolation",
+    "default_rep_min": 20,
+    "default_rep_max": 45,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Pinch two smooth plates together between thumb and fingers",
+      "Hold cleanly at side for time"
+    ],
+    "common_mistakes": [
+      "Resting plates against thigh",
+      "Using ridged lip grip"
+    ],
+    "evidence_note": "Directly develops thumb and pinch strength.",
+    "traditional_note": "Rounds out forearm work beyond bar gripping.",
+    "swap_alternative_slugs": [
+      "farmers-walk",
+      "dead-hang"
+    ]
+  },
+  {
+    "slug": "wrist-roller",
+    "name": "Forearm Wrist Roller",
+    "primary_muscle": "forearms",
+    "secondary_muscles": [
+      "shoulders"
+    ],
+    "equipment": "cable",
+    "movement_type": "isolation",
+    "default_rep_min": 2,
+    "default_rep_max": 4,
+    "load_increment_kg": 1.25,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Roll weight all the way up and control it all the way down",
+      "Alternate flexion and extension sets"
+    ],
+    "common_mistakes": [
+      "Dropping weight instead of unrolling",
+      "Fatiguing shoulders by holding too high"
+    ],
+    "evidence_note": "High metabolic pump across both flexors and extensors.",
+    "traditional_note": "Classic intense forearm finisher.",
+    "swap_alternative_slugs": [
+      "wrist-curl",
+      "reverse-wrist-curl"
+    ]
+  },
+  {
+    "slug": "towel-pull-up",
+    "name": "Towel Hang / Pull-Up",
+    "primary_muscle": "forearms",
+    "secondary_muscles": [
+      "back",
+      "biceps"
+    ],
+    "equipment": "bodyweight",
+    "movement_type": "compound",
+    "default_rep_min": 6,
+    "default_rep_max": 12,
+    "load_increment_kg": 2.5,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Drape thick gym towels over pull-up bar",
+      "Grip vertically and hang or pull cleanly"
+    ],
+    "common_mistakes": [
+      "Swinging",
+      "Cutting reps"
+    ],
+    "evidence_note": "Brutal crushing grip overload.",
+    "traditional_note": "Easy upgrade to any pull-up bar.",
+    "swap_alternative_slugs": [
+      "dead-hang",
+      "farmers-walk"
+    ]
+  },
+  {
+    "slug": "zottman-curl",
+    "name": "Dumbbell Zottman Curl",
+    "primary_muscle": "forearms",
+    "secondary_muscles": [
+      "biceps"
+    ],
+    "equipment": "dumbbell",
+    "movement_type": "isolation",
+    "default_rep_min": 10,
+    "default_rep_max": 15,
+    "load_increment_kg": 1,
+    "is_most_known": false,
+    "is_best_pick": false,
+    "cues": [
+      "Curl up supinated, rotate palms down at top",
+      "Lower slowly for 3 seconds pronated"
+    ],
+    "common_mistakes": [
+      "Rotating too quickly",
+      "Swinging bells up"
+    ],
+    "evidence_note": "Overloads eccentric brachioradialis and forearm extensors alongside biceps.",
+    "traditional_note": "Efficient combo when short on time.",
+    "swap_alternative_slugs": [
+      "hammer-curl",
+      "reverse-ez-curl"
+    ]
+  }
+]

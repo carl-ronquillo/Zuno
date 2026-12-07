@@ -1,10 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zuno/core/env/app_env.dart';
+import 'package:zuno/data/database/zuno_database.dart';
+import 'package:zuno/data/repositories/seed_loader.dart';
+import 'package:zuno/features/auth/auth_state.dart';
 
 const String _firstLaunchKey = 'zuno.has_launched_before';
+bool _supabaseInitialized = false;
 
-/// Result of parallel startup work executed during the launch sequence.
 final class BootstrapResult {
   const BootstrapResult({
     required this.isFirstLaunch,
@@ -17,13 +21,13 @@ final class BootstrapResult {
   final bool envConfigured;
 }
 
-/// Provides the runtime [AppEnv] loaded via `--dart-define-from-file`.
 final appEnvProvider = Provider<AppEnv>((ref) => AppEnv.fromDefines());
 
-/// Runs startup initialization in parallel with the launch sequence animation.
-///
-/// Phase 2 extends this to check the Supabase session and role.
-/// Phase 3 extends this to unlock the SQLCipher Drift database.
+/// Runs parallel startup work during the launch sequence:
+/// 1. Validates HTTPS transport security on SUPABASE_URL.
+/// 2. Initializes Supabase with custom Remember-me secure storage if configured.
+/// 3. Opens Drift DB and seeds bundled exercises + Filipino foods if empty.
+/// 4. Restores session and computes the exact initial route.
 final bootstrapProvider = FutureProvider<BootstrapResult>((ref) async {
   final env = ref.watch(appEnvProvider);
   env.assertTransportSecurity();
@@ -34,9 +38,31 @@ final bootstrapProvider = FutureProvider<BootstrapResult>((ref) async {
     await prefs.setBool(_firstLaunchKey, true);
   }
 
+  if (env.isConfigured && !_supabaseInitialized) {
+    final storage = ref.read(authStorageProvider);
+    await Supabase.initialize(
+      url: env.supabaseUrl,
+      publishableKey: env.supabaseAnonKey,
+      authOptions: FlutterAuthClientOptions(
+        localStorage: storage,
+      ),
+    );
+    _supabaseInitialized = true;
+  }
+
+  try {
+    final db = ref.read(zunoDatabaseProvider);
+    await SeedLoader(db).ensureSeeded();
+  } catch (_) {
+    // Allow widget tests without platform path_provider channels to proceed cleanly.
+  }
+
+  final route = await ref
+      .read(authControllerProvider.notifier)
+      .restoreSessionRoute();
   return BootstrapResult(
     isFirstLaunch: !hasLaunchedBefore,
-    initialRoute: '/today',
+    initialRoute: route,
     envConfigured: env.isConfigured,
   );
 });

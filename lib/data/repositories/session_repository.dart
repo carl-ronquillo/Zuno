@@ -1,0 +1,356 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
+import 'package:zuno/data/database/zuno_database.dart';
+import 'package:zuno/data/repositories/workout_repository.dart';
+import 'package:zuno/domain/progression_engine.dart';
+import 'package:zuno/features/auth/auth_state.dart';
+
+final sessionRepositoryProvider = Provider<SessionRepository>((ref) {
+  final db = ref.watch(zunoDatabaseProvider);
+  final userId =
+      ref.watch(authControllerProvider).userId ?? 'local-offline-user';
+  final workoutRepo = ref.watch(workoutRepositoryProvider);
+  return SessionRepository(db: db, userId: userId, workoutRepo: workoutRepo);
+});
+
+/// Handles active workout sessions, unordered checklists, set logging, PR
+/// detection, and historical lift queries in Drift.
+final class SessionRepository {
+  SessionRepository({
+    required this.db,
+    required this.userId,
+    required this.workoutRepo,
+  });
+
+  final ZunoDatabase db;
+  final String userId;
+  final WorkoutRepository workoutRepo;
+  static const Uuid _uuid = Uuid();
+
+  Future<String> startSessionFromPlanDay(PlanDaysTableData day) async {
+    final now = DateTime.now();
+    final sessionId = _uuid.v4();
+    await db
+        .into(db.workoutSessionsTable)
+        .insert(
+          WorkoutSessionsTableCompanion.insert(
+            id: sessionId,
+            userId: userId,
+            planId: Value(day.planId),
+            planDayId: Value(day.id),
+            title: day.name,
+            sessionType: Value(day.sessionType),
+            status: const Value('in_progress'),
+            startedAt: Value(now),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+
+    final planItems = await workoutRepo.getPlanExercises(day.id);
+    for (var i = 0; i < planItems.length; i++) {
+      final item = planItems[i];
+      final ex = await workoutRepo.getExerciseBySlug(item.exerciseSlug);
+      await db
+          .into(db.sessionExercisesTable)
+          .insert(
+            SessionExercisesTableCompanion.insert(
+              id: _uuid.v4(),
+              userId: userId,
+              sessionId: sessionId,
+              exerciseSlug: item.exerciseSlug,
+              exerciseNameSnapshot: ex?.name ?? item.exerciseSlug,
+              status: const Value('not_started'),
+              sortOrder: Value(i),
+              targetSets: Value(item.targetSets),
+              targetRepMin: Value(item.targetRepMin),
+              targetRepMax: Value(item.targetRepMax),
+              restSec: Value(item.restSec),
+              plateWeightOverrideKg: Value(item.plateWeightOverrideKg),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+            ),
+          );
+    }
+    return sessionId;
+  }
+
+  Future<WorkoutSessionsTableData?> getSession(String sessionId) {
+    return (db.select(
+      db.workoutSessionsTable,
+    )..where((t) => t.id.equals(sessionId))).getSingleOrNull();
+  }
+
+  Future<List<SessionExercisesTableData>> getSessionExercises(
+    String sessionId,
+  ) {
+    return (db.select(db.sessionExercisesTable)
+          ..where((t) => t.sessionId.equals(sessionId) & t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+        .get();
+  }
+
+  Future<List<SetsTableData>> getSetsForExercise(String sessionExerciseId) {
+    return (db.select(db.setsTable)
+          ..where(
+            (t) =>
+                t.sessionExerciseId.equals(sessionExerciseId) &
+                t.deletedAt.isNull(),
+          )
+          ..orderBy([(t) => OrderingTerm.asc(t.setNumber)]))
+        .get();
+  }
+
+  Future<bool> logSet({
+    required SessionExercisesTableData sessionExercise,
+    required double weightKg,
+    required int reps,
+    required String displayUnit,
+    int? rir,
+    bool formBroke = false,
+    bool isWarmup = false,
+  }) async {
+    final now = DateTime.now();
+    final existing = await getSetsForExercise(sessionExercise.id);
+    final prevBest = await bestE1rmForSlug(sessionExercise.exerciseSlug);
+    final currentE1rm = isWarmup
+        ? 0.0
+        : ProgressionEngine.epley1Rm(weightKg, reps);
+    final isPr = !isWarmup && currentE1rm > prevBest && prevBest > 0;
+
+    final setId = _uuid.v4();
+    await db
+        .into(db.setsTable)
+        .insert(
+          SetsTableCompanion.insert(
+            id: setId,
+            userId: userId,
+            sessionExerciseId: sessionExercise.id,
+            setNumber: existing.length + 1,
+            weightKg: weightKg,
+            displayUnit: Value(displayUnit),
+            reps: reps,
+            rir: Value(rir),
+            formBroke: Value(formBroke),
+            isWarmup: Value(isWarmup),
+            isPr: Value(isPr),
+            completedAt: Value(now),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+
+    final workingCount =
+        existing.where((s) => !s.isWarmup).length + (isWarmup ? 0 : 1);
+    final nextStatus = workingCount >= sessionExercise.targetSets
+        ? 'done'
+        : 'in_progress';
+    await updateSessionExerciseStatus(sessionExercise.id, nextStatus);
+
+    await db.enqueueOutbox(
+      targetTable: 'sets',
+      recordId: setId,
+      operation: 'upsert',
+      payloadJson: jsonEncode(<String, Object?>{
+        'id': setId,
+        'user_id': userId,
+        'session_exercise_id': sessionExercise.id,
+        'set_number': existing.length + 1,
+        'weight_kg': weightKg,
+        'display_unit': displayUnit,
+        'reps': reps,
+        'rir': rir,
+        'form_broke': formBroke,
+        'is_warmup': isWarmup,
+        'is_pr': isPr,
+        'updated_at': now.toIso8601String(),
+      }),
+    );
+    return isPr;
+  }
+
+  Future<void> deleteSet(String setId) async {
+    final now = DateTime.now();
+    await (db.update(db.setsTable)..where((t) => t.id.equals(setId))).write(
+      SetsTableCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+    );
+  }
+
+  Future<void> updateSessionExerciseStatus(String id, String status) async {
+    await (db.update(
+      db.sessionExercisesTable,
+    )..where((t) => t.id.equals(id))).write(
+      SessionExercisesTableCompanion(
+        status: Value(status),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<void> swapSessionExercise(
+    String id,
+    ExercisesTableData replacement,
+  ) async {
+    await (db.update(
+      db.sessionExercisesTable,
+    )..where((t) => t.id.equals(id))).write(
+      SessionExercisesTableCompanion(
+        exerciseSlug: Value(replacement.slug),
+        exerciseNameSnapshot: Value(replacement.name),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<WorkoutSessionsTableData> finishSession({
+    required String sessionId,
+    int? treadmillMinutes,
+    int? treadmillKcal,
+  }) async {
+    final now = DateTime.now();
+    final session = await (db.select(
+      db.workoutSessionsTable,
+    )..where((t) => t.id.equals(sessionId))).getSingle();
+    final exRows = await getSessionExercises(sessionId);
+
+    var totalVolume = 0.0;
+    var prCount = 0;
+    for (final ex in exRows) {
+      final sets = await getSetsForExercise(ex.id);
+      for (final s in sets) {
+        if (!s.isWarmup) {
+          totalVolume += s.weightKg * s.reps;
+          if (s.isPr) prCount++;
+        }
+      }
+    }
+
+    final durationSec = now
+        .difference(session.startedAt)
+        .inSeconds
+        .clamp(0, 86400);
+    await (db.update(
+      db.workoutSessionsTable,
+    )..where((t) => t.id.equals(sessionId))).write(
+      WorkoutSessionsTableCompanion(
+        status: const Value('completed'),
+        endedAt: Value(now),
+        durationSec: Value(durationSec),
+        totalVolumeKg: Value(double.parse(totalVolume.toStringAsFixed(1))),
+        prCount: Value(prCount),
+        treadmillMinutes: Value(treadmillMinutes),
+        treadmillKcal: Value(treadmillKcal),
+        updatedAt: Value(now),
+      ),
+    );
+    await db.enqueueOutbox(
+      targetTable: 'workout_sessions',
+      recordId: sessionId,
+      operation: 'upsert',
+      payloadJson: jsonEncode(<String, Object?>{
+        'id': sessionId,
+        'user_id': userId,
+        'title': session.title,
+        'status': 'completed',
+        'ended_at': now.toIso8601String(),
+        'duration_sec': durationSec,
+        'total_volume_kg': totalVolume,
+        'pr_count': prCount,
+        'updated_at': now.toIso8601String(),
+      }),
+    );
+
+    return (db.select(
+      db.workoutSessionsTable,
+    )..where((t) => t.id.equals(sessionId))).getSingle();
+  }
+
+  Future<double> bestE1rmForSlug(String slug) async {
+    final exRows =
+        await (db.select(db.sessionExercisesTable)..where(
+              (t) => t.userId.equals(userId) & t.exerciseSlug.equals(slug),
+            ))
+            .get();
+    var best = 0.0;
+    for (final row in exRows) {
+      final sets = await getSetsForExercise(row.id);
+      for (final s in sets) {
+        if (s.isWarmup) continue;
+        final e = ProgressionEngine.epley1Rm(s.weightKg, s.reps);
+        if (e > best) best = e;
+      }
+    }
+    return best;
+  }
+
+  Future<List<SessionLiftSummary>> recentLiftHistory(String slug) async {
+    final exRows =
+        await (db.select(db.sessionExercisesTable)
+              ..where(
+                (t) => t.userId.equals(userId) & t.exerciseSlug.equals(slug),
+              )
+              ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+            .get();
+    final summaries = <SessionLiftSummary>[];
+    for (final row in exRows) {
+      final sets = await getSetsForExercise(row.id);
+      final working = sets
+          .where((s) => !s.isWarmup)
+          .map(
+            (s) => LoggedSetSnapshot(
+              weightKg: s.weightKg,
+              reps: s.reps,
+              formBroke: s.formBroke,
+            ),
+          )
+          .toList();
+      if (working.isNotEmpty) {
+        summaries.add(
+          SessionLiftSummary(performedAt: row.createdAt, workingSets: working),
+        );
+      }
+    }
+    return summaries;
+  }
+
+  Future<List<WorkoutSessionsTableData>> listCompletedSessions() {
+    return (db.select(db.workoutSessionsTable)
+          ..where(
+            (t) =>
+                t.userId.equals(userId) &
+                t.status.equals('completed') &
+                t.deletedAt.isNull(),
+          )
+          ..orderBy([(t) => OrderingTerm.desc(t.startedAt)]))
+        .get();
+  }
+
+  /// Computes weekly hard sets by primary muscle across the last 7 days.
+  Future<Map<String, int>> weeklyHardSetsByMuscle() async {
+    final cutoff = DateTime.now().subtract(const Duration(days: 7));
+    final sessions =
+        await (db.select(db.workoutSessionsTable)..where(
+              (t) =>
+                  t.userId.equals(userId) &
+                  t.startedAt.isBiggerOrEqualValue(cutoff) &
+                  t.deletedAt.isNull(),
+            ))
+            .get();
+    final totals = <String, int>{};
+    for (final s in sessions) {
+      final exRows = await getSessionExercises(s.id);
+      for (final se in exRows) {
+        final sets = await getSetsForExercise(se.id);
+        final hard = sets.where((x) => !x.isWarmup).length;
+        if (hard == 0) continue;
+        final catalog = await workoutRepo.getExerciseBySlug(se.exerciseSlug);
+        final muscle = catalog?.primaryMuscle ?? 'chest';
+        totals[muscle] = (totals[muscle] ?? 0) + hard;
+      }
+    }
+    return totals;
+  }
+}

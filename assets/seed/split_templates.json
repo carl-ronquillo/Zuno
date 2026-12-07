@@ -1,0 +1,1486 @@
+[
+  {
+    "id": "ppl_6",
+    "name": "Push / Pull / Legs (6-Day)",
+    "split_type": "ppl_6",
+    "days_per_week": 6,
+    "ideal_days": [
+      6
+    ],
+    "description": "Twice-weekly muscle frequency with dedicated push, pull, and leg sessions.",
+    "days": [
+      {
+        "name": "Push A",
+        "session_type": "upper",
+        "exercises": [
+          {
+            "slug": "pec-deck",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "incline-dumbbell-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "lateral-raise-machine",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "machine-shoulder-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "tricep-pushdown",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "tricep-extension",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          }
+        ]
+      },
+      {
+        "name": "Pull A",
+        "session_type": "upper",
+        "exercises": [
+          {
+            "slug": "lat-pulldown-wide",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "chest-supported-row",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "seated-cable-row",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 150
+          },
+          {
+            "slug": "reverse-pec-deck",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 16,
+            "rest_sec": 120
+          },
+          {
+            "slug": "ez-bar-curl",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "hammer-curl",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          }
+        ]
+      },
+      {
+        "name": "Legs A",
+        "session_type": "lower",
+        "exercises": [
+          {
+            "slug": "hack-squat",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "romanian-deadlift",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "leg-extension",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "seated-leg-curl",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "standing-calf-raise",
+            "sets": 4,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 90
+          },
+          {
+            "slug": "cable-crunch",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 90
+          }
+        ]
+      },
+      {
+        "name": "Push B",
+        "session_type": "upper",
+        "exercises": [
+          {
+            "slug": "flat-barbell-bench-press",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "incline-machine-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "cable-lateral-raise",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 16,
+            "rest_sec": 120
+          },
+          {
+            "slug": "seated-dumbbell-shoulder-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "ez-bar-skullcrusher",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "rope-tricep-pushdown",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          }
+        ]
+      },
+      {
+        "name": "Pull B",
+        "session_type": "upper",
+        "exercises": [
+          {
+            "slug": "pull-up",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "barbell-row",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "single-arm-cable-pulldown",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "face-pull",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 18,
+            "rest_sec": 120
+          },
+          {
+            "slug": "incline-dumbbell-curl",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "preacher-curl-machine",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          }
+        ]
+      },
+      {
+        "name": "Legs B",
+        "session_type": "lower",
+        "exercises": [
+          {
+            "slug": "barbell-back-squat",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "barbell-hip-thrust",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "bulgarian-split-squat",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 150
+          },
+          {
+            "slug": "lying-leg-curl",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "leg-press-calf-raise",
+            "sets": 4,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 90
+          },
+          {
+            "slug": "hanging-leg-raise",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 15,
+            "rest_sec": 90
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ppl_3",
+    "name": "Push / Pull / Legs (3-Day)",
+    "split_type": "ppl_3",
+    "days_per_week": 3,
+    "ideal_days": [
+      3
+    ],
+    "description": "One focused Push, Pull, and Legs rotation per week.",
+    "days": [
+      {
+        "name": "Push",
+        "session_type": "upper",
+        "exercises": [
+          {
+            "slug": "pec-deck",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "incline-dumbbell-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "lateral-raise-machine",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "machine-shoulder-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "tricep-pushdown",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "tricep-extension",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          }
+        ]
+      },
+      {
+        "name": "Pull",
+        "session_type": "upper",
+        "exercises": [
+          {
+            "slug": "lat-pulldown-wide",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "chest-supported-row",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "seated-cable-row",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 150
+          },
+          {
+            "slug": "reverse-pec-deck",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 16,
+            "rest_sec": 120
+          },
+          {
+            "slug": "ez-bar-curl",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "hammer-curl",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          }
+        ]
+      },
+      {
+        "name": "Legs",
+        "session_type": "lower",
+        "exercises": [
+          {
+            "slug": "hack-squat",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "romanian-deadlift",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "leg-extension",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "seated-leg-curl",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "standing-calf-raise",
+            "sets": 4,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 90
+          },
+          {
+            "slug": "cable-crunch",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 90
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "upper_lower",
+    "name": "Upper / Lower (4-Day)",
+    "split_type": "upper_lower",
+    "days_per_week": 4,
+    "ideal_days": [
+      4
+    ],
+    "description": "Balanced 2x weekly frequency across upper and lower days with strong recovery.",
+    "days": [
+      {
+        "name": "Upper A",
+        "session_type": "upper",
+        "exercises": [
+          {
+            "slug": "incline-dumbbell-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "chest-supported-row",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "machine-shoulder-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "lat-pulldown-wide",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 150
+          },
+          {
+            "slug": "lateral-raise-machine",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 16,
+            "rest_sec": 120
+          },
+          {
+            "slug": "tricep-pushdown",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "ez-bar-curl",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          }
+        ]
+      },
+      {
+        "name": "Lower A",
+        "session_type": "lower",
+        "exercises": [
+          {
+            "slug": "barbell-back-squat",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "romanian-deadlift",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "leg-extension",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "seated-leg-curl",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "standing-calf-raise",
+            "sets": 4,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 90
+          },
+          {
+            "slug": "cable-crunch",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 90
+          }
+        ]
+      },
+      {
+        "name": "Upper B",
+        "session_type": "upper",
+        "exercises": [
+          {
+            "slug": "flat-barbell-bench-press",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "neutral-lat-pulldown",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "pec-deck",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "seated-cable-row",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 150
+          },
+          {
+            "slug": "reverse-pec-deck",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 16,
+            "rest_sec": 120
+          },
+          {
+            "slug": "tricep-extension",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "incline-dumbbell-curl",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          }
+        ]
+      },
+      {
+        "name": "Lower B",
+        "session_type": "lower",
+        "exercises": [
+          {
+            "slug": "hack-squat",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "barbell-hip-thrust",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "bulgarian-split-squat",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 150
+          },
+          {
+            "slug": "lying-leg-curl",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "leg-press-calf-raise",
+            "sets": 4,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 90
+          },
+          {
+            "slug": "hanging-leg-raise",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 15,
+            "rest_sec": 90
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "anterior_posterior",
+    "name": "Anterior / Posterior (4-Day)",
+    "split_type": "anterior_posterior",
+    "days_per_week": 4,
+    "ideal_days": [
+      4
+    ],
+    "description": "Front-chain (quads, chest, delts, triceps, abs) alternated with back-chain (hams, glutes, back, biceps, calves).",
+    "days": [
+      {
+        "name": "Anterior A",
+        "session_type": "full",
+        "exercises": [
+          {
+            "slug": "hack-squat",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "incline-dumbbell-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "pec-deck",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 150
+          },
+          {
+            "slug": "leg-extension",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "lateral-raise-machine",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 16,
+            "rest_sec": 120
+          },
+          {
+            "slug": "tricep-pushdown",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "cable-crunch",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 90
+          }
+        ]
+      },
+      {
+        "name": "Posterior A",
+        "session_type": "full",
+        "exercises": [
+          {
+            "slug": "romanian-deadlift",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "lat-pulldown-wide",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "chest-supported-row",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "seated-leg-curl",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "reverse-pec-deck",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 16,
+            "rest_sec": 120
+          },
+          {
+            "slug": "ez-bar-curl",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "standing-calf-raise",
+            "sets": 4,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 90
+          }
+        ]
+      },
+      {
+        "name": "Anterior B",
+        "session_type": "full",
+        "exercises": [
+          {
+            "slug": "leg-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "flat-barbell-bench-press",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "machine-shoulder-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "bulgarian-split-squat",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 150
+          },
+          {
+            "slug": "cable-lateral-raise",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 16,
+            "rest_sec": 120
+          },
+          {
+            "slug": "tricep-extension",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "hanging-leg-raise",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 15,
+            "rest_sec": 90
+          }
+        ]
+      },
+      {
+        "name": "Posterior B",
+        "session_type": "full",
+        "exercises": [
+          {
+            "slug": "barbell-hip-thrust",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "pull-up",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "seated-cable-row",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 150
+          },
+          {
+            "slug": "lying-leg-curl",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "face-pull",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 18,
+            "rest_sec": 120
+          },
+          {
+            "slug": "incline-dumbbell-curl",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "leg-press-calf-raise",
+            "sets": 4,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 90
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "full_body",
+    "name": "Full Body (3-Day)",
+    "split_type": "full_body",
+    "days_per_week": 3,
+    "ideal_days": [
+      2,
+      3
+    ],
+    "description": "Hit every major muscle 3 times per week with compound-led sessions.",
+    "days": [
+      {
+        "name": "Full Body A",
+        "session_type": "full",
+        "exercises": [
+          {
+            "slug": "barbell-back-squat",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "flat-barbell-bench-press",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "chest-supported-row",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "seated-leg-curl",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "lateral-raise-machine",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 16,
+            "rest_sec": 120
+          },
+          {
+            "slug": "tricep-pushdown",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          }
+        ]
+      },
+      {
+        "name": "Full Body B",
+        "session_type": "full",
+        "exercises": [
+          {
+            "slug": "romanian-deadlift",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "incline-dumbbell-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "lat-pulldown-wide",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "leg-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "ez-bar-curl",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "standing-calf-raise",
+            "sets": 4,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 90
+          }
+        ]
+      },
+      {
+        "name": "Full Body C",
+        "session_type": "full",
+        "exercises": [
+          {
+            "slug": "hack-squat",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "machine-shoulder-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "seated-cable-row",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 150
+          },
+          {
+            "slug": "pec-deck",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "lying-leg-curl",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "cable-crunch",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 90
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bro",
+    "name": "Bro Split (5-Day)",
+    "split_type": "bro",
+    "days_per_week": 5,
+    "ideal_days": [
+      5
+    ],
+    "description": "Dedicated high-focus body-part days: Chest, Back, Shoulders, Legs, Arms.",
+    "days": [
+      {
+        "name": "Chest",
+        "session_type": "upper",
+        "exercises": [
+          {
+            "slug": "flat-barbell-bench-press",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "incline-dumbbell-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "pec-deck",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "chest-dip",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 150
+          },
+          {
+            "slug": "cable-fly-high-to-low",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 15,
+            "rest_sec": 120
+          }
+        ]
+      },
+      {
+        "name": "Back",
+        "session_type": "upper",
+        "exercises": [
+          {
+            "slug": "lat-pulldown-wide",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "chest-supported-row",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "single-arm-dumbbell-row",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 150
+          },
+          {
+            "slug": "straight-arm-pulldown",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "back-extension",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          }
+        ]
+      },
+      {
+        "name": "Shoulders",
+        "session_type": "upper",
+        "exercises": [
+          {
+            "slug": "machine-shoulder-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "lateral-raise-machine",
+            "sets": 4,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "cable-lateral-raise",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 18,
+            "rest_sec": 90
+          },
+          {
+            "slug": "reverse-pec-deck",
+            "sets": 4,
+            "rep_min": 12,
+            "rep_max": 16,
+            "rest_sec": 120
+          },
+          {
+            "slug": "barbell-shrug",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          }
+        ]
+      },
+      {
+        "name": "Legs",
+        "session_type": "lower",
+        "exercises": [
+          {
+            "slug": "hack-squat",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "romanian-deadlift",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "leg-extension",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "seated-leg-curl",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "standing-calf-raise",
+            "sets": 4,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 90
+          }
+        ]
+      },
+      {
+        "name": "Arms & Abs",
+        "session_type": "upper",
+        "exercises": [
+          {
+            "slug": "ez-bar-curl",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "tricep-pushdown",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "incline-dumbbell-curl",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "tricep-extension",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "hammer-curl",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 14,
+            "rest_sec": 90
+          },
+          {
+            "slug": "cable-crunch",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 90
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "phul",
+    "name": "PHUL (4-Day)",
+    "split_type": "phul",
+    "days_per_week": 4,
+    "ideal_days": [
+      4
+    ],
+    "description": "Power Hypertrophy Upper Lower combining heavy 5-rep strength and 8-12 hypertrophy days.",
+    "days": [
+      {
+        "name": "Upper Power",
+        "session_type": "upper",
+        "exercises": [
+          {
+            "slug": "flat-barbell-bench-press",
+            "sets": 4,
+            "rep_min": 4,
+            "rep_max": 6,
+            "rest_sec": 210
+          },
+          {
+            "slug": "barbell-row",
+            "sets": 4,
+            "rep_min": 4,
+            "rep_max": 6,
+            "rest_sec": 180
+          },
+          {
+            "slug": "overhead-barbell-press",
+            "sets": 3,
+            "rep_min": 5,
+            "rep_max": 8,
+            "rest_sec": 180
+          },
+          {
+            "slug": "pull-up",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 180
+          },
+          {
+            "slug": "barbell-curl",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 120
+          },
+          {
+            "slug": "ez-bar-skullcrusher",
+            "sets": 3,
+            "rep_min": 6,
+            "rep_max": 10,
+            "rest_sec": 120
+          }
+        ]
+      },
+      {
+        "name": "Lower Power",
+        "session_type": "lower",
+        "exercises": [
+          {
+            "slug": "barbell-back-squat",
+            "sets": 4,
+            "rep_min": 4,
+            "rep_max": 6,
+            "rest_sec": 210
+          },
+          {
+            "slug": "barbell-deadlift",
+            "sets": 3,
+            "rep_min": 4,
+            "rep_max": 6,
+            "rest_sec": 210
+          },
+          {
+            "slug": "leg-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "lying-leg-curl",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 120
+          },
+          {
+            "slug": "standing-calf-raise",
+            "sets": 4,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 90
+          }
+        ]
+      },
+      {
+        "name": "Upper Hypertrophy",
+        "session_type": "upper",
+        "exercises": [
+          {
+            "slug": "incline-dumbbell-press",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 150
+          },
+          {
+            "slug": "pec-deck",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "seated-cable-row",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 150
+          },
+          {
+            "slug": "lat-pulldown-wide",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 150
+          },
+          {
+            "slug": "lateral-raise-machine",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 16,
+            "rest_sec": 120
+          },
+          {
+            "slug": "tricep-extension",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 14,
+            "rest_sec": 120
+          },
+          {
+            "slug": "incline-dumbbell-curl",
+            "sets": 3,
+            "rep_min": 10,
+            "rep_max": 14,
+            "rest_sec": 120
+          }
+        ]
+      },
+      {
+        "name": "Lower Hypertrophy",
+        "session_type": "lower",
+        "exercises": [
+          {
+            "slug": "hack-squat",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "romanian-deadlift",
+            "sets": 3,
+            "rep_min": 8,
+            "rep_max": 12,
+            "rest_sec": 180
+          },
+          {
+            "slug": "leg-extension",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "seated-leg-curl",
+            "sets": 3,
+            "rep_min": 12,
+            "rep_max": 15,
+            "rest_sec": 120
+          },
+          {
+            "slug": "seated-calf-raise",
+            "sets": 4,
+            "rep_min": 12,
+            "rep_max": 18,
+            "rest_sec": 90
+          }
+        ]
+      }
+    ]
+  }
+]

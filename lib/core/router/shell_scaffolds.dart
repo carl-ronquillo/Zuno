@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 import 'package:zuno/core/widgets/dot_icons.dart';
 import 'package:zuno/core/widgets/dot_matrix_painter.dart';
+import 'package:zuno/core/widgets/sync_indicator.dart';
 import 'package:zuno/core/widgets/zuno_components.dart';
 
 /// Primary user navigation shell (Today, Plan, Food, Progress, Coach).
@@ -38,6 +39,7 @@ final class UserShellScaffold extends StatelessWidget {
           ],
         ),
         actions: <Widget>[
+          const SyncStatusDot(),
           Semantics(
             button: true,
             label: 'Settings',
