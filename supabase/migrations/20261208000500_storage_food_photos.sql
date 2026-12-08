@@ -20,7 +20,7 @@ create policy food_photos_storage_select
   to authenticated
   using (
     bucket_id = 'food-photos'
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (storage.foldername(name))[1] = (select auth.uid())::text
     and public.is_approved()
   );
 
@@ -31,7 +31,7 @@ create policy food_photos_storage_insert
   to authenticated
   with check (
     bucket_id = 'food-photos'
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (storage.foldername(name))[1] = (select auth.uid())::text
     and public.is_approved()
   );
 
@@ -42,12 +42,12 @@ create policy food_photos_storage_update
   to authenticated
   using (
     bucket_id = 'food-photos'
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (storage.foldername(name))[1] = (select auth.uid())::text
     and public.is_approved()
   )
   with check (
     bucket_id = 'food-photos'
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (storage.foldername(name))[1] = (select auth.uid())::text
     and public.is_approved()
   );
 
@@ -58,6 +58,6 @@ create policy food_photos_storage_delete
   to authenticated
   using (
     bucket_id = 'food-photos'
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (storage.foldername(name))[1] = (select auth.uid())::text
     and public.is_approved()
   );

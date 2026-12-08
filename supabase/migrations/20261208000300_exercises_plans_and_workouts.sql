@@ -45,14 +45,26 @@ create policy exercises_select_approved
   on public.exercises
   for select
   to authenticated
-  using (public.is_approved());
+  using (public.is_approved() or public.is_admin());
 
-create policy exercises_admin_write
+create policy exercises_admin_insert
   on public.exercises
-  for all
+  for insert
+  to authenticated
+  with check (public.is_admin());
+
+create policy exercises_admin_update
+  on public.exercises
+  for update
   to authenticated
   using (public.is_admin())
   with check (public.is_admin());
+
+create policy exercises_admin_delete
+  on public.exercises
+  for delete
+  to authenticated
+  using (public.is_admin());
 
 -- ============================================================================
 -- PLANS
@@ -87,8 +99,8 @@ create policy plans_owner_all
   on public.plans
   for all
   to authenticated
-  using (user_id = auth.uid() and public.is_approved())
-  with check (user_id = auth.uid() and public.is_approved());
+  using (user_id = (select auth.uid()) and public.is_approved())
+  with check (user_id = (select auth.uid()) and public.is_approved());
 
 -- ============================================================================
 -- PLAN DAYS
@@ -123,13 +135,13 @@ create policy plan_days_owner_all
   on public.plan_days
   for all
   to authenticated
-  using (user_id = auth.uid() and public.is_approved())
+  using (user_id = (select auth.uid()) and public.is_approved())
   with check (
-    user_id = auth.uid()
+    user_id = (select auth.uid())
     and public.is_approved()
     and exists (
       select 1 from public.plans p
-      where p.id = plan_id and p.user_id = auth.uid()
+      where p.id = plan_id and p.user_id = (select auth.uid())
     )
   );
 
@@ -159,6 +171,7 @@ create table public.plan_exercises (
 );
 
 create index plan_exercises_day_idx on public.plan_exercises (plan_day_id, sort_order);
+create index plan_exercises_exercise_idx on public.plan_exercises (exercise_id);
 create index plan_exercises_sync_idx on public.plan_exercises (user_id, updated_at);
 
 create trigger trg_plan_exercises_updated_at
@@ -172,13 +185,13 @@ create policy plan_exercises_owner_all
   on public.plan_exercises
   for all
   to authenticated
-  using (user_id = auth.uid() and public.is_approved())
+  using (user_id = (select auth.uid()) and public.is_approved())
   with check (
-    user_id = auth.uid()
+    user_id = (select auth.uid())
     and public.is_approved()
     and exists (
       select 1 from public.plan_days d
-      where d.id = plan_day_id and d.user_id = auth.uid()
+      where d.id = plan_day_id and d.user_id = (select auth.uid())
     )
   );
 
@@ -212,6 +225,8 @@ create table public.workout_sessions (
 );
 
 create index workout_sessions_user_started_idx on public.workout_sessions (user_id, started_at desc);
+create index workout_sessions_plan_idx on public.workout_sessions (plan_id);
+create index workout_sessions_plan_day_idx on public.workout_sessions (plan_day_id);
 create index workout_sessions_sync_idx on public.workout_sessions (user_id, updated_at);
 
 create trigger trg_workout_sessions_updated_at
@@ -225,8 +240,8 @@ create policy workout_sessions_owner_all
   on public.workout_sessions
   for all
   to authenticated
-  using (user_id = auth.uid() and public.is_approved())
-  with check (user_id = auth.uid() and public.is_approved());
+  using (user_id = (select auth.uid()) and public.is_approved())
+  with check (user_id = (select auth.uid()) and public.is_approved());
 
 -- ============================================================================
 -- SESSION EXERCISES
@@ -250,6 +265,7 @@ create table public.session_exercises (
 );
 
 create index session_exercises_session_idx on public.session_exercises (session_id, sort_order);
+create index session_exercises_exercise_idx on public.session_exercises (exercise_id);
 create index session_exercises_sync_idx on public.session_exercises (user_id, updated_at);
 
 create trigger trg_session_exercises_updated_at
@@ -263,13 +279,13 @@ create policy session_exercises_owner_all
   on public.session_exercises
   for all
   to authenticated
-  using (user_id = auth.uid() and public.is_approved())
+  using (user_id = (select auth.uid()) and public.is_approved())
   with check (
-    user_id = auth.uid()
+    user_id = (select auth.uid())
     and public.is_approved()
     and exists (
       select 1 from public.workout_sessions s
-      where s.id = session_id and s.user_id = auth.uid()
+      where s.id = session_id and s.user_id = (select auth.uid())
     )
   );
 
@@ -313,12 +329,12 @@ create policy sets_owner_all
   on public.sets
   for all
   to authenticated
-  using (user_id = auth.uid() and public.is_approved())
+  using (user_id = (select auth.uid()) and public.is_approved())
   with check (
-    user_id = auth.uid()
+    user_id = (select auth.uid())
     and public.is_approved()
     and exists (
       select 1 from public.session_exercises se
-      where se.id = session_exercise_id and se.user_id = auth.uid()
+      where se.id = session_exercise_id and se.user_id = (select auth.uid())
     )
   );

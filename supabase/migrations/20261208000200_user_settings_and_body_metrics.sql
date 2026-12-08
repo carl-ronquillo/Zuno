@@ -67,8 +67,8 @@ create policy user_settings_owner_all
   on public.user_settings
   for all
   to authenticated
-  using (user_id = auth.uid() and public.is_approved())
-  with check (user_id = auth.uid() and public.is_approved());
+  using (user_id = (select auth.uid()) and public.is_approved())
+  with check (user_id = (select auth.uid()) and public.is_approved());
 
 -- ============================================================================
 -- BODY METRICS
@@ -112,8 +112,8 @@ create policy body_metrics_owner_all
   on public.body_metrics
   for all
   to authenticated
-  using (user_id = auth.uid() and public.is_approved())
-  with check (user_id = auth.uid() and public.is_approved());
+  using (user_id = (select auth.uid()) and public.is_approved())
+  with check (user_id = (select auth.uid()) and public.is_approved());
 
 -- ============================================================================
 -- WEEKLY CHECK-INS
@@ -159,5 +159,5 @@ create policy weekly_checkins_owner_all
   on public.weekly_checkins
   for all
   to authenticated
-  using (user_id = auth.uid() and public.is_approved())
-  with check (user_id = auth.uid() and public.is_approved());
+  using (user_id = (select auth.uid()) and public.is_approved())
+  with check (user_id = (select auth.uid()) and public.is_approved());

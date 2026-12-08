@@ -58,7 +58,7 @@ async function main() {
 
   const serviceHeaders = {
     apikey: serviceKey,
-    Authorization: `Bearer ${serviceKey}`,
+    ...(serviceKey.startsWith("sb_secret_") ? {} : { Authorization: `Bearer ${serviceKey}` }),
     "Content-Type": "application/json",
   };
 

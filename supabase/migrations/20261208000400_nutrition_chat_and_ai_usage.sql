@@ -50,14 +50,26 @@ create policy foods_select_approved
   on public.foods
   for select
   to authenticated
-  using (public.is_approved());
+  using (public.is_approved() or public.is_admin());
 
-create policy foods_admin_write
+create policy foods_admin_insert
   on public.foods
-  for all
+  for insert
+  to authenticated
+  with check (public.is_admin());
+
+create policy foods_admin_update
+  on public.foods
+  for update
   to authenticated
   using (public.is_admin())
   with check (public.is_admin());
+
+create policy foods_admin_delete
+  on public.foods
+  for delete
+  to authenticated
+  using (public.is_admin());
 
 -- ============================================================================
 -- CUSTOM FOODS & RECIPES
@@ -97,8 +109,8 @@ create policy custom_foods_owner_all
   on public.custom_foods
   for all
   to authenticated
-  using (user_id = auth.uid() and public.is_approved())
-  with check (user_id = auth.uid() and public.is_approved());
+  using (user_id = (select auth.uid()) and public.is_approved())
+  with check (user_id = (select auth.uid()) and public.is_approved());
 
 -- ============================================================================
 -- MEAL LOGS
@@ -130,8 +142,8 @@ create policy meal_logs_owner_all
   on public.meal_logs
   for all
   to authenticated
-  using (user_id = auth.uid() and public.is_approved())
-  with check (user_id = auth.uid() and public.is_approved());
+  using (user_id = (select auth.uid()) and public.is_approved())
+  with check (user_id = (select auth.uid()) and public.is_approved());
 
 -- ============================================================================
 -- MEAL ITEMS
@@ -160,6 +172,8 @@ create table public.meal_items (
 );
 
 create index meal_items_log_idx on public.meal_items (meal_log_id);
+create index meal_items_food_idx on public.meal_items (food_id);
+create index meal_items_custom_food_idx on public.meal_items (custom_food_id);
 create index meal_items_sync_idx on public.meal_items (user_id, updated_at);
 
 create trigger trg_meal_items_updated_at
@@ -173,13 +187,13 @@ create policy meal_items_owner_all
   on public.meal_items
   for all
   to authenticated
-  using (user_id = auth.uid() and public.is_approved())
+  using (user_id = (select auth.uid()) and public.is_approved())
   with check (
-    user_id = auth.uid()
+    user_id = (select auth.uid())
     and public.is_approved()
     and exists (
       select 1 from public.meal_logs ml
-      where ml.id = meal_log_id and ml.user_id = auth.uid()
+      where ml.id = meal_log_id and ml.user_id = (select auth.uid())
     )
   );
 
@@ -207,6 +221,7 @@ create index food_photos_expiry_idx
   on public.food_photos (expires_at)
   where purged_at is null;
 
+create index food_photos_meal_log_idx on public.food_photos (meal_log_id);
 create index food_photos_sync_idx on public.food_photos (user_id, updated_at);
 
 create trigger trg_food_photos_updated_at
@@ -220,11 +235,11 @@ create policy food_photos_owner_all
   on public.food_photos
   for all
   to authenticated
-  using (user_id = auth.uid() and public.is_approved())
+  using (user_id = (select auth.uid()) and public.is_approved())
   with check (
-    user_id = auth.uid()
+    user_id = (select auth.uid())
     and public.is_approved()
-    and storage_path like auth.uid()::text || '/%'
+    and storage_path like (select auth.uid())::text || '/%'
   );
 
 -- ============================================================================
@@ -252,8 +267,8 @@ create policy chat_threads_owner_all
   on public.chat_threads
   for all
   to authenticated
-  using (user_id = auth.uid() and public.is_approved())
-  with check (user_id = auth.uid() and public.is_approved());
+  using (user_id = (select auth.uid()) and public.is_approved())
+  with check (user_id = (select auth.uid()) and public.is_approved());
 
 create table public.chat_messages (
   id uuid primary key default gen_random_uuid(),
@@ -284,13 +299,13 @@ create policy chat_messages_owner_all
   on public.chat_messages
   for all
   to authenticated
-  using (user_id = auth.uid() and public.is_approved())
+  using (user_id = (select auth.uid()) and public.is_approved())
   with check (
-    user_id = auth.uid()
+    user_id = (select auth.uid())
     and public.is_approved()
     and exists (
       select 1 from public.chat_threads ct
-      where ct.id = thread_id and ct.user_id = auth.uid()
+      where ct.id = thread_id and ct.user_id = (select auth.uid())
     )
   );
 
@@ -332,4 +347,4 @@ create policy ai_usage_select_own
   on public.ai_usage
   for select
   to authenticated
-  using (user_id = auth.uid() and public.is_approved());
+  using (user_id = (select auth.uid()) and public.is_approved());

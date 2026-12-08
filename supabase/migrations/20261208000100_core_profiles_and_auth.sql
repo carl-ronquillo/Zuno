@@ -63,14 +63,14 @@ create policy profiles_select_own
   on public.profiles
   for select
   to authenticated
-  using (id = auth.uid());
+  using (id = (select auth.uid()));
 
 create policy profiles_update_own
   on public.profiles
   for update
   to authenticated
-  using (id = auth.uid())
-  with check (id = auth.uid());
+  using (id = (select auth.uid()))
+  with check (id = (select auth.uid()));
 
 -- Helper functions: SECURITY DEFINER, STABLE, fixed search_path.
 create or replace function public.is_approved()
@@ -119,7 +119,9 @@ as $$
 declare
   v_bypass text := coalesce(current_setting('app.bypass_profile_guard', true), '');
 begin
-  if auth.role() = 'service_role' or v_bypass = 'on' then
+  if coalesce(current_setting('request.jwt.claim.role', true), '') = 'service_role'
+     or current_user in ('postgres', 'supabase_admin', 'service_role')
+     or v_bypass = 'on' then
     new.updated_at = now();
     return new;
   end if;
@@ -267,7 +269,7 @@ create policy legal_acceptances_select_own
   on public.legal_acceptances
   for select
   to authenticated
-  using (user_id = auth.uid());
+  using (user_id = (select auth.uid()));
 
 -- RPC to record Terms & Privacy acceptance at registration (even while pending).
 create or replace function public.record_terms_acceptance(
