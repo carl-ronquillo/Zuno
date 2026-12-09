@@ -1,4 +1,4 @@
-# Keep Flutter engine, SQLCipher, and overlay service entrypoints under R8 minify.
+# Keep Flutter engine, SQLCipher, overlay service, notifications, scanner, and secure storage under R8 minify.
 -keep class io.flutter.app.** { *; }
 -keep class io.flutter.plugin.** { *; }
 -keep class io.flutter.util.** { *; }
@@ -7,4 +7,9 @@
 -keep class io.flutter.plugins.** { *; }
 -keep class net.sqlcipher.** { *; }
 -keep class flutter.overlay.window.** { *; }
+-keep class com.dexterous.flutterlocalnotifications.** { *; }
+-keep class com.it_nomads.fluttersecurestorage.** { *; }
+-keep class dev.steenbakker.mobile_scanner.** { *; }
 -dontwarn net.sqlcipher.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn com.google.android.play.core.**
