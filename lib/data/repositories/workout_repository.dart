@@ -14,6 +14,21 @@ final workoutRepositoryProvider = Provider<WorkoutRepository>((ref) {
   return WorkoutRepository(db: db, userId: userId);
 });
 
+/// Live stream of the current user's settings (drives reactive body model sex,
+/// units, and calorie goals across screens).
+final userSettingsStreamProvider = StreamProvider<UserSettingsTableData?>((
+  ref,
+) {
+  return ref.watch(workoutRepositoryProvider).watchSettings();
+});
+
+/// Effective body-model gender: 'female' only when explicitly set to female,
+/// defaulting to 'male' otherwise.
+final bodyModelGenderProvider = Provider<String>((ref) {
+  final sex = ref.watch(userSettingsStreamProvider).asData?.value?.sex;
+  return sex == 'female' ? 'female' : 'male';
+});
+
 /// Offline-first Drift repository for settings, exercise catalog, split plans,
 /// body metrics, and weekly check-ins.
 final class WorkoutRepository {
@@ -27,6 +42,12 @@ final class WorkoutRepository {
     return (db.select(db.userSettingsTable)
           ..where((t) => t.userId.equals(userId) & t.deletedAt.isNull()))
         .getSingleOrNull();
+  }
+
+  Stream<UserSettingsTableData?> watchSettings() {
+    return (db.select(db.userSettingsTable)
+          ..where((t) => t.userId.equals(userId) & t.deletedAt.isNull()))
+        .watchSingleOrNull();
   }
 
   Future<void> saveSettings(UserSettingsTableCompanion companion) async {
@@ -258,6 +279,93 @@ final class WorkoutRepository {
         updatedAt: Value(DateTime.now()),
       ),
     );
+  }
+
+  Future<void> updatePlanExercise({
+    required String planExerciseId,
+    int? targetSets,
+    int? repMin,
+    int? repMax,
+    int? restSec,
+  }) async {
+    final safeSets = targetSets?.clamp(1, 20);
+    final safeMin = repMin?.clamp(1, 50);
+    final safeMax = repMax?.clamp(safeMin ?? 1, 60);
+    final safeRest = restSec?.clamp(15, 600);
+    await (db.update(
+      db.planExercisesTable,
+    )..where((t) => t.id.equals(planExerciseId))).write(
+      PlanExercisesTableCompanion(
+        targetSets: safeSets != null ? Value(safeSets) : const Value.absent(),
+        targetRepMin: safeMin != null ? Value(safeMin) : const Value.absent(),
+        targetRepMax: safeMax != null ? Value(safeMax) : const Value.absent(),
+        restSec: safeRest != null ? Value(safeRest) : const Value.absent(),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<void> reorderPlanExercises(List<String> orderedIds) async {
+    final now = DateTime.now();
+    await db.batch((batch) {
+      for (var i = 0; i < orderedIds.length; i++) {
+        batch.update(
+          db.planExercisesTable,
+          PlanExercisesTableCompanion(
+            sortOrder: Value(i),
+            updatedAt: Value(now),
+          ),
+          where: (t) => t.id.equals(orderedIds[i]),
+        );
+      }
+    });
+  }
+
+  Future<PlanDaysTableData?> getPlanDayById(String planDayId) {
+    return (db.select(
+      db.planDaysTable,
+    )..where((t) => t.id.equals(planDayId) & t.deletedAt.isNull()))
+        .getSingleOrNull();
+  }
+
+  Future<void> renamePlanDay(String planDayId, String newName) async {
+    final trimmed = newName.trim();
+    if (trimmed.isEmpty) return;
+    await (db.update(
+      db.planDaysTable,
+    )..where((t) => t.id.equals(planDayId))).write(
+      PlanDaysTableCompanion(
+        name: Value(trimmed),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<String> createPlanDay({
+    required String planId,
+    required String name,
+    String sessionType = 'full',
+    int? weekday,
+  }) async {
+    final existing = await getPlanDays(planId);
+    final now = DateTime.now();
+    final dayId = _uuid.v4();
+    await db
+        .into(db.planDaysTable)
+        .insert(
+          PlanDaysTableCompanion.insert(
+            id: dayId,
+            userId: userId,
+            planId: planId,
+            name: name.trim().isEmpty ? 'Workout ${existing.length + 1}' : name.trim(),
+            sessionType: Value(sessionType),
+            weekday: Value(weekday),
+            sortOrder: Value(existing.length),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+    return dayId;
   }
 
   Future<void> removePlanExercise(String planExerciseId) async {

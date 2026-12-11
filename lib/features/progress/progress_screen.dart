@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
+import 'package:zuno/core/widgets/anatomy_body_view.dart';
 import 'package:zuno/core/widgets/dot_body_map.dart';
 import 'package:zuno/core/widgets/zuno_components.dart';
 import 'package:zuno/core/widgets/zuno_loading.dart';
@@ -12,8 +13,9 @@ import 'package:zuno/data/repositories/workout_repository.dart';
 import 'package:zuno/domain/progression_engine.dart';
 import 'package:zuno/domain/recovery_and_checkin.dart';
 
-/// Offline progress & analytics: e1RM strength trend, weekly muscle volume,
-/// push/pull balance, recovery heat estimate, and body weight 7-day trend.
+/// Progress & Body Analytics in clear everyday language:
+/// Strength progress chart, 3D Male/Female muscle freshness map,
+/// weekly sets, push/pull balance, and body weight trend.
 final class ProgressScreen extends ConsumerStatefulWidget {
   const ProgressScreen({super.key});
 
@@ -31,10 +33,10 @@ final class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   bool _loading = true;
 
   static const List<(String, String)> _trackedLifts = <(String, String)>[
-    ('incline-dumbbell-press', 'Incline DB Press'),
-    ('flat-barbell-bench-press', 'Flat Bench'),
+    ('incline-dumbbell-press', 'Incline Press'),
+    ('flat-barbell-bench-press', 'Bench Press'),
     ('barbell-back-squat', 'Back Squat'),
-    ('romanian-deadlift', 'Barbell RDL'),
+    ('romanian-deadlift', 'Romanian Deadlift'),
     ('lat-pulldown-wide', 'Lat Pulldown'),
   ];
 
@@ -67,13 +69,16 @@ final class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     }
   }
 
+  String _titleCase(String s) =>
+      s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
+
   @override
   Widget build(BuildContext context) {
     final colors = ZunoColors.of(context);
     if (_loading) return const Center(child: DotScanner());
 
     final pushPull = RecoveryAndCheckinEngine.pushToPullRatio(_weeklySets);
-    final recoveryMap = <String, int>{
+    final recoveryPctMap = <String, int>{
       for (final m in DotBodyMap.muscleClusters.keys)
         m: RecoveryAndCheckinEngine.estimateMuscleRecovery(
           muscle: m,
@@ -81,8 +86,13 @@ final class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           hoursSinceSession: 36,
         ).recoveryPct,
     };
+    // Convert recovery % (100 = fresh) into fatigue intensity (0 = fresh, 1 = fatigued)
+    final muscleHeat = <String, double>{
+      for (final entry in recoveryPctMap.entries)
+        entry.key: ((100 - entry.value) / 100.0).clamp(0.05, 1.0),
+    };
 
-    final e1rmSpots = <FlSpot>[
+    final strengthSpots = <FlSpot>[
       for (var i = 0; i < _liftHistory.length; i++)
         FlSpot(i.toDouble(), _liftHistory[i].bestE1rmKg),
     ];
@@ -93,143 +103,161 @@ final class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         FlSpot(i.toDouble(), weightRows[i].weightKg!),
     ];
 
+    final totalWeeklySets = _weeklySets.values.fold<int>(0, (a, b) => a + b);
+
     return ListView(
-      padding: const EdgeInsets.all(ZunoSpacing.s16),
+      padding: const EdgeInsets.fromLTRB(
+        ZunoSpacing.s16,
+        ZunoSpacing.s16,
+        ZunoSpacing.s16,
+        96,
+      ),
       children: <Widget>[
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            Text('ANALYTICS', style: ZunoTextStyles.headingLarge(colors.text)),
-            ZunoButton(
-              label: 'WEEKLY CHECK-IN',
-              fullWidth: false,
-              variant: ZunoButtonVariant.secondary,
-              onPressed: () => context.push('/checkin'),
-            ),
-          ],
+        ZunoSectionHeader(
+          title: 'Your Progress',
+          subtitle: 'Strength, muscle recovery, and body weight',
+          actionLabel: 'Weekly Check-in',
+          onAction: () => context.push('/checkin'),
         ),
         const SizedBox(height: ZunoSpacing.s12),
         ZunoCard(
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              _MiniScore(label: 'SESSIONS', value: '$_completedSessionsCount'),
-              _MiniScore(label: 'PUSH / PULL', value: '${pushPull}x'),
-              _MiniScore(
-                label: 'WEEKLY SETS',
-                value: '${_weeklySets.values.fold<int>(0, (a, b) => a + b)}',
+              Expanded(
+                child: _MiniScore(
+                  label: 'Workouts',
+                  value: '$_completedSessionsCount',
+                ),
+              ),
+              Expanded(
+                child: _MiniScore(
+                  label: 'Sets this week',
+                  value: '$totalWeeklySets',
+                ),
+              ),
+              Expanded(
+                child: _MiniScore(
+                  label: 'Push / Pull',
+                  value: '${pushPull}x',
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: ZunoSpacing.s16),
-        Text(
-          'STRENGTH e1RM TREND',
-          style: ZunoTextStyles.labelMono(colors.textSecondary),
+        const SizedBox(height: ZunoSpacing.s24),
+        const ZunoSectionHeader(
+          title: 'Strength Over Time',
+          subtitle: 'Estimated top 1-rep strength per exercise',
         ),
         const SizedBox(height: ZunoSpacing.s8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: <Widget>[
-              for (final lift in _trackedLifts) ...<Widget>[
-                ZunoButton(
-                  label: lift.$2.toUpperCase(),
-                  fullWidth: false,
-                  variant: _selectedLiftSlug == lift.$1
-                      ? ZunoButtonVariant.primary
-                      : ZunoButtonVariant.secondary,
-                  onPressed: () {
-                    setState(() => _selectedLiftSlug = lift.$1);
-                    _load();
-                  },
-                ),
-                const SizedBox(width: ZunoSpacing.s8),
-              ],
-            ],
+        SizedBox(
+          height: 40,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: _trackedLifts.length,
+            separatorBuilder: (_, _) => const SizedBox(width: ZunoSpacing.s8),
+            itemBuilder: (ctx, i) {
+              final (slug, label) = _trackedLifts[i];
+              return ZunoPillChip(
+                label: label,
+                selected: _selectedLiftSlug == slug,
+                onTap: () {
+                  setState(() => _selectedLiftSlug = slug);
+                  _load();
+                },
+              );
+            },
           ),
         ),
         const SizedBox(height: ZunoSpacing.s8),
         ZunoCard(
-          child: e1rmSpots.length < 2
-              ? Text(
-                  'Log at least 2 sessions of this lift to plot your Epley e1RM curve.',
-                  style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+          child: strengthSpots.length < 2
+              ? Row(
+                  children: <Widget>[
+                    Icon(
+                      Icons.show_chart_rounded,
+                      size: 28,
+                      color: colors.textSecondary,
+                    ),
+                    const SizedBox(width: ZunoSpacing.s12),
+                    Expanded(
+                      child: Text(
+                        'Log at least 2 workouts with this exercise to see your strength curve.',
+                        style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+                      ),
+                    ),
+                  ],
                 )
               : SizedBox(
                   height: 170,
-                  child: _DotMatrixLineChart(
-                    spots: e1rmSpots,
+                  child: _ProgressLineChart(
+                    spots: strengthSpots,
                     lineColor: colors.accent,
                   ),
                 ),
         ),
-        const SizedBox(height: ZunoSpacing.s16),
-        Text(
-          'RECOVERY ESTIMATE (MUSCLE HEAT)',
-          style: ZunoTextStyles.labelMono(colors.textSecondary),
+        const SizedBox(height: ZunoSpacing.s24),
+        const ZunoSectionHeader(
+          title: 'Muscle Freshness',
+          subtitle: 'Green = ready to train, Red = worked hard recently',
         ),
         const SizedBox(height: ZunoSpacing.s8),
         ZunoCard(
-          child: Row(
+          child: Column(
             children: <Widget>[
-              DotBodyMap(recoveryHeatPct: recoveryMap, pitch: 5),
-              const SizedBox(width: ZunoSpacing.s16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      'ESTIMATE ONLY',
-                      style: ZunoTextStyles.labelMono(colors.caution),
-                    ),
-                    const SizedBox(height: ZunoSpacing.s8),
-                    for (final m in <String>[
-                      'chest',
-                      'back',
-                      'quads',
-                      'hamstrings',
-                      'shoulders',
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: ZunoSpacing.s4),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: <Widget>[
-                            Text(
-                              m.toUpperCase(),
-                              style: ZunoTextStyles.labelMono(colors.text),
-                            ),
-                            Text(
-                              '${recoveryMap[m] ?? 100}%  (${_weeklySets[m] ?? 0}/$_weeklyTarget)',
-                              style: ZunoTextStyles.labelMono(
-                                colors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
+              AnatomyBodyView(
+                heatMode: true,
+                muscleHeat: muscleHeat,
+                height: 260,
               ),
+              const SizedBox(height: ZunoSpacing.s16),
+              for (final m in const <String>[
+                'chest',
+                'back',
+                'shoulders',
+                'quads',
+                'hamstrings',
+              ]) ...<Widget>[
+                _MuscleRecoveryRow(
+                  name: _titleCase(m),
+                  recoveryPct: recoveryPctMap[m] ?? 100,
+                  setsDone: _weeklySets[m] ?? 0,
+                  setsTarget: _weeklyTarget,
+                ),
+                const SizedBox(height: ZunoSpacing.s8),
+              ],
             ],
           ),
         ),
-        const SizedBox(height: ZunoSpacing.s16),
-        Text(
-          'BODY WEIGHT TREND',
-          style: ZunoTextStyles.labelMono(colors.textSecondary),
+        const SizedBox(height: ZunoSpacing.s24),
+        ZunoSectionHeader(
+          title: 'Body Weight',
+          subtitle: 'Track weigh-ins to see your trend',
+          actionLabel: 'Log Weight',
+          onAction: () => context.push('/food/targets'),
         ),
         const SizedBox(height: ZunoSpacing.s8),
         ZunoCard(
           child: weightSpots.length < 2
-              ? Text(
-                  'Log at least 2 weigh-ins in Nutrition -> Body Comp or Weekly Check-in to plot your trend.',
-                  style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+              ? Row(
+                  children: <Widget>[
+                    Icon(
+                      Icons.monitor_weight_outlined,
+                      size: 28,
+                      color: colors.textSecondary,
+                    ),
+                    const SizedBox(width: ZunoSpacing.s12),
+                    Expanded(
+                      child: Text(
+                        'Log 2 or more weigh-ins in Weekly Check-in or Food Targets to chart your body weight.',
+                        style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+                      ),
+                    ),
+                  ],
                 )
               : SizedBox(
                   height: 160,
-                  child: _DotMatrixLineChart(
+                  child: _ProgressLineChart(
                     spots: weightSpots,
                     lineColor: colors.positive,
                   ),
@@ -252,7 +280,12 @@ final class _MiniScore extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(label, style: ZunoTextStyles.labelMono(colors.textSecondary)),
+        Text(
+          label,
+          style: ZunoTextStyles.bodyMedium(
+            colors.textSecondary,
+          ).copyWith(fontSize: 12.5),
+        ),
         const SizedBox(height: ZunoSpacing.s4),
         Text(value, style: ZunoTextStyles.displayMedium(colors.text)),
       ],
@@ -260,8 +293,62 @@ final class _MiniScore extends StatelessWidget {
   }
 }
 
-final class _DotMatrixLineChart extends StatelessWidget {
-  const _DotMatrixLineChart({required this.spots, required this.lineColor});
+final class _MuscleRecoveryRow extends StatelessWidget {
+  const _MuscleRecoveryRow({
+    required this.name,
+    required this.recoveryPct,
+    required this.setsDone,
+    required this.setsTarget,
+  });
+
+  final String name;
+  final int recoveryPct;
+  final int setsDone;
+  final int setsTarget;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZunoColors.of(context);
+    final barColor = recoveryPct >= 75
+        ? colors.positive
+        : (recoveryPct >= 45 ? colors.caution : colors.accent);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            Text(
+              name,
+              style: ZunoTextStyles.bodyMedium(
+                colors.text,
+              ).copyWith(fontWeight: FontWeight.w600),
+            ),
+            Text(
+              '$recoveryPct% fresh  •  $setsDone / $setsTarget sets',
+              style: ZunoTextStyles.bodyMedium(
+                colors.textSecondary,
+              ).copyWith(fontSize: 12.5),
+            ),
+          ],
+        ),
+        const SizedBox(height: 5),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: (recoveryPct / 100.0).clamp(0.0, 1.0),
+            minHeight: 6,
+            backgroundColor: colors.surface2,
+            valueColor: AlwaysStoppedAnimation<Color>(barColor),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+final class _ProgressLineChart extends StatelessWidget {
+  const _ProgressLineChart({required this.spots, required this.lineColor});
 
   final List<FlSpot> spots;
   final Color lineColor;
@@ -288,12 +375,12 @@ final class _DotMatrixLineChart extends StatelessWidget {
         lineBarsData: <LineChartBarData>[
           LineChartBarData(
             spots: spots,
-            isCurved: false,
+            isCurved: true,
             color: lineColor,
-            barWidth: 2,
+            barWidth: 2.5,
             dotData: FlDotData(
               getDotPainter: (_, _, _, _) => FlDotCirclePainter(
-                radius: 3.5,
+                radius: 4,
                 color: lineColor,
                 strokeWidth: 0,
               ),
