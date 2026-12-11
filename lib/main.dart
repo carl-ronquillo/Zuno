@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,8 +10,16 @@ import 'package:zuno/core/theme/zuno_theme.dart';
 import 'package:zuno/features/coach/side_coach_sheet.dart';
 import 'package:zuno/features/workout/overlay_timer_entry.dart';
 
+Future<void> _hideBottomNavBar() async {
+  await SystemChrome.setEnabledSystemUIMode(
+    SystemUiMode.immersiveSticky,
+    overlays: <SystemUiOverlay>[SystemUiOverlay.top],
+  );
+}
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(_hideBottomNavBar());
   runApp(const ProviderScope(child: ZunoApp()));
 }
 
@@ -19,11 +30,36 @@ void overlayMain() {
   runApp(const FloatingOverlayTimerApp());
 }
 
-final class ZunoApp extends ConsumerWidget {
+final class ZunoApp extends ConsumerStatefulWidget {
   const ZunoApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ZunoApp> createState() => _ZunoAppState();
+}
+
+final class _ZunoAppState extends ConsumerState<ZunoApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_hideBottomNavBar());
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(themeModeProvider);
 
