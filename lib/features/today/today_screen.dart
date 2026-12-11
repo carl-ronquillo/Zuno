@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
-import 'package:zuno/core/widgets/uno_3d_companion.dart';
+import 'package:zuno/core/widgets/uno_tv_mascot.dart';
 import 'package:zuno/core/widgets/zuno_components.dart';
 import 'package:zuno/core/widgets/zuno_loading.dart';
 import 'package:zuno/data/database/zuno_database.dart';
@@ -369,12 +369,12 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
           ),
         ),
         const SizedBox(height: ZunoSpacing.s16),
-        // Weekly Check-in Card with 3D Coach Uno
+        // Weekly Check-in Card with 2D TV-head Uno
         ZunoCard(
           onTap: () => context.push('/checkin'),
           child: Row(
             children: <Widget>[
-              const Uno3dCompanion(pose: Uno3dPose.idle, size: 60),
+              const UnoTvMascot(pose: UnoPose.idle, size: 64),
               const SizedBox(width: ZunoSpacing.s12),
               Expanded(
                 child: Column(

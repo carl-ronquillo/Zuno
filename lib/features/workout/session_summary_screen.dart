@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
-import 'package:zuno/core/widgets/uno_3d_companion.dart';
+import 'package:zuno/core/widgets/uno_tv_mascot.dart';
 import 'package:zuno/core/widgets/zuno_components.dart';
 import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/session_repository.dart';
@@ -74,10 +74,10 @@ final class _SessionSummaryScreenState
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Center(
-                child: Uno3dCompanion(
-                  pose: Uno3dPose.happy,
-                  size: 132,
-                  semanticLabel: 'Coach Uno cheering',
+                child: UnoTvMascot(
+                  pose: UnoPose.happy,
+                  size: 138,
+                  semanticLabel: 'Uno cheering',
                 ),
               ),
               const SizedBox(height: ZunoSpacing.s12),

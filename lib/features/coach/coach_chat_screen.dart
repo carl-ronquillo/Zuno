@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 import 'package:zuno/features/coach/side_coach_sheet.dart';
 
-/// Full-screen Coach Uno chat route (`/coach`).
+/// Full-screen Uno chat route (`/coach`).
 final class CoachChatScreen extends StatelessWidget {
   const CoachChatScreen({super.key});
 
@@ -12,10 +12,7 @@ final class CoachChatScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: colors.background,
       appBar: AppBar(
-        title: Text(
-          'Coach Uno',
-          style: ZunoTextStyles.headingLarge(colors.text),
-        ),
+        title: Text('Uno', style: ZunoTextStyles.headingLarge(colors.text)),
       ),
       body: const CoachChatPanel(currentRoute: '/coach'),
     );

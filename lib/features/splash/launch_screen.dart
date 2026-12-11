@@ -8,7 +8,7 @@ import 'package:zuno/core/motion/zuno_motion.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 import 'package:zuno/core/utils/app_bootstrap.dart';
 import 'package:zuno/core/widgets/dot_matrix_painter.dart';
-import 'package:zuno/core/widgets/uno_3d_companion.dart';
+import 'package:zuno/core/widgets/uno_tv_mascot.dart';
 import 'package:zuno/core/widgets/zuno_fitness_logo.dart';
 import 'package:zuno/features/splash/launch_timeline.dart';
 
@@ -238,9 +238,9 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
                     ),
                     if (_controller.value >= 0.72) ...<Widget>[
                       const SizedBox(width: ZunoSpacing.s12),
-                      const Uno3dCompanion(
-                        pose: Uno3dPose.idle,
-                        size: 52,
+                      const UnoTvMascot(
+                        pose: UnoPose.idle,
+                        size: 56,
                         animate: false,
                       ),
                     ],

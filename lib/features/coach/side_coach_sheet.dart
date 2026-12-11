@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/motion/zuno_motion.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
-import 'package:zuno/core/widgets/uno_3d_companion.dart';
+import 'package:zuno/core/widgets/uno_tv_mascot.dart';
 import 'package:zuno/core/widgets/zuno_components.dart';
 import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/coach_repository.dart';
 
-/// Shared interactive Coach Uno chat panel used inside both the global
+/// Shared interactive Uno chat panel used inside both the global
 /// slide-over side drawer and the standalone `/coach` screen.
 final class CoachChatPanel extends ConsumerStatefulWidget {
   const CoachChatPanel({
@@ -120,12 +120,12 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
   Widget build(BuildContext context) {
     final colors = ZunoColors.of(context);
     final unoPose = _sending
-        ? Uno3dPose.thinking
-        : (_justReplied ? Uno3dPose.happy : Uno3dPose.idle);
+        ? UnoPose.thinking
+        : (_justReplied ? UnoPose.happy : UnoPose.idle);
 
     return Column(
       children: <Widget>[
-        // Top Coach Uno header
+        // Top Uno header
         Container(
           padding: const EdgeInsets.fromLTRB(
             ZunoSpacing.s16,
@@ -139,16 +139,13 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
           ),
           child: Row(
             children: <Widget>[
-              Uno3dCompanion(pose: unoPose, size: 58),
+              UnoTvMascot(pose: unoPose, size: 60),
               const SizedBox(width: ZunoSpacing.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(
-                      'Coach Uno',
-                      style: ZunoTextStyles.headingLarge(colors.text),
-                    ),
+                    Text('Uno', style: ZunoTextStyles.headingLarge(colors.text)),
                     Text(
                       _sending
                           ? 'Thinking up your answer...'
@@ -163,13 +160,13 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
               if (widget.onClose != null)
                 IconButton(
                   icon: Icon(Icons.close_rounded, color: colors.text),
-                  tooltip: 'Close Coach Uno',
+                  tooltip: 'Close Uno',
                   onPressed: widget.onClose,
                 ),
             ],
           ),
         ),
-        // Quick question chips (shown when empty or quick-accessible)
+        // Quick question chips
         if (_messages.isEmpty)
           Padding(
             padding: const EdgeInsets.all(ZunoSpacing.s16),
@@ -227,7 +224,7 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
               if (_sending && i == _messages.length) {
                 return Row(
                   children: <Widget>[
-                    const Uno3dCompanion(pose: Uno3dPose.thinking, size: 36),
+                    const UnoTvMascot(pose: UnoPose.thinking, size: 42),
                     const SizedBox(width: ZunoSpacing.s8),
                     ZunoCard(
                       padding: const EdgeInsets.symmetric(
@@ -274,7 +271,7 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          isUser ? 'You' : 'Coach Uno',
+                          isUser ? 'You' : 'Uno',
                           style: ZunoTextStyles.bodyMedium(
                             isUser ? colors.accentText : colors.positive,
                           ).copyWith(
@@ -358,12 +355,12 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
   }
 }
 
-/// Global overlay that shows cute animated 3D Uno peeking from the right
-/// screen edge across all user screens (including mid-workout!).
+/// Global overlay that shows 2D TV-head Uno peeking from the right screen edge
+/// with a comic speech bubble right above Uno's head across all user screens.
 ///
-/// - Tap Uno -> slides open the Coach Uno side drawer without losing progress.
+/// - Tap Uno or the bubble -> slides open the Uno side chat drawer.
 /// - Drag vertically -> move Uno out of the way of any button.
-/// - Swipe right -> tuck Uno into a tiny edge pull-tab; tap tab to bring back.
+/// - Swipe right -> tuck Uno into a tiny pull-tab; tap tab to bring back.
 final class UnoSideCoachOverlay extends StatefulWidget {
   const UnoSideCoachOverlay({
     super.key,
@@ -403,7 +400,17 @@ final class UnoSideCoachOverlay extends StatefulWidget {
 final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay> {
   bool _drawerOpen = false;
   bool _tucked = false;
-  double _verticalFraction = 0.64;
+  double _verticalFraction = 0.62;
+
+  String get _bubblePrompt {
+    if (widget.currentRoute.startsWith('/workout')) {
+      return 'Need help?';
+    }
+    if (widget.currentRoute.startsWith('/food')) {
+      return 'Meal ideas?';
+    }
+    return 'Ask Uno!';
+  }
 
   void _openDrawer() {
     HapticFeedback.lightImpact();
@@ -429,16 +436,16 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay> {
     final drawerWidth = (screen.width * 0.90).clamp(280.0, 420.0);
     final topPos = (screen.height * _verticalFraction).clamp(
       110.0,
-      (screen.height - 190.0).clamp(110.0, 800.0),
+      (screen.height - 210.0).clamp(110.0, 800.0),
     );
 
     return Stack(
       children: <Widget>[
         widget.child,
-        // Peeking 3D Coach Uno anchored on the right screen edge
+        // Peeking 2D TV-head Uno with speech bubble above head
         if (!_drawerOpen)
           Positioned(
-            right: _tucked ? 0 : -4,
+            right: _tucked ? 0 : -14,
             top: topPos,
             child: GestureDetector(
               onVerticalDragUpdate: (details) {
@@ -446,7 +453,7 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay> {
                   _verticalFraction =
                       ((topPos + details.delta.dy) / screen.height).clamp(
                         0.16,
-                        0.76,
+                        0.74,
                       );
                 });
               },
@@ -497,40 +504,20 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: <Widget>[
-                        Uno3dCompanion(
-                          key: const Key('uno_side_peek_button'),
-                          pose: Uno3dPose.peek,
-                          size: 82,
-                          semanticLabel: 'Open Coach Uno chat',
-                          onTap: _openDrawer,
-                        ),
                         Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: GestureDetector(
+                          padding: const EdgeInsets.only(right: 22),
+                          child: UnoSpeechBubble(
+                            text: _bubblePrompt,
+                            tailOnBottomRight: true,
                             onTap: _openDrawer,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: colors.surface2.withValues(alpha: 0.94),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: colors.accent.withValues(alpha: 0.65),
-                                ),
-                              ),
-                              child: Text(
-                                'Ask Uno',
-                                style: ZunoTextStyles.bodyMedium(
-                                  colors.text,
-                                ).copyWith(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
                           ),
+                        ),
+                        UnoTvMascot(
+                          key: const Key('uno_side_peek_button'),
+                          pose: UnoPose.peek,
+                          size: 88,
+                          semanticLabel: 'Open Uno chat',
+                          onTap: _openDrawer,
                         ),
                       ],
                     ),
@@ -547,7 +534,7 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay> {
               ),
             ),
           ),
-        // Slide-over Coach Uno drawer from the right side
+        // Slide-over Uno drawer from the right side
         if (_drawerOpen)
           Positioned(
             top: 0,
