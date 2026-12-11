@@ -9,8 +9,9 @@ import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/nutrition_repository.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
 
-/// Nutrition diary: calorie ring, macro bars, fiber & sodium highlights,
-/// per-meal breakdown, copy yesterday, quick add, barcode, and photo estimate.
+/// Daily Food Diary in clear everyday language:
+/// Calorie ring, Protein / Carbs / Fat progress bars, photo estimate,
+/// barcode scanner, copy yesterday, and per-meal logs.
 final class NutritionScreen extends ConsumerStatefulWidget {
   const NutritionScreen({super.key});
 
@@ -32,6 +33,38 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
 
   String _iso(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  String _friendlyDay(DateTime d) {
+    final now = DateTime.now();
+    final todayIso = _iso(now);
+    final yesterdayIso = _iso(now.subtract(const Duration(days: 1)));
+    final curIso = _iso(d);
+    if (curIso == todayIso) return 'Today';
+    if (curIso == yesterdayIso) return 'Yesterday';
+    const months = <String>[
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${months[d.month - 1]} ${d.day}, ${d.year}';
+  }
+
+  String _mealTitle(String meal) => switch (meal) {
+    'breakfast' => 'Breakfast',
+    'lunch' => 'Lunch',
+    'dinner' => 'Dinner',
+    'snack' => 'Snacks',
+    _ => meal,
+  };
 
   Future<void> _load() async {
     setState(() => _loading = true);
@@ -58,19 +91,22 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('QUICK ADD (${mealType.toUpperCase()})'),
+        title: Text('Quick Add (${_mealTitle(mealType)})'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             TextField(
               controller: labelCtrl,
-              decoration: const InputDecoration(labelText: 'LABEL'),
+              decoration: const InputDecoration(
+                labelText: 'Food name',
+                hintText: 'e.g. Chicken breast & rice',
+              ),
             ),
             const SizedBox(height: ZunoSpacing.s8),
             TextField(
               controller: kcalCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'KCAL'),
+              decoration: const InputDecoration(labelText: 'Calories'),
             ),
             const SizedBox(height: ZunoSpacing.s8),
             Row(
@@ -79,23 +115,23 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
                   child: TextField(
                     controller: protCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'P (g)'),
+                    decoration: const InputDecoration(labelText: 'Protein (g)'),
                   ),
                 ),
-                const SizedBox(width: ZunoSpacing.s4),
+                const SizedBox(width: 6),
                 Expanded(
                   child: TextField(
                     controller: carbCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'C (g)'),
+                    decoration: const InputDecoration(labelText: 'Carbs (g)'),
                   ),
                 ),
-                const SizedBox(width: ZunoSpacing.s4),
+                const SizedBox(width: 6),
                 Expanded(
                   child: TextField(
                     controller: fatCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'F (g)'),
+                    decoration: const InputDecoration(labelText: 'Fat (g)'),
                   ),
                 ),
               ],
@@ -105,11 +141,11 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('CANCEL'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('ADD'),
+            child: const Text('Add'),
           ),
         ],
       ),
@@ -147,25 +183,30 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
     final targetF = _settings?.fatTargetG ?? 65;
 
     return ListView(
-      padding: const EdgeInsets.all(ZunoSpacing.s16),
+      padding: const EdgeInsets.fromLTRB(
+        ZunoSpacing.s16,
+        ZunoSpacing.s12,
+        ZunoSpacing.s16,
+        96,
+      ),
       children: <Widget>[
+        // Date Navigation Row
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            ZunoButton(
-              label: '<',
-              fullWidth: false,
-              variant: ZunoButtonVariant.secondary,
+            IconButton(
+              icon: Icon(Icons.chevron_left_rounded, color: colors.text),
               onPressed: () {
                 setState(() => _date = _date.subtract(const Duration(days: 1)));
                 _load();
               },
             ),
-            Text(_iso(_date), style: ZunoTextStyles.displayMedium(colors.text)),
-            ZunoButton(
-              label: '>',
-              fullWidth: false,
-              variant: ZunoButtonVariant.secondary,
+            Text(
+              _friendlyDay(_date),
+              style: ZunoTextStyles.headingLarge(colors.text),
+            ),
+            IconButton(
+              icon: Icon(Icons.chevron_right_rounded, color: colors.text),
               onPressed: () {
                 setState(() => _date = _date.add(const Duration(days: 1)));
                 _load();
@@ -173,34 +214,50 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
             ),
           ],
         ),
-        const SizedBox(height: ZunoSpacing.s12),
+        const SizedBox(height: ZunoSpacing.s8),
+        // Daily Calories & Macros Card
         ZunoCard(
           child: Row(
             children: <Widget>[
               DotRingGauge(
-                size: 136,
+                size: 132,
                 progress: targetKcal > 0 ? t.kcal / targetKcal : 0,
                 centerText: '${t.kcal.round()}',
-                subtitle: 'OF $targetKcal',
+                subtitle: 'of $targetKcal cal',
               ),
               const SizedBox(width: ZunoSpacing.s16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    _MacroLine(label: 'PRO', cur: t.proteinG, target: targetP),
+                    _MacroLine(
+                      label: 'Protein',
+                      cur: t.proteinG,
+                      target: targetP,
+                      barColor: colors.accent,
+                    ),
                     const SizedBox(height: ZunoSpacing.s8),
-                    _MacroLine(label: 'CARB', cur: t.carbsG, target: targetC),
+                    _MacroLine(
+                      label: 'Carbs',
+                      cur: t.carbsG,
+                      target: targetC,
+                      barColor: colors.positive,
+                    ),
                     const SizedBox(height: ZunoSpacing.s8),
-                    _MacroLine(label: 'FAT', cur: t.fatG, target: targetF),
+                    _MacroLine(
+                      label: 'Fat',
+                      cur: t.fatG,
+                      target: targetF,
+                      barColor: colors.caution,
+                    ),
                     const SizedBox(height: ZunoSpacing.s8),
                     Text(
-                      'FIBER ${t.fiberG.round()}g  /  SODIUM ${t.sodiumMg.round()}mg',
-                      style: ZunoTextStyles.labelMono(
+                      'Fiber ${t.fiberG.round()}g  •  Sodium ${t.sodiumMg.round()}mg',
+                      style: ZunoTextStyles.bodyMedium(
                         t.sodiumMg > 2300
                             ? colors.caution
                             : colors.textSecondary,
-                      ),
+                      ).copyWith(fontSize: 12),
                     ),
                   ],
                 ),
@@ -209,11 +266,14 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
           ),
         ),
         const SizedBox(height: ZunoSpacing.s12),
+        // Fast Logging Shortcuts
         Row(
           children: <Widget>[
             Expanded(
               child: ZunoButton(
-                label: 'PHOTO ESTIMATE',
+                label: 'Meal Photo',
+                icon: Icons.camera_alt_rounded,
+                compact: true,
                 onPressed: () async {
                   await context.push('/food/photo?date=${_iso(_date)}');
                   await _load();
@@ -221,14 +281,17 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
               ),
             ),
             const SizedBox(width: ZunoSpacing.s8),
-            ZunoButton(
-              label: 'SCAN',
-              fullWidth: false,
-              variant: ZunoButtonVariant.secondary,
-              onPressed: () async {
-                await context.push('/food/barcode?date=${_iso(_date)}');
-                await _load();
-              },
+            Expanded(
+              child: ZunoButton(
+                label: 'Scan Barcode',
+                icon: Icons.qr_code_scanner_rounded,
+                compact: true,
+                variant: ZunoButtonVariant.secondary,
+                onPressed: () async {
+                  await context.push('/food/barcode?date=${_iso(_date)}');
+                  await _load();
+                },
+              ),
             ),
           ],
         ),
@@ -237,7 +300,9 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
           children: <Widget>[
             Expanded(
               child: ZunoButton(
-                label: 'COPY YESTERDAY',
+                label: 'Copy Yesterday',
+                icon: Icons.copy_rounded,
+                compact: true,
                 variant: ZunoButtonVariant.secondary,
                 onPressed: () async {
                   final yesterday = _iso(
@@ -253,7 +318,9 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
             const SizedBox(width: ZunoSpacing.s8),
             Expanded(
               child: ZunoButton(
-                label: 'TARGETS / BODY',
+                label: 'My Goals',
+                icon: Icons.track_changes_rounded,
+                compact: true,
                 variant: ZunoButtonVariant.secondary,
                 onPressed: () async {
                   await context.push('/food/targets');
@@ -270,85 +337,105 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
           'dinner',
           'snack',
         ]) ...<Widget>[
-          ZunoCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Builder(
+            builder: (context) {
+              final items = t.itemsByMeal[meal] ?? <MealItemsTableData>[];
+              final mealKcal = items.fold<double>(0, (s, i) => s + i.kcal);
+              return ZunoCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(
-                      meal.toUpperCase(),
-                      style: ZunoTextStyles.headingMedium(colors.text),
-                    ),
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        ZunoButton(
-                          label: '+ FOOD',
-                          fullWidth: false,
-                          variant: ZunoButtonVariant.secondary,
-                          onPressed: () async {
-                            await context.push(
-                              '/food/search?date=${_iso(_date)}&meal=$meal',
-                            );
-                            await _load();
-                          },
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              _mealTitle(meal),
+                              style: ZunoTextStyles.headingMedium(colors.text),
+                            ),
+                            if (items.isNotEmpty)
+                              Text(
+                                '${mealKcal.round()} cal',
+                                style: ZunoTextStyles.bodyMedium(
+                                  colors.textSecondary,
+                                ).copyWith(fontSize: 12.5),
+                              ),
+                          ],
                         ),
-                        const SizedBox(width: ZunoSpacing.s4),
-                        ZunoButton(
-                          label: 'QUICK',
-                          fullWidth: false,
-                          variant: ZunoButtonVariant.text,
-                          onPressed: () => _quickAdd(meal),
+                        Row(
+                          children: <Widget>[
+                            ZunoButton(
+                              label: 'Add Food',
+                              icon: Icons.add_rounded,
+                              compact: true,
+                              fullWidth: false,
+                              variant: ZunoButtonVariant.secondary,
+                              onPressed: () async {
+                                await context.push(
+                                  '/food/search?date=${_iso(_date)}&meal=$meal',
+                                );
+                                await _load();
+                              },
+                            ),
+                            const SizedBox(width: 6),
+                            ZunoButton(
+                              label: 'Quick',
+                              compact: true,
+                              fullWidth: false,
+                              variant: ZunoButtonVariant.text,
+                              onPressed: () => _quickAdd(meal),
+                            ),
+                          ],
                         ),
                       ],
                     ),
+                    const SizedBox(height: ZunoSpacing.s8),
+                    if (items.isEmpty)
+                      Text(
+                        'Nothing logged yet',
+                        style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+                      )
+                    else
+                      for (final item in items)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Text(
+                                  '${item.foodNameSnapshot} (${item.grams.round()}g)${item.isEstimate ? " • Estimate" : ""}',
+                                  style: ZunoTextStyles.bodyMedium(colors.text),
+                                ),
+                              ),
+                              Text(
+                                '${item.kcal.round()} cal',
+                                style: ZunoTextStyles.bodyMedium(
+                                  colors.textSecondary,
+                                ).copyWith(fontSize: 13),
+                              ),
+                              const SizedBox(width: 6),
+                              GestureDetector(
+                                onTap: () async {
+                                  await ref
+                                      .read(nutritionRepositoryProvider)
+                                      .deleteMealItem(item.id);
+                                  await _load();
+                                },
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  size: 18,
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                   ],
                 ),
-                const SizedBox(height: ZunoSpacing.s8),
-                if ((t.itemsByMeal[meal] ?? <MealItemsTableData>[]).isEmpty)
-                  Text(
-                    'Nothing logged yet.',
-                    style: ZunoTextStyles.bodyMedium(colors.textSecondary),
-                  )
-                else
-                  for (final item in t.itemsByMeal[meal]!)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: ZunoSpacing.s4),
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(
-                              '${item.foodNameSnapshot} (${item.grams.round()}g)${item.isEstimate ? " [EST]" : ""}',
-                              style: ZunoTextStyles.bodyMedium(colors.text),
-                            ),
-                          ),
-                          Text(
-                            '${item.kcal.round()} kcal',
-                            style: ZunoTextStyles.labelMono(
-                              colors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(width: ZunoSpacing.s8),
-                          GestureDetector(
-                            onTap: () async {
-                              await ref
-                                  .read(nutritionRepositoryProvider)
-                                  .deleteMealItem(item.id);
-                              await _load();
-                            },
-                            child: Text(
-                              'X',
-                              style: ZunoTextStyles.labelMono(
-                                colors.accentText,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-              ],
-            ),
+              );
+            },
           ),
           const SizedBox(height: ZunoSpacing.s12),
         ],
@@ -362,11 +449,13 @@ final class _MacroLine extends StatelessWidget {
     required this.label,
     required this.cur,
     required this.target,
+    required this.barColor,
   });
 
   final String label;
   final double cur;
   final double target;
+  final Color barColor;
 
   @override
   Widget build(BuildContext context) {
@@ -377,15 +466,30 @@ final class _MacroLine extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text(label, style: ZunoTextStyles.labelMono(colors.textSecondary)),
+            Text(
+              label,
+              style: ZunoTextStyles.bodyMedium(
+                colors.textSecondary,
+              ).copyWith(fontSize: 12.5),
+            ),
             Text(
               '${cur.round()} / ${target.round()}g',
-              style: ZunoTextStyles.labelMono(colors.text),
+              style: ZunoTextStyles.bodyMedium(
+                colors.text,
+              ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
             ),
           ],
         ),
-        const SizedBox(height: ZunoSpacing.s4),
-        DotProgressRow(progress: target > 0 ? cur / target : 0, dotCount: 10),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: target > 0 ? (cur / target).clamp(0.0, 1.0) : 0,
+            minHeight: 6,
+            backgroundColor: colors.surface2,
+            valueColor: AlwaysStoppedAnimation<Color>(barColor),
+          ),
+        ),
       ],
     );
   }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -94,7 +95,7 @@ final class _PlanDayEditorScreenState
     int? repMax,
     int? restSec,
   }) async {
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     final nextMin = (repMin ?? item.targetRepMin).clamp(1, 50);
     final nextMax = (repMax ?? item.targetRepMax).clamp(nextMin, 60);
     await ref
@@ -112,13 +113,11 @@ final class _PlanDayEditorScreenState
   Future<void> _moveRow(int index, int delta) async {
     final target = index + delta;
     if (target < 0 || target >= _rows.length) return;
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     final ids = _rows.map((r) => r.$1.id).toList();
     final moved = ids.removeAt(index);
     ids.insert(target, moved);
-    await ref
-        .read(workoutRepositoryProvider)
-        .reorderPlanExercises(widget.planDayId, ids);
+    await ref.read(workoutRepositoryProvider).reorderPlanExercises(ids);
     await _load();
   }
 

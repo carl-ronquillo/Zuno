@@ -44,14 +44,13 @@ final class _EditableSetRow {
     required this.repsCtrl,
     this.savedSet,
     this.isWarmup = false,
-    this.dirty = false,
   });
 
   final TextEditingController weightCtrl;
   final TextEditingController repsCtrl;
   SetsTableData? savedSet;
   bool isWarmup;
-  bool dirty;
+  bool dirty = false;
 
   bool get isLogged => savedSet != null;
 

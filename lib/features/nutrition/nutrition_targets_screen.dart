@@ -109,7 +109,7 @@ final class _NutritionTargetsScreenState
       backgroundColor: colors.background,
       appBar: AppBar(
         title: Text(
-          'TARGETS & BODY COMP',
+          'Calorie Goals & Body',
           style: ZunoTextStyles.headingLarge(colors.text),
         ),
       ),
@@ -122,21 +122,23 @@ final class _NutritionTargetsScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'MIFFLIN-ST JEOR ESTIMATE',
-                  style: ZunoTextStyles.labelMono(colors.accentText),
+                  'Recommended Daily Goal',
+                  style: ZunoTextStyles.bodyMedium(
+                    colors.accentText,
+                  ).copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: ZunoSpacing.s4),
                 Text(
-                  '${plan.targetKcal} KCAL / DAY',
+                  '${plan.targetKcal} cal / day',
                   style: ZunoTextStyles.displayLarge(colors.text),
                 ),
                 Text(
-                  'BMR ${plan.bmr} x ${plan.activityFactor} = TDEE ${plan.tdee} (${plan.goalDeltaKcal >= 0 ? "+" : ""}${plan.goalDeltaKcal})',
-                  style: ZunoTextStyles.labelMono(colors.textSecondary),
+                  'Daily burn estimate: ${plan.tdee} cal (${plan.goalDeltaKcal >= 0 ? "+" : ""}${plan.goalDeltaKcal} for your goal)',
+                  style: ZunoTextStyles.bodyMedium(colors.textSecondary),
                 ),
                 const SizedBox(height: ZunoSpacing.s8),
                 Text(
-                  'P ${plan.proteinG.round()}g  /  C ${plan.carbsG.round()}g  /  F ${plan.fatG.round()}g',
+                  'Protein ${plan.proteinG.round()}g  •  Carbs ${plan.carbsG.round()}g  •  Fat ${plan.fatG.round()}g',
                   style: ZunoTextStyles.headingMedium(colors.positive),
                 ),
               ],
@@ -175,8 +177,8 @@ final class _NutritionTargetsScreenState
           ),
           const SizedBox(height: ZunoSpacing.s12),
           Text(
-            'PROTEIN ${_proteinPerKg.toStringAsFixed(1)} G/KG (1.6 - 2.2)',
-            style: ZunoTextStyles.labelMono(colors.textSecondary),
+            'Protein per kg of body weight: ${_proteinPerKg.toStringAsFixed(1)} g',
+            style: ZunoTextStyles.bodyMedium(colors.textSecondary),
           ),
           Slider(
             value: _proteinPerKg,
@@ -187,8 +189,8 @@ final class _NutritionTargetsScreenState
             onChanged: (v) => setState(() => _proteinPerKg = v),
           ),
           Text(
-            'FAT ${_fatPerKg.toStringAsFixed(1)} G/KG (MIN 0.6)',
-            style: ZunoTextStyles.labelMono(colors.textSecondary),
+            'Healthy fats per kg of body weight: ${_fatPerKg.toStringAsFixed(1)} g',
+            style: ZunoTextStyles.bodyMedium(colors.textSecondary),
           ),
           Slider(
             value: _fatPerKg,
@@ -199,7 +201,8 @@ final class _NutritionTargetsScreenState
             onChanged: (v) => setState(() => _fatPerKg = v),
           ),
           ZunoButton(
-            label: _savedBanner ? 'TARGETS SAVED' : 'SAVE CALORIE TARGETS',
+            label: _savedBanner ? 'Goals Saved!' : 'Save Daily Goals',
+            icon: Icons.check_rounded,
             onPressed: () async {
               await ref
                   .read(workoutRepositoryProvider)
@@ -216,7 +219,7 @@ final class _NutritionTargetsScreenState
           ),
           const SizedBox(height: ZunoSpacing.s24),
           Text(
-            'US NAVY BODY FAT ESTIMATE',
+            'Body Fat Estimate',
             style: ZunoTextStyles.headingLarge(colors.text),
           ),
           const SizedBox(height: ZunoSpacing.s8),
@@ -277,7 +280,8 @@ final class _NutritionTargetsScreenState
                 ),
                 const SizedBox(height: ZunoSpacing.s12),
                 ZunoButton(
-                  label: 'LOG BODY MEASUREMENT',
+                  label: 'Save Body Measurements',
+                  icon: Icons.monitor_weight_outlined,
                   variant: ZunoButtonVariant.secondary,
                   onPressed: () async {
                     final today = DateTime.now().toIso8601String().substring(

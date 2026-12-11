@@ -170,7 +170,7 @@ final class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
       backgroundColor: colors.background,
       appBar: AppBar(
         title: Text(
-          'ADD TO ${widget.mealType.toUpperCase()}',
+          'Add to ${widget.mealType[0].toUpperCase()}${widget.mealType.substring(1)}',
           style: ZunoTextStyles.headingLarge(colors.text),
         ),
       ),
@@ -183,15 +183,22 @@ final class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                 TextField(
                   controller: _searchCtrl,
                   onChanged: (_) => _searchLocal(),
-                  decoration: const InputDecoration(
-                    labelText: 'SEARCH FILIPINO DISHES OR FOODS',
+                  decoration: InputDecoration(
+                    hintText: 'Search Filipino dishes or foods...',
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      color: colors.textSecondary,
+                      size: 20,
+                    ),
                   ),
                 ),
                 const SizedBox(height: ZunoSpacing.s8),
                 Row(
                   children: <Widget>[
                     ZunoButton(
-                      label: _favoritesOnly ? 'FAVS: ON' : 'FAVS',
+                      label: 'Favorites',
+                      icon: Icons.star_rounded,
+                      compact: true,
                       fullWidth: false,
                       variant: _favoritesOnly
                           ? ZunoButtonVariant.primary
@@ -204,14 +211,18 @@ final class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                     const SizedBox(width: ZunoSpacing.s8),
                     Expanded(
                       child: ZunoButton(
-                        label: 'SEARCH USDA',
+                        label: 'Search Online',
+                        icon: Icons.public_rounded,
+                        compact: true,
                         variant: ZunoButtonVariant.secondary,
                         onPressed: _searchingUsda ? null : _searchUsda,
                       ),
                     ),
                     const SizedBox(width: ZunoSpacing.s8),
                     ZunoButton(
-                      label: '+ CUSTOM',
+                      label: 'Custom',
+                      icon: Icons.add_rounded,
+                      compact: true,
                       fullWidth: false,
                       variant: ZunoButtonVariant.secondary,
                       onPressed: _openCreateCustomFood,
@@ -264,11 +275,14 @@ final class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                 .toggleFavorite(f.id, !f.isFavorite);
                             await _searchLocal();
                           },
-                          child: Text(
-                            f.isFavorite ? 'FAV' : 'PIN',
-                            style: ZunoTextStyles.labelMono(
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Icon(
                               f.isFavorite
-                                  ? colors.accentText
+                                  ? Icons.star_rounded
+                                  : Icons.star_border_rounded,
+                              color: f.isFavorite
+                                  ? colors.accent
                                   : colors.textSecondary,
                             ),
                           ),
@@ -351,13 +365,13 @@ final class _FoodPortionSheetState extends State<_FoodPortionSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      '${(f.kcalPer100g * factor).round()} KCAL',
+                      '${(f.kcalPer100g * factor).round()} cal',
                       style: ZunoTextStyles.displayMedium(colors.text),
                     ),
                     const SizedBox(height: ZunoSpacing.s4),
                     Text(
-                      'P ${(f.proteinPer100g * factor).toStringAsFixed(1)}g\nC ${(f.carbsPer100g * factor).toStringAsFixed(1)}g\nF ${(f.fatPer100g * factor).toStringAsFixed(1)}g',
-                      style: ZunoTextStyles.labelMono(colors.textSecondary),
+                      'Protein ${(f.proteinPer100g * factor).toStringAsFixed(1)}g\nCarbs ${(f.carbsPer100g * factor).toStringAsFixed(1)}g\nFat ${(f.fatPer100g * factor).toStringAsFixed(1)}g',
+                      style: ZunoTextStyles.bodyMedium(colors.textSecondary),
                     ),
                   ],
                 ),
@@ -390,7 +404,7 @@ final class _FoodPortionSheetState extends State<_FoodPortionSheet> {
             const SizedBox(height: ZunoSpacing.s12),
           ],
           ZunoButton(
-            label: 'LOG ${_grams.round()} G',
+            label: 'Log ${_grams.round()} g',
             onPressed: () => Navigator.pop(context, _grams),
           ),
         ],

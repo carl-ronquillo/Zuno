@@ -11,13 +11,27 @@ permissions:
 
 jobs:
   backup:
-    name: Dump public schema to private artifact
+    name: Dump public schema safely
     runs-on: ubuntu-latest
     steps:
+      - name: Check repository visibility safety
+        id: safety
+        env:
+          IS_PRIVATE: ${{ github.event.repository.private }}
+          HAS_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY != '' }}
+        run: |
+          if [ "$IS_PRIVATE" != "true" ] && [ "$HAS_KEY" != "true" ]; then
+            echo "Skipping backup upload on public repository because BACKUP_ENCRYPTION_KEY secret is not configured."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install PostgreSQL 17 client
+        if: steps.safety.outputs.skip != 'true'
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y curl ca-certificates gnupg
+          sudo apt-get install -y curl ca-certificates gnupg openssl
           sudo install -d /usr/share/postgresql-common/pgdg
           sudo curl -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc --fail \
             https://www.postgresql.org/media/keys/ACCC4CF8.asc
@@ -28,25 +42,35 @@ jobs:
           sudo apt-get install -y postgresql-client-17
 
       - name: Run pg_dump
+        if: steps.safety.outputs.skip != 'true'
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
         run: |
           if [ -z "$SUPABASE_DB_URL" ]; then
-            echo "Set SUPABASE_DB_URL repository secret (direct or pooler Postgres URI) to enable weekly backups."
+            echo "Set SUPABASE_DB_URL repository secret to enable weekly backups."
             exit 0
           fi
           mkdir -p backup
           STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+          RAW="backup/zuno-public-${STAMP}.sql.gz"
           pg_dump "$SUPABASE_DB_URL" \
             --schema=public \
             --no-owner \
             --no-privileges \
-            --format=plain | gzip -9 > "backup/zuno-public-${STAMP}.sql.gz"
+            --format=plain | gzip -9 > "$RAW"
+          if [ -n "$BACKUP_ENCRYPTION_KEY" ]; then
+            openssl enc -aes-256-cbc -pbkdf2 -salt \
+              -in "$RAW" \
+              -out "${RAW}.enc" \
+              -pass env:BACKUP_ENCRYPTION_KEY
+            rm -f "$RAW"
+          fi
 
-      - name: Upload private backup artifact
-        if: hashFiles('backup/*.sql.gz') != ''
+      - name: Upload backup artifact
+        if: steps.safety.outputs.skip != 'true' && (hashFiles('backup/*.sql.gz') != '' || hashFiles('backup/*.sql.gz.enc') != '')
         uses: actions/upload-artifact@v4
         with:
           name: zuno-db-backup-${{ github.run_id }}
-          path: backup/*.sql.gz
+          path: backup/*
           retention-days: 30
