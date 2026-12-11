@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zuno/core/widgets/exercise_demo_painters.dart';
+import 'package:zuno/core/widgets/exercise_equipment_icon.dart';
 import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/session_repository.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
@@ -162,6 +164,55 @@ void main() {
         isTrue,
       );
       expect(UnoSideCoachOverlay.shouldShowForRoute('/food'), isTrue);
+    });
+
+    test('equipment icons and motion patterns accurately match exercises', () {
+      expect(
+        resolveEquipmentGlyph(slug: 'meadows-row', equipment: 'barbell'),
+        EquipmentGlyph.tbarLandmine,
+      );
+      expect(
+        resolveEquipmentGlyph(slug: 'lat-pulldown-wide', equipment: 'cable'),
+        EquipmentGlyph.cablePulley,
+      );
+      expect(
+        resolveEquipmentGlyph(
+          slug: 'flat-barbell-bench-press',
+          equipment: 'barbell',
+        ),
+        EquipmentGlyph.benchPress,
+      );
+      expect(
+        resolveEquipmentGlyph(slug: 'ez-bar-curl', equipment: 'barbell'),
+        EquipmentGlyph.ezBar,
+      );
+      expect(
+        resolveExerciseMotion(
+          slug: 'meadows-row',
+          equipment: 'barbell',
+          primaryMuscle: 'back',
+        ),
+        ExerciseMotionPattern.tbarLandmineRow,
+      );
+      expect(
+        resolveExerciseMotion(
+          slug: 'seated-cable-row',
+          equipment: 'cable',
+          primaryMuscle: 'back',
+        ),
+        ExerciseMotionPattern.seatedCableRow,
+      );
+      expect(
+        resolveExerciseMotion(
+          slug: 'incline-dumbbell-press',
+          equipment: 'dumbbell',
+          primaryMuscle: 'chest',
+        ),
+        ExerciseMotionPattern.benchPressIncline,
+      );
+      expect(biomechanicalProgress(0.0), closeTo(1.0, 0.01));
+      expect(biomechanicalProgress(0.5), closeTo(0.0, 0.01));
+      expect(biomechanicalProgress(0.95), closeTo(1.0, 0.01));
     });
   });
 }

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zuno/core/utils/app_bootstrap.dart';
 import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/sync/sync_engine.dart';
+import 'package:zuno/features/tutorial/uno_tutorial_overlay.dart';
 import 'package:zuno/main.dart';
 
 final class _FakeSyncEngine extends SyncEngine {
@@ -17,7 +18,9 @@ final class _FakeSyncEngine extends SyncEngine {
 
 void main() {
   setUp(() {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      kUnoTutorialSeenKey: true,
+    });
   });
 
   testWidgets('launch sequence completes and navigates into user shell', (
@@ -92,6 +95,43 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Home'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(db.close);
+  });
+
+  testWidgets('first-use Uno app tutorial displays on fresh install', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final db = ZunoDatabase.inMemory();
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: ProviderScope(
+          overrides: [
+            zunoDatabaseProvider.overrideWithValue(db),
+            syncEngineProvider.overrideWith(_FakeSyncEngine.new),
+            bootstrapProvider.overrideWith(
+              (ref) async => const BootstrapResult(
+                isFirstLaunch: true,
+                initialRoute: '/today',
+                envConfigured: false,
+              ),
+            ),
+          ],
+          child: const ZunoApp(),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Welcome to Zuno'), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Welcome to Zuno'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(db.close);

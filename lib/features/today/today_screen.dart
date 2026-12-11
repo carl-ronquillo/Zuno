@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +11,7 @@ import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/nutrition_repository.dart';
 import 'package:zuno/data/repositories/session_repository.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
+import 'package:zuno/features/tutorial/uno_tutorial_overlay.dart';
 
 /// Home tab: clear action-first layout inspired by Hevy & MacroFactor.
 /// Shows today's workout front-and-center, weekly consistency pills,
@@ -32,6 +35,11 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
   void initState() {
     super.initState();
     _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(showUnoTutorialIfNeeded(context));
+      }
+    });
   }
 
   String _iso(DateTime d) =>

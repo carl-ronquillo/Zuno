@@ -25,7 +25,8 @@ EquipmentGlyph resolveEquipmentGlyph({
   final s = slug.toLowerCase();
   final eq = equipment.toLowerCase();
 
-  if (s.contains('t-bar') ||
+  if (s.startsWith('t-bar') ||
+      s.contains('-t-bar') ||
       s.contains('tbar') ||
       s.contains('meadows') ||
       s.contains('landmine')) {

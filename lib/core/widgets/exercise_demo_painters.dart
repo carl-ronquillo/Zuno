@@ -45,7 +45,10 @@ ExerciseMotionPattern resolveExerciseMotion({
   final s = slug.toLowerCase();
 
   // Specific compound & isolation matches first
-  if (s.contains('t-bar') || s.contains('tbar') || s.contains('meadows')) {
+  if (s.startsWith('t-bar') ||
+      s.contains('-t-bar') ||
+      s.contains('tbar') ||
+      s.contains('meadows')) {
     return ExerciseMotionPattern.tbarLandmineRow;
   }
   if (s.contains('landmine-press')) {
