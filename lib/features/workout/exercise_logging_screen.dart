@@ -5,9 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 import 'package:zuno/core/widgets/anatomy_body_view.dart';
 import 'package:zuno/core/widgets/dot_ring_timer.dart';
+import 'package:zuno/core/widgets/exercise_demo_animator.dart';
 import 'package:zuno/core/widgets/zuno_components.dart';
 import 'package:zuno/core/widgets/zuno_loading.dart';
 import 'package:zuno/data/database/zuno_database.dart';
@@ -19,10 +21,11 @@ import 'package:zuno/domain/unit_converter.dart';
 import 'package:zuno/features/workout/rest_timer_controller.dart';
 
 /// Hevy / Strong-style interactive exercise set logger:
-/// - Compact 3D Male/Female target muscle badge + editable sets/reps/rest target
-/// - Inline editable Set Table (Set | Last Time | Weight | Reps | Done)
-/// - Edit ANY set's weight, reps, or warm-up flag before or after checking off
-/// - Plain-English effort pills instead of technical jargon
+/// - Live animated exercise demonstration with matching moving equipment
+///   plus 3D Male/Female muscle toggle right during your workout
+/// - Completely free weight units: mix kg, lbs, and plates per exercise AND
+///   independently per set, remembered per exercise automatically
+/// - Inline editable Set Table (Set | Last | Weight + Unit | Reps | Done)
 final class ExerciseLoggingScreen extends ConsumerStatefulWidget {
   const ExerciseLoggingScreen({
     super.key,
@@ -42,12 +45,14 @@ final class _EditableSetRow {
   _EditableSetRow({
     required this.weightCtrl,
     required this.repsCtrl,
+    required this.unit,
     this.savedSet,
     this.isWarmup = false,
   });
 
   final TextEditingController weightCtrl;
   final TextEditingController repsCtrl;
+  WeightUnit unit;
   SetsTableData? savedSet;
   bool isWarmup;
   bool dirty = false;
@@ -69,8 +74,9 @@ final class _ExerciseLoggingScreenState
   ExercisesTableData? _catalog;
   ProgressionSuggestion? _progressionCard;
   PlateauSignal? _plateauCard;
-  WeightUnit _unit = WeightUnit.kg;
+  WeightUnit _exerciseUnit = WeightUnit.kg;
   double _plateWeightKg = 5.0;
+  int _visualTab = 0; // 0 = Animated Form Demo, 1 = 3D Muscles
   int _selectedRir = 2; // 4 = Easy, 2 = Just right, 1 = Tough, 0 = All-out
   bool _formShaky = false;
   String? _inlineTip;
@@ -110,19 +116,32 @@ final class _ExerciseLoggingScreenState
     return value.toStringAsFixed(1);
   }
 
-  String _displayWeightText(double kg) {
+  String _displayWeightText(double kg, WeightUnit unit) {
     final val = UnitConverter.kgToDisplay(
       kg,
-      _unit,
+      unit,
       plateWeightKg: _plateWeightKg,
     );
     return _formatNum(val);
   }
 
+  String _shortUnitLabel(WeightUnit u) => switch (u) {
+    WeightUnit.kg => 'kg',
+    WeightUnit.lbs => 'lbs',
+    WeightUnit.plates => 'plt',
+  };
+
+  WeightUnit _nextUnit(WeightUnit u) => switch (u) {
+    WeightUnit.kg => WeightUnit.plates,
+    WeightUnit.plates => WeightUnit.lbs,
+    WeightUnit.lbs => WeightUnit.kg,
+  };
+
   void _rebuildRows(
     SessionExercisesTableData target,
     List<SetsTableData> loggedSets,
     List<SetsTableData> lastSets,
+    WeightUnit defaultUnit,
   ) {
     for (final r in _rows) {
       r.dispose();
@@ -137,32 +156,38 @@ final class _ExerciseLoggingScreenState
     for (var i = 0; i < desiredCount; i++) {
       if (i < loggedSets.length) {
         final s = loggedSets[i];
+        final rowUnit = UnitConverter.parseUnit(s.displayUnit);
         _rows.add(
           _EditableSetRow(
             savedSet: s,
+            unit: rowUnit,
             isWarmup: s.isWarmup,
             weightCtrl: TextEditingController(
-              text: _displayWeightText(s.weightKg),
+              text: _displayWeightText(s.weightKg, rowUnit),
             ),
             repsCtrl: TextEditingController(text: '${s.reps}'),
           ),
         );
       } else {
-        // Pre-fill pending row from last session's matching set, previous logged set, or sensible default
-        String weightPrefill = '20';
-        String repsPrefill = '${target.targetRepMin}';
+        var rowUnit = defaultUnit;
+        var weightPrefill = rowUnit == WeightUnit.plates ? '5' : '20';
+        var repsPrefill = '${target.targetRepMin}';
         if (i < lastSets.length) {
-          weightPrefill = _displayWeightText(lastSets[i].weightKg);
+          rowUnit = UnitConverter.parseUnit(lastSets[i].displayUnit);
+          weightPrefill = _displayWeightText(lastSets[i].weightKg, rowUnit);
           repsPrefill = '${lastSets[i].reps}';
         } else if (loggedSets.isNotEmpty) {
-          weightPrefill = _displayWeightText(loggedSets.last.weightKg);
+          rowUnit = UnitConverter.parseUnit(loggedSets.last.displayUnit);
+          weightPrefill = _displayWeightText(loggedSets.last.weightKg, rowUnit);
           repsPrefill = '${loggedSets.last.reps}';
         } else if (lastSets.isNotEmpty) {
-          weightPrefill = _displayWeightText(lastSets.last.weightKg);
+          rowUnit = UnitConverter.parseUnit(lastSets.last.displayUnit);
+          weightPrefill = _displayWeightText(lastSets.last.weightKg, rowUnit);
           repsPrefill = '${lastSets.last.reps}';
         }
         _rows.add(
           _EditableSetRow(
+            unit: rowUnit,
             weightCtrl: TextEditingController(text: weightPrefill),
             repsCtrl: TextEditingController(text: repsPrefill),
           ),
@@ -188,11 +213,22 @@ final class _ExerciseLoggingScreenState
         .read(restTimerProvider.notifier)
         .hasOverlayPermission();
 
-    final unit = preserveUnit
-        ? _unit
-        : UnitConverter.parseUnit(settings?.unitSystem ?? 'kg');
+    final prefs = await SharedPreferences.getInstance();
+    final savedExUnitCode = prefs.getString('zuno_ex_unit_${target.exerciseSlug}');
+    final savedPlateKg = prefs.getDouble('zuno_ex_plate_${target.exerciseSlug}');
+
+    // Smart natural default if user hasn't picked a per-exercise unit yet:
+    // cable/machine exercises can start in plates or user's preference freely.
+    final resolvedUnit = preserveUnit
+        ? _exerciseUnit
+        : (savedExUnitCode != null
+              ? UnitConverter.parseUnit(savedExUnitCode)
+              : UnitConverter.parseUnit(settings?.unitSystem ?? 'kg'));
     final plateKg =
-        target.plateWeightOverrideKg ?? settings?.plateWeightKg ?? 5.0;
+        savedPlateKg ??
+        target.plateWeightOverrideKg ??
+        settings?.plateWeightKg ??
+        5.0;
 
     final prog = ProgressionEngine.evaluateDoubleProgression(
       recentSessionsOldestFirst: history,
@@ -208,13 +244,99 @@ final class _ExerciseLoggingScreenState
         _sessionEx = target;
         _catalog = catalog;
         _lastSessionSets = lastSets;
-        _unit = unit;
+        _exerciseUnit = resolvedUnit;
         _plateWeightKg = plateKg;
         _progressionCard = prog;
         _plateauCard = plateau;
         _hasOverlayPerm = hasOverlay;
-        _rebuildRows(target, sets, lastSets);
+        _rebuildRows(target, sets, lastSets, resolvedUnit);
       });
+    }
+  }
+
+  Future<void> _setExerciseUnit(WeightUnit unit) async {
+    unawaited(HapticFeedback.selectionClick());
+    final slug = _sessionEx?.exerciseSlug;
+    if (slug != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('zuno_ex_unit_$slug', UnitConverter.unitCode(unit));
+    }
+    setState(() {
+      _exerciseUnit = unit;
+      // Switch all unlogged rows to the newly selected exercise unit while
+      // leaving already-logged sets intact in whatever unit they were saved!
+      for (final r in _rows) {
+        if (!r.isLogged) {
+          final currentVal = double.tryParse(r.weightCtrl.text.trim());
+          if (currentVal != null && currentVal > 0) {
+            final kg = UnitConverter.displayToKg(
+              currentVal,
+              r.unit,
+              plateWeightKg: _plateWeightKg,
+            );
+            r.weightCtrl.text = _displayWeightText(kg, unit);
+          }
+          r.unit = unit;
+        }
+      }
+    });
+  }
+
+  void _cycleRowUnit(int index) {
+    if (index < 0 || index >= _rows.length) return;
+    unawaited(HapticFeedback.selectionClick());
+    final row = _rows[index];
+    final next = _nextUnit(row.unit);
+    final curVal = double.tryParse(row.weightCtrl.text.trim());
+    setState(() {
+      if (curVal != null && curVal > 0) {
+        final kg = UnitConverter.displayToKg(
+          curVal,
+          row.unit,
+          plateWeightKg: _plateWeightKg,
+        );
+        row.weightCtrl.text = _displayWeightText(kg, next);
+      }
+      row.unit = next;
+      if (row.isLogged) row.dirty = true;
+    });
+  }
+
+  Future<void> _editPlateWeight() async {
+    final ctrl = TextEditingController(text: _formatNum(_plateWeightKg));
+    final value = await showDialog<double>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Weight per Plate'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+            labelText: 'kg per 1 plate / stack step',
+            hintText: 'e.g. 5 or 10',
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, double.tryParse(ctrl.text)),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (value != null && value > 0) {
+      final slug = _sessionEx?.exerciseSlug;
+      if (slug != null) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setDouble('zuno_ex_plate_$slug', value);
+      }
+      setState(() => _plateWeightKg = value.clamp(0.5, 50.0));
     }
   }
 
@@ -233,7 +355,7 @@ final class _ExerciseLoggingScreenState
 
     final weightKg = UnitConverter.displayToKg(
       displayWeight,
-      _unit,
+      row.unit,
       plateWeightKg: _plateWeightKg,
     );
     final sRepo = ref.read(sessionRepositoryProvider);
@@ -243,7 +365,7 @@ final class _ExerciseLoggingScreenState
         setId: row.savedSet!.id,
         weightKg: weightKg,
         reps: reps,
-        displayUnit: UnitConverter.unitCode(_unit),
+        displayUnit: UnitConverter.unitCode(row.unit),
         isWarmup: row.isWarmup,
         rir: _selectedRir,
         formBroke: _formShaky,
@@ -262,7 +384,7 @@ final class _ExerciseLoggingScreenState
       sessionExercise: ex,
       weightKg: weightKg,
       reps: reps,
-      displayUnit: UnitConverter.unitCode(_unit),
+      displayUnit: UnitConverter.unitCode(row.unit),
       rir: _selectedRir,
       formBroke: _formShaky,
       isWarmup: row.isWarmup,
@@ -314,14 +436,17 @@ final class _ExerciseLoggingScreenState
   }
 
   void _addBlankSet() {
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     final prev = _rows.isNotEmpty ? _rows.last : null;
     setState(() {
       _extraRows++;
       _rows.add(
         _EditableSetRow(
+          unit: prev?.unit ?? _exerciseUnit,
           weightCtrl: TextEditingController(
-            text: prev?.weightCtrl.text ?? '20',
+            text:
+                prev?.weightCtrl.text ??
+                (_exerciseUnit == WeightUnit.plates ? '5' : '20'),
           ),
           repsCtrl: TextEditingController(
             text: prev?.repsCtrl.text ?? '${_sessionEx?.targetRepMin ?? 10}',
@@ -424,6 +549,20 @@ final class _ExerciseLoggingScreenState
     return '$m:${s.toString().padLeft(2, '0')}';
   }
 
+  String? _barbellPerSideHint() {
+    if (_catalog?.equipment != 'barbell') return null;
+    if (_rows.isEmpty) return null;
+    final firstUnlogged = _rows.firstWhere(
+      (r) => !r.isLogged,
+      orElse: () => _rows.last,
+    );
+    if (firstUnlogged.unit != WeightUnit.kg) return null;
+    final total = double.tryParse(firstUnlogged.weightCtrl.text.trim()) ?? 0;
+    if (total <= 20) return null;
+    final perSide = (total - 20) / 2;
+    return '${_formatNum(total)} kg = 20 kg bar + ${_formatNum(perSide)} kg per side';
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = ZunoColors.of(context);
@@ -435,11 +574,10 @@ final class _ExerciseLoggingScreenState
 
     final now = DateTime.now();
     final remSec = timer.remainingSeconds(now);
-    final unitLabel = switch (_unit) {
-      WeightUnit.kg => 'kg',
-      WeightUnit.lbs => 'lbs',
-      WeightUnit.plates => 'Plates',
-    };
+    final anyPlatesRow =
+        _exerciseUnit == WeightUnit.plates ||
+        _rows.any((r) => r.unit == WeightUnit.plates);
+    final barbellHint = _barbellPerSideHint();
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -462,72 +600,127 @@ final class _ExerciseLoggingScreenState
           ZunoSpacing.s16,
           ZunoSpacing.s12,
           ZunoSpacing.s16,
-          96,
+          104,
         ),
         children: <Widget>[
-          // Compact 3D Target Muscle + Editable Goals Card
+          // Live Exercise Form Demo & 3D Muscles Card right inside the workout!
           ZunoCard(
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                AnatomyBodyView(
-                  highlightedMuscles: <String>{
-                    _catalog?.primaryMuscle ?? 'chest',
-                  },
-                  height: 112,
-                  showFlipToggle: false,
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: ZunoButton(
+                        label: 'Form Demo',
+                        icon: Icons.play_circle_outline_rounded,
+                        compact: true,
+                        variant: _visualTab == 0
+                            ? ZunoButtonVariant.primary
+                            : ZunoButtonVariant.secondary,
+                        onPressed: () => setState(() => _visualTab = 0),
+                      ),
+                    ),
+                    const SizedBox(width: ZunoSpacing.s8),
+                    Expanded(
+                      child: ZunoButton(
+                        label: '3D Muscles',
+                        icon: Icons.accessibility_new_rounded,
+                        compact: true,
+                        variant: _visualTab == 1
+                            ? ZunoButtonVariant.primary
+                            : ZunoButtonVariant.secondary,
+                        onPressed: () => setState(() => _visualTab = 1),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: ZunoSpacing.s12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      GestureDetector(
+                const SizedBox(height: ZunoSpacing.s12),
+                if (_visualTab == 0)
+                  ExerciseDemoAnimator(
+                    slug: ex.exerciseSlug,
+                    equipment: _catalog?.equipment ?? 'barbell',
+                    primaryMuscle: _catalog?.primaryMuscle ?? 'chest',
+                    height: 168,
+                  )
+                else
+                  Center(
+                    child: AnatomyBodyView(
+                      highlightedMuscles: <String>{
+                        _catalog?.primaryMuscle ?? 'chest',
+                      },
+                      height: 185,
+                    ),
+                  ),
+                const SizedBox(height: ZunoSpacing.s12),
+                // Editable target summary + quick exercise unit pills
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: GestureDetector(
                         onTap: _editTargetsDialog,
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Expanded(
-                              child: Text(
-                                '${ex.targetSets} sets • ${ex.targetRepMin}-${ex.targetRepMax} reps',
-                                style: ZunoTextStyles.headingMedium(
-                                  colors.text,
+                            Row(
+                              children: <Widget>[
+                                Text(
+                                  '${ex.targetSets} sets • ${ex.targetRepMin}-${ex.targetRepMax} reps',
+                                  style: ZunoTextStyles.headingMedium(
+                                    colors.text,
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(width: 6),
+                                Icon(
+                                  Icons.edit_rounded,
+                                  size: 15,
+                                  color: colors.accentText,
+                                ),
+                              ],
                             ),
-                            Icon(
-                              Icons.edit_rounded,
-                              size: 16,
-                              color: colors.accentText,
+                            Text(
+                              'Rest ${_formatRest(ex.restSec)} • Tap any row unit to mix kg, lbs, or plates',
+                              style: ZunoTextStyles.bodyMedium(
+                                colors.textSecondary,
+                              ).copyWith(fontSize: 12),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Rest ${_formatRest(ex.restSec)}  •  Tap pencil to edit goal',
-                        style: ZunoTextStyles.bodyMedium(
-                          colors.textSecondary,
-                        ).copyWith(fontSize: 12.5),
-                      ),
-                      const SizedBox(height: ZunoSpacing.s8),
-                      Wrap(
-                        spacing: 6,
-                        children: <Widget>[
-                          for (final u in WeightUnit.values)
-                            ZunoPillChip(
-                              label: u == WeightUnit.plates
-                                  ? 'Plates'
-                                  : UnitConverter.unitCode(u),
-                              selected: _unit == u,
-                              onTap: () {
-                                setState(() => _unit = u);
-                                _load(preserveUnit: true);
-                              },
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
+                const SizedBox(height: ZunoSpacing.s8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: <Widget>[
+                    for (final u in WeightUnit.values)
+                      ZunoPillChip(
+                        label: u == WeightUnit.plates
+                            ? 'Plates'
+                            : UnitConverter.unitCode(u),
+                        selected: _exerciseUnit == u,
+                        onTap: () => _setExerciseUnit(u),
+                      ),
+                    if (anyPlatesRow)
+                      ZunoPillChip(
+                        label: '1 plate = ${_formatNum(_plateWeightKg)} kg',
+                        icon: Icons.tune_rounded,
+                        selected: false,
+                        onTap: _editPlateWeight,
+                      ),
+                  ],
+                ),
+                if (barbellHint != null) ...<Widget>[
+                  const SizedBox(height: ZunoSpacing.s8),
+                  Text(
+                    barbellHint,
+                    style: ZunoTextStyles.bodyMedium(
+                      colors.positive,
+                    ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
+                  ),
+                ],
               ],
             ),
           ),
@@ -688,48 +881,47 @@ final class _ExerciseLoggingScreenState
             ),
           ],
           const SizedBox(height: ZunoSpacing.s16),
-          // Hevy / Strong-style Inline Editable Set Table
+          // Hevy / Strong-style Inline Editable Set Table with Per-Set Free Unit Toggle!
           ZunoCard(
             padding: const EdgeInsets.all(ZunoSpacing.s12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                // Table Column Header
                 Padding(
                   padding: const EdgeInsets.only(bottom: ZunoSpacing.s8),
                   child: Row(
                     children: <Widget>[
                       SizedBox(
-                        width: 40,
+                        width: 34,
                         child: Text(
                           'Set',
                           textAlign: TextAlign.center,
                           style: ZunoTextStyles.bodyMedium(
                             colors.textSecondary,
-                          ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
+                          ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
                         ),
                       ),
                       Expanded(
                         flex: 2,
                         child: Text(
-                          'Last Time',
+                          'Last',
                           textAlign: TextAlign.center,
                           style: ZunoTextStyles.bodyMedium(
                             colors.textSecondary,
-                          ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
+                          ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
                         ),
                       ),
                       Expanded(
-                        flex: 2,
+                        flex: 3,
                         child: Text(
-                          unitLabel,
+                          'Weight + Unit',
                           textAlign: TextAlign.center,
                           style: ZunoTextStyles.bodyMedium(
                             colors.textSecondary,
-                          ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
+                          ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 5),
                       Expanded(
                         flex: 2,
                         child: Text(
@@ -737,10 +929,10 @@ final class _ExerciseLoggingScreenState
                           textAlign: TextAlign.center,
                           style: ZunoTextStyles.bodyMedium(
                             colors.textSecondary,
-                          ).copyWith(fontSize: 12, fontWeight: FontWeight.w600),
+                          ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
                         ),
                       ),
-                      const SizedBox(width: 72),
+                      const SizedBox(width: 66),
                     ],
                   ),
                 ),
@@ -820,7 +1012,7 @@ final class _ExerciseLoggingScreenState
         : null;
     final lastText = prevSet == null
         ? '-'
-        : '${_displayWeightText(prevSet.weightKg)} x ${prevSet.reps}';
+        : '${_displayWeightText(prevSet.weightKg, UnitConverter.parseUnit(prevSet.displayUnit))}${_shortUnitLabel(UnitConverter.parseUnit(prevSet.displayUnit))}×${prevSet.reps}';
 
     final isDone = row.isLogged && !row.dirty;
     final rowBg = isDone
@@ -828,7 +1020,7 @@ final class _ExerciseLoggingScreenState
         : colors.surface2;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
       decoration: BoxDecoration(
         color: rowBg,
         borderRadius: ZunoRadius.smBorder,
@@ -843,15 +1035,15 @@ final class _ExerciseLoggingScreenState
           // Tappable Set Number / Warm-up badge
           GestureDetector(
             onTap: () {
-              HapticFeedback.selectionClick();
+              unawaited(HapticFeedback.selectionClick());
               setState(() {
                 row.isWarmup = !row.isWarmup;
                 if (row.isLogged) row.dirty = true;
               });
             },
             child: Container(
-              width: 34,
-              height: 34,
+              width: 30,
+              height: 36,
               decoration: BoxDecoration(
                 color: row.isWarmup
                     ? colors.caution.withValues(alpha: 0.2)
@@ -866,7 +1058,7 @@ final class _ExerciseLoggingScreenState
                 row.isWarmup ? 'W' : '${index + 1}',
                 style: ZunoTextStyles.bodyMedium(
                   row.isWarmup ? colors.caution : colors.text,
-                ).copyWith(fontWeight: FontWeight.w700),
+                ).copyWith(fontWeight: FontWeight.w700, fontSize: 13),
               ),
             ),
           ),
@@ -880,23 +1072,56 @@ final class _ExerciseLoggingScreenState
               overflow: TextOverflow.ellipsis,
               style: ZunoTextStyles.bodyMedium(
                 colors.textSecondary,
-              ).copyWith(fontSize: 12.5),
+              ).copyWith(fontSize: 11.5),
             ),
           ),
-          // Inline Weight Input
+          // Inline Weight Input + Per-Set Free Unit Badge (tap to switch kg/plt/lbs!)
           Expanded(
-            flex: 2,
-            child: _CompactNumberField(
-              controller: row.weightCtrl,
-              allowDecimal: true,
-              onChanged: (_) {
-                if (row.isLogged && !row.dirty) {
-                  setState(() => row.dirty = true);
-                }
-              },
+            flex: 3,
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: _CompactNumberField(
+                    controller: row.weightCtrl,
+                    allowDecimal: true,
+                    onChanged: (_) {
+                      setState(() {
+                        if (row.isLogged) row.dirty = true;
+                      });
+                    },
+                  ),
+                ),
+                const SizedBox(width: 3),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _cycleRowUnit(index),
+                  child: Container(
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    decoration: BoxDecoration(
+                      color: colors.surface1,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: row.unit == WeightUnit.plates
+                            ? colors.accent.withValues(alpha: 0.7)
+                            : colors.line,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      _shortUnitLabel(row.unit),
+                      style: ZunoTextStyles.bodyMedium(
+                        row.unit == WeightUnit.plates
+                            ? colors.accentText
+                            : colors.textSecondary,
+                      ).copyWith(fontSize: 11, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 5),
           // Inline Reps Input
           Expanded(
             flex: 2,
@@ -910,19 +1135,19 @@ final class _ExerciseLoggingScreenState
               },
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 5),
           // Checkmark (Log or Save Edit)
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => _saveOrLogRow(index),
             child: Container(
-              width: 38,
-              height: 38,
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
                 color: row.dirty
                     ? colors.accent
                     : (isDone ? colors.positive : colors.surface1),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(9),
                 border: Border.all(
                   color: row.dirty
                       ? colors.accent
@@ -932,24 +1157,24 @@ final class _ExerciseLoggingScreenState
               alignment: Alignment.center,
               child: Icon(
                 row.dirty ? Icons.save_rounded : Icons.check_rounded,
-                size: 20,
+                size: 19,
                 color: (row.dirty || isDone)
                     ? ZunoPalette.pureWhite
                     : colors.textSecondary,
               ),
             ),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 2),
           // Delete row icon
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => _deleteRow(index),
             child: SizedBox(
-              width: 28,
-              height: 38,
+              width: 24,
+              height: 36,
               child: Icon(
                 Icons.delete_outline_rounded,
-                size: 18,
+                size: 17,
                 color: colors.textSecondary,
               ),
             ),
@@ -975,7 +1200,7 @@ final class _CompactNumberField extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = ZunoColors.of(context);
     return SizedBox(
-      height: 38,
+      height: 36,
       child: TextField(
         controller: controller,
         onChanged: onChanged,
@@ -983,12 +1208,12 @@ final class _CompactNumberField extends StatelessWidget {
         keyboardType: TextInputType.numberWithOptions(decimal: allowDecimal),
         style: ZunoTextStyles.bodyLarge(
           colors.text,
-        ).copyWith(fontWeight: FontWeight.w700),
+        ).copyWith(fontSize: 15, fontWeight: FontWeight.w700),
         decoration: InputDecoration(
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: 4,
-            vertical: 8,
+            horizontal: 3,
+            vertical: 7,
           ),
           filled: true,
           fillColor: colors.surface1,

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zuno/core/theme/zuno_theme.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
@@ -266,8 +267,9 @@ final class _SettingsShellScreenState
           ),
           const SizedBox(height: ZunoSpacing.s24),
           const ZunoSectionHeader(
-            title: 'Weight Units & Rest Timer',
-            subtitle: 'Pick how you measure weights and rest between sets',
+            title: 'Starting Weight Unit & Rest',
+            subtitle:
+                'You can still mix kg, lbs, and plates freely on any exercise or set',
           ),
           const SizedBox(height: ZunoSpacing.s8),
           ZunoCard(
@@ -391,6 +393,18 @@ final class _SettingsShellScreenState
                   compact: true,
                   variant: ZunoButtonVariant.secondary,
                   onPressed: _busy ? null : _exportJson,
+                ),
+                const SizedBox(height: ZunoSpacing.s8),
+                ZunoButton(
+                  label: "Replay Uno's App Guide",
+                  icon: Icons.school_rounded,
+                  compact: true,
+                  variant: ZunoButtonVariant.secondary,
+                  onPressed: () async {
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setBool('zuno_uno_tutorial_seen_v1', false);
+                    if (context.mounted) context.go('/today');
+                  },
                 ),
                 const SizedBox(height: ZunoSpacing.s8),
                 ZunoButton(
