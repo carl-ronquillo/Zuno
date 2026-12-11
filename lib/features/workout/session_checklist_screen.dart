@@ -10,12 +10,13 @@ import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/session_repository.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
 import 'package:zuno/domain/rest_timer_state.dart';
+import 'package:zuno/features/planner/day_editor_screen.dart';
 import 'package:zuno/features/workout/rest_timer_controller.dart';
 
-/// Core unordered session checklist:
-/// - Warm-up prompt (skippable in one tap).
-/// - Tap any exercise in any order. Done items sink to the bottom, stay editable.
-/// - One-tap Do Later and Swap Equipment actions.
+/// Hevy-style live workout checklist:
+/// - Live workout elapsed clock, completed sets count, and total weight lifted
+/// - Tap any exercise in any order; done exercises sink to the bottom cleanly
+/// - Edit sets/reps/rest mid-workout, swap busy machines, or add new exercises
 final class SessionChecklistScreen extends ConsumerStatefulWidget {
   const SessionChecklistScreen({super.key, required this.sessionId});
 
@@ -32,6 +33,8 @@ final class _SessionChecklistScreenState
   WorkoutSessionsTableData? _session;
   List<SessionExercisesTableData> _exercises =
       const <SessionExercisesTableData>[];
+  Map<String, List<SetsTableData>> _setsByExercise =
+      const <String, List<SetsTableData>>{};
   bool _showWarmup = true;
   bool _loading = true;
   Timer? _clockTick;
@@ -42,7 +45,7 @@ final class _SessionChecklistScreenState
     WidgetsBinding.instance.addObserver(this);
     _load();
     _clockTick = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted && ref.read(restTimerProvider).isActive) {
+      if (mounted) {
         setState(() {});
       }
     });
@@ -70,12 +73,37 @@ final class _SessionChecklistScreenState
     final repo = ref.read(sessionRepositoryProvider);
     final s = await repo.getSession(widget.sessionId);
     final ex = await repo.getSessionExercises(widget.sessionId);
+    final setsMap = <String, List<SetsTableData>>{};
+    for (final item in ex) {
+      setsMap[item.id] = await repo.getSetsForExercise(item.id);
+    }
     if (mounted) {
       setState(() {
         _session = s;
         _exercises = ex;
+        _setsByExercise = setsMap;
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _addExerciseMidWorkout() async {
+    final all = await ref.read(workoutRepositoryProvider).listExercises();
+    if (!mounted) return;
+    final picked = await showModalBottomSheet<ExercisesTableData>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) =>
+          ExercisePickerSheet(exercises: all, title: 'Add Exercise to Workout'),
+    );
+    if (picked == null) return;
+    final newExId = await ref
+        .read(sessionRepositoryProvider)
+        .addExerciseToSession(sessionId: widget.sessionId, exercise: picked);
+    await _load();
+    if (mounted) {
+      await context.push('/workout/${widget.sessionId}/exercise/$newExId');
+      await _load();
     }
   }
 
@@ -88,27 +116,9 @@ final class _SessionChecklistScreenState
     if (!mounted) return;
     final picked = await showModalBottomSheet<ExercisesTableData>(
       context: context,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(ZunoSpacing.s16),
-        child: ListView(
-          children: <Widget>[
-            Text(
-              'SWAP EQUIPMENT',
-              style: ZunoTextStyles.headingLarge(ZunoColors.of(ctx).text),
-            ),
-            const SizedBox(height: ZunoSpacing.s12),
-            for (final o in options.take(12))
-              Padding(
-                padding: const EdgeInsets.only(bottom: ZunoSpacing.s8),
-                child: ZunoButton(
-                  label: '${o.name} (${o.equipment.toUpperCase()})',
-                  variant: ZunoButtonVariant.secondary,
-                  onPressed: () => Navigator.pop(ctx, o),
-                ),
-              ),
-          ],
-        ),
-      ),
+      isScrollControlled: true,
+      builder: (ctx) =>
+          ExercisePickerSheet(exercises: options, title: 'Swap Exercise'),
     );
     if (picked != null) {
       await ref
@@ -118,23 +128,114 @@ final class _SessionChecklistScreenState
     }
   }
 
+  Future<void> _editTargets(SessionExercisesTableData item) async {
+    final setsCtrl = TextEditingController(text: '${item.targetSets}');
+    final minCtrl = TextEditingController(text: '${item.targetRepMin}');
+    final maxCtrl = TextEditingController(text: '${item.targetRepMax}');
+    final restCtrl = TextEditingController(text: '${item.restSec}');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Edit ${item.exerciseNameSnapshot}'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: TextField(
+                    controller: setsCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Sets'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: restCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Rest (sec)'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: TextField(
+                    controller: minCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Min Reps'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: maxCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Max Reps'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await ref
+          .read(sessionRepositoryProvider)
+          .updateSessionExerciseTargets(
+            sessionExerciseId: item.id,
+            targetSets: int.tryParse(setsCtrl.text) ?? item.targetSets,
+            repMin: int.tryParse(minCtrl.text) ?? item.targetRepMin,
+            repMax: int.tryParse(maxCtrl.text) ?? item.targetRepMax,
+            restSec: int.tryParse(restCtrl.text) ?? item.restSec,
+          );
+      await _load();
+    }
+    setsCtrl.dispose();
+    minCtrl.dispose();
+    maxCtrl.dispose();
+    restCtrl.dispose();
+  }
+
   List<String> _warmupTipsFor(String sessionType) {
     return switch (sessionType) {
       'upper' => const <String>[
-        '3 min light rowing or arm circles to raise body temp.',
-        '2 x 15 band pull-aparts and scapular push-ups.',
-        '2 ramp-up sets on your first compound at 50% and 75% working load.',
+        '3 minutes of light arm circles or easy rowing.',
+        '2 sets of 15 band pull-aparts or shoulder rolls.',
+        '2 light warm-up sets on your first exercise before heavy weight.',
       ],
       'lower' => const <String>[
-        '3 min brisk incline walk or bike.',
-        '10 bodyweight squats + 10 hip hinges + ankle dorsiflexion rocks.',
-        '2 to 3 progressive ramp sets before first heavy squat or hinge.',
+        '3 minutes of brisk walking or easy cycling.',
+        '10 bodyweight squats and 10 hip hinges to loosen up.',
+        '2 light warm-up sets before your first heavy leg exercise.',
       ],
       _ => const <String>[
-        '3 min light cardio + dynamic hip and shoulder prep.',
-        '2 ramp-up sets before your first heavy push and lower compound.',
+        '3 minutes of light movement to warm up your joints.',
+        '2 light warm-up sets before your first heavy exercise.',
       ],
     };
+  }
+
+  String _formatElapsed(DateTime? startedAt) {
+    if (startedAt == null) return '00:00';
+    final sec = DateTime.now().difference(startedAt).inSeconds.clamp(0, 35999);
+    final m = (sec ~/ 60).toString().padLeft(2, '0');
+    final s = (sec % 60).toString().padLeft(2, '0');
+    return '$m:$s';
   }
 
   @override
@@ -145,212 +246,390 @@ final class _SessionChecklistScreenState
       return const Scaffold(body: Center(child: DotScanner()));
     }
 
-    // Done exercises sink to the bottom automatically while staying editable.
     final ordered = <SessionExercisesTableData>[
       ..._exercises.where((e) => e.status != 'done' && e.status != 'skipped'),
       ..._exercises.where((e) => e.status == 'done' || e.status == 'skipped'),
     ];
-    final doneCount = _exercises.where((e) => e.status == 'done').length;
-    final progress = _exercises.isEmpty ? 0.0 : doneCount / _exercises.length;
+
+    var completedSetsTotal = 0;
+    var plannedSetsTotal = 0;
+    var totalVolumeKg = 0.0;
+    for (final ex in _exercises) {
+      plannedSetsTotal += ex.targetSets;
+      final sets = _setsByExercise[ex.id] ?? const <SetsTableData>[];
+      for (final s in sets) {
+        if (!s.isWarmup) {
+          completedSetsTotal++;
+          totalVolumeKg += s.weightKg * s.reps;
+        }
+      }
+    }
+
+    final now = DateTime.now();
+    final remSec = timerState.remainingSeconds(now);
 
     return Scaffold(
       backgroundColor: colors.background,
       appBar: AppBar(
         title: Text(
-          _session?.title ?? 'WORKOUT',
+          _session?.title ?? 'Workout',
           style: ZunoTextStyles.headingLarge(colors.text),
         ),
         actions: <Widget>[
-          if (timerState.isActive)
-            Padding(
-              padding: const EdgeInsets.only(right: ZunoSpacing.s16),
-              child: Center(
-                child: Text(
-                  RestTimerState.formatMmSs(
-                    timerState.remainingSeconds(DateTime.now()),
-                  ),
-                  style: ZunoTextStyles.displayMedium(colors.accent),
-                ),
+          Padding(
+            padding: const EdgeInsets.only(right: ZunoSpacing.s12),
+            child: Center(
+              child: ZunoButton(
+                label: 'Finish',
+                compact: true,
+                fullWidth: false,
+                onPressed: () async {
+                  await ref.read(restTimerProvider.notifier).skip();
+                  await ref
+                      .read(sessionRepositoryProvider)
+                      .finishSession(sessionId: widget.sessionId);
+                  if (context.mounted) {
+                    context.go('/workout/${widget.sessionId}/summary');
+                  }
+                },
               ),
             ),
+          ),
         ],
       ),
       body: Column(
         children: <Widget>[
-          Padding(
+          // Hevy-style live stats strip
+          Container(
             padding: const EdgeInsets.symmetric(
               horizontal: ZunoSpacing.s16,
-              vertical: ZunoSpacing.s8,
+              vertical: ZunoSpacing.s12,
+            ),
+            decoration: BoxDecoration(
+              color: colors.surface1,
+              border: Border(bottom: BorderSide(color: colors.line)),
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                DotProgressRow(progress: progress, dotCount: 12),
-                Text(
-                  '$doneCount / ${_exercises.length} DONE',
-                  style: ZunoTextStyles.labelMono(colors.textSecondary),
+                Expanded(
+                  child: _LiveStat(
+                    label: 'Duration',
+                    value: _formatElapsed(_session?.startedAt),
+                    accent: true,
+                  ),
+                ),
+                Expanded(
+                  child: _LiveStat(
+                    label: 'Volume',
+                    value: '${totalVolumeKg.round()} kg',
+                  ),
+                ),
+                Expanded(
+                  child: _LiveStat(
+                    label: 'Sets',
+                    value: '$completedSetsTotal / $plannedSetsTotal',
+                  ),
                 ),
               ],
             ),
           ),
-          if (_showWarmup)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                ZunoSpacing.s16,
-                0,
-                ZunoSpacing.s16,
-                ZunoSpacing.s12,
+          // Active rest timer banner if running
+          if (timerState.isActive)
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: ZunoSpacing.s16,
+                vertical: ZunoSpacing.s8,
               ),
-              child: ZunoCard(
-                elevatedTone: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      'WARM-UP (${(_session?.sessionType ?? 'full').toUpperCase()})',
-                      style: ZunoTextStyles.labelMono(colors.accentText),
-                    ),
-                    const SizedBox(height: ZunoSpacing.s8),
-                    for (final tip in _warmupTipsFor(
-                      _session?.sessionType ?? 'full',
-                    ))
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: ZunoSpacing.s4),
-                        child: Text(
-                          '+ $tip',
-                          style: ZunoTextStyles.bodyMedium(colors.text),
-                        ),
-                      ),
-                    const SizedBox(height: ZunoSpacing.s8),
-                    ZunoButton(
-                      label: 'SKIP WARM-UP',
-                      variant: ZunoButtonVariant.secondary,
-                      onPressed: () => setState(() => _showWarmup = false),
-                    ),
-                  ],
-                ),
+              color: colors.accent.withValues(alpha: 0.14),
+              child: Row(
+                children: <Widget>[
+                  Icon(Icons.timer_rounded, color: colors.accent, size: 20),
+                  const SizedBox(width: ZunoSpacing.s8),
+                  Text(
+                    'Rest: ${RestTimerState.formatMmSs(remSec)}',
+                    style: ZunoTextStyles.headingMedium(colors.accentText),
+                  ),
+                  const Spacer(),
+                  ZunoPillChip(
+                    label: '-30s',
+                    selected: false,
+                    onTap: () =>
+                        ref.read(restTimerProvider.notifier).adjust(-30),
+                  ),
+                  const SizedBox(width: 6),
+                  ZunoPillChip(
+                    label: '+30s',
+                    selected: false,
+                    onTap: () =>
+                        ref.read(restTimerProvider.notifier).adjust(30),
+                  ),
+                  const SizedBox(width: 6),
+                  ZunoPillChip(
+                    label: 'Skip',
+                    selected: true,
+                    onTap: () => ref.read(restTimerProvider.notifier).skip(),
+                  ),
+                ],
               ),
             ),
           Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.all(ZunoSpacing.s16),
-              itemCount: ordered.length,
-              separatorBuilder: (_, _) =>
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                ZunoSpacing.s16,
+                ZunoSpacing.s12,
+                ZunoSpacing.s16,
+                96,
+              ),
+              children: <Widget>[
+                if (_showWarmup) ...<Widget>[
+                  ZunoCard(
+                    elevatedTone: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Row(
+                              children: <Widget>[
+                                Icon(
+                                  Icons.local_fire_department_rounded,
+                                  color: colors.accent,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  'Quick Warm-up',
+                                  style: ZunoTextStyles.headingMedium(
+                                    colors.text,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            GestureDetector(
+                              onTap: () => setState(() => _showWarmup = false),
+                              child: Text(
+                                'Hide',
+                                style: ZunoTextStyles.bodyMedium(
+                                  colors.accentText,
+                                ).copyWith(fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: ZunoSpacing.s8),
+                        for (final tip in _warmupTipsFor(
+                          _session?.sessionType ?? 'full',
+                        ))
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Text(
+                              '• $tip',
+                              style: ZunoTextStyles.bodyMedium(
+                                colors.textSecondary,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: ZunoSpacing.s12),
-              itemBuilder: (ctx, i) {
-                final item = ordered[i];
-                final isDone = item.status == 'done';
-                return ZunoCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
+                ],
+                if (ordered.isEmpty)
+                  ZunoCard(
+                    child: Column(
+                      children: <Widget>[
+                        Icon(
+                          Icons.fitness_center_rounded,
+                          size: 36,
+                          color: colors.textSecondary,
+                        ),
+                        const SizedBox(height: ZunoSpacing.s8),
+                        Text(
+                          'Ready to start lifting?',
+                          style: ZunoTextStyles.headingMedium(colors.text),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Tap Add Exercise below to log your first movement.',
+                          textAlign: TextAlign.center,
+                          style: ZunoTextStyles.bodyMedium(
+                            colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                for (final item in ordered) ...<Widget>[
+                  Builder(
+                    builder: (context) {
+                      final logged =
+                          _setsByExercise[item.id] ?? const <SetsTableData>[];
+                      final workingCount = logged
+                          .where((s) => !s.isWarmup)
+                          .length;
+                      final isDone =
+                          item.status == 'done' ||
+                          workingCount >= item.targetSets;
+                      return ZunoCard(
+                        borderColor: isDone
+                            ? colors.positive.withValues(alpha: 0.45)
+                            : null,
                         onTap: () async {
                           await context.push(
                             '/workout/${widget.sessionId}/exercise/${item.id}',
                           );
                           await _load();
                         },
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Text(
-                                    item.exerciseNameSnapshot,
-                                    style: ZunoTextStyles.headingMedium(
-                                      isDone
-                                          ? colors.textSecondary
-                                          : colors.text,
-                                    ),
+                            Row(
+                              children: <Widget>[
+                                Container(
+                                  width: 34,
+                                  height: 34,
+                                  decoration: BoxDecoration(
+                                    color: isDone
+                                        ? colors.positive.withValues(
+                                            alpha: 0.16,
+                                          )
+                                        : colors.surface2,
+                                    shape: BoxShape.circle,
                                   ),
-                                  Text(
-                                    '${item.targetSets} x ${item.targetRepMin}-${item.targetRepMax}  /  ${item.status.replaceAll('_', ' ').toUpperCase()}',
-                                    style: ZunoTextStyles.labelMono(
-                                      isDone
-                                          ? colors.positive
-                                          : colors.textSecondary,
-                                    ),
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    isDone
+                                        ? Icons.check_rounded
+                                        : Icons.fitness_center_rounded,
+                                    size: 18,
+                                    color: isDone
+                                        ? colors.positive
+                                        : colors.accent,
                                   ),
-                                ],
-                              ),
+                                ),
+                                const SizedBox(width: ZunoSpacing.s12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Text(
+                                        item.exerciseNameSnapshot,
+                                        style: ZunoTextStyles.headingMedium(
+                                          colors.text,
+                                        ),
+                                      ),
+                                      Text(
+                                        '$workingCount of ${item.targetSets} sets done  •  ${item.targetRepMin}-${item.targetRepMax} reps',
+                                        style: ZunoTextStyles.bodyMedium(
+                                          isDone
+                                              ? colors.positive
+                                              : colors.textSecondary,
+                                        ).copyWith(fontSize: 13),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: colors.textSecondary,
+                                ),
+                              ],
                             ),
-                            Text(
-                              isDone ? 'EDIT' : 'OPEN',
-                              style: ZunoTextStyles.labelMono(
-                                colors.accentText,
-                              ),
+                            const SizedBox(height: ZunoSpacing.s12),
+                            Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: ZunoButton(
+                                    label: workingCount > 0
+                                        ? 'Edit Sets'
+                                        : 'Log Sets',
+                                    icon: Icons.edit_note_rounded,
+                                    compact: true,
+                                    variant: workingCount > 0
+                                        ? ZunoButtonVariant.secondary
+                                        : ZunoButtonVariant.primary,
+                                    onPressed: () async {
+                                      await context.push(
+                                        '/workout/${widget.sessionId}/exercise/${item.id}',
+                                      );
+                                      await _load();
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                ZunoButton(
+                                  label: 'Targets',
+                                  compact: true,
+                                  fullWidth: false,
+                                  variant: ZunoButtonVariant.secondary,
+                                  onPressed: () => _editTargets(item),
+                                ),
+                                const SizedBox(width: 6),
+                                ZunoButton(
+                                  label: 'Swap',
+                                  compact: true,
+                                  fullWidth: false,
+                                  variant: ZunoButtonVariant.secondary,
+                                  onPressed: () => _swapEquipment(item),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: ZunoSpacing.s8),
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: ZunoButton(
-                              label: isDone ? 'REOPEN' : 'MARK DONE',
-                              variant: ZunoButtonVariant.secondary,
-                              onPressed: () async {
-                                await ref
-                                    .read(sessionRepositoryProvider)
-                                    .updateSessionExerciseStatus(
-                                      item.id,
-                                      isDone ? 'in_progress' : 'done',
-                                    );
-                                await _load();
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: ZunoSpacing.s8),
-                          ZunoButton(
-                            label: 'SWAP',
-                            fullWidth: false,
-                            variant: ZunoButtonVariant.secondary,
-                            onPressed: () => _swapEquipment(item),
-                          ),
-                          const SizedBox(width: ZunoSpacing.s8),
-                          ZunoButton(
-                            label: 'LATER',
-                            fullWidth: false,
-                            variant: ZunoButtonVariant.text,
-                            onPressed: () async {
-                              await ref
-                                  .read(sessionRepositoryProvider)
-                                  .updateSessionExerciseStatus(
-                                    item.id,
-                                    'skipped',
-                                  );
-                              await _load();
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
+                      );
+                    },
                   ),
-                );
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(ZunoSpacing.s16),
-            child: ZunoButton(
-              label: 'FINISH WORKOUT',
-              onPressed: () async {
-                await ref.read(restTimerProvider.notifier).skip();
-                await ref
-                    .read(sessionRepositoryProvider)
-                    .finishSession(sessionId: widget.sessionId);
-                if (context.mounted) {
-                  context.go('/workout/${widget.sessionId}/summary');
-                }
-              },
+                  const SizedBox(height: ZunoSpacing.s12),
+                ],
+                const SizedBox(height: ZunoSpacing.s4),
+                ZunoButton(
+                  label: 'Add Exercise',
+                  icon: Icons.add_rounded,
+                  variant: ZunoButtonVariant.secondary,
+                  onPressed: _addExerciseMidWorkout,
+                ),
+              ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+final class _LiveStat extends StatelessWidget {
+  const _LiveStat({
+    required this.label,
+    required this.value,
+    this.accent = false,
+  });
+
+  final String label;
+  final String value;
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZunoColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          label,
+          style: ZunoTextStyles.bodyMedium(
+            colors.textSecondary,
+          ).copyWith(fontSize: 12),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: ZunoTextStyles.headingMedium(
+            accent ? colors.accentText : colors.text,
+          ),
+        ),
+      ],
     );
   }
 }

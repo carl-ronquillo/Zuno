@@ -78,6 +78,81 @@ final class SessionRepository {
     return sessionId;
   }
 
+  Future<String> startEmptySession({String title = 'Quick Workout'}) async {
+    final now = DateTime.now();
+    final sessionId = _uuid.v4();
+    await db
+        .into(db.workoutSessionsTable)
+        .insert(
+          WorkoutSessionsTableCompanion.insert(
+            id: sessionId,
+            userId: userId,
+            title: title.trim().isEmpty ? 'Quick Workout' : title.trim(),
+            sessionType: const Value('full'),
+            status: const Value('in_progress'),
+            startedAt: Value(now),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+    return sessionId;
+  }
+
+  Future<String> addExerciseToSession({
+    required String sessionId,
+    required ExercisesTableData exercise,
+    int targetSets = 3,
+    int restSec = 180,
+  }) async {
+    final existing = await getSessionExercises(sessionId);
+    final now = DateTime.now();
+    final id = _uuid.v4();
+    await db
+        .into(db.sessionExercisesTable)
+        .insert(
+          SessionExercisesTableCompanion.insert(
+            id: id,
+            userId: userId,
+            sessionId: sessionId,
+            exerciseSlug: exercise.slug,
+            exerciseNameSnapshot: exercise.name,
+            status: const Value('not_started'),
+            sortOrder: Value(existing.length),
+            targetSets: Value(targetSets.clamp(1, 20)),
+            targetRepMin: Value(exercise.defaultRepMin),
+            targetRepMax: Value(exercise.defaultRepMax),
+            restSec: Value(restSec.clamp(15, 600)),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+    return id;
+  }
+
+  Future<void> updateSessionExerciseTargets({
+    required String sessionExerciseId,
+    int? targetSets,
+    int? repMin,
+    int? repMax,
+    int? restSec,
+  }) async {
+    final safeSets = targetSets?.clamp(1, 20);
+    final safeMin = repMin?.clamp(1, 50);
+    final safeMax = repMax?.clamp(safeMin ?? 1, 60);
+    final safeRest = restSec?.clamp(15, 600);
+    await (db.update(
+      db.sessionExercisesTable,
+    )..where((t) => t.id.equals(sessionExerciseId))).write(
+      SessionExercisesTableCompanion(
+        targetSets: safeSets != null ? Value(safeSets) : const Value.absent(),
+        targetRepMin: safeMin != null ? Value(safeMin) : const Value.absent(),
+        targetRepMax: safeMax != null ? Value(safeMax) : const Value.absent(),
+        restSec: safeRest != null ? Value(safeRest) : const Value.absent(),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
   Future<WorkoutSessionsTableData?> getSession(String sessionId) {
     return (db.select(
       db.workoutSessionsTable,
@@ -170,6 +245,66 @@ final class SessionRepository {
       }),
     );
     return isPr;
+  }
+
+  Future<void> updateSet({
+    required String setId,
+    required double weightKg,
+    required int reps,
+    required String displayUnit,
+    int? rir,
+    bool? formBroke,
+    bool? isWarmup,
+  }) async {
+    final now = DateTime.now();
+    await (db.update(db.setsTable)..where((t) => t.id.equals(setId))).write(
+      SetsTableCompanion(
+        weightKg: Value(weightKg),
+        reps: Value(reps.clamp(0, 200)),
+        displayUnit: Value(displayUnit),
+        rir: rir != null ? Value(rir.clamp(0, 10)) : const Value.absent(),
+        formBroke: formBroke != null ? Value(formBroke) : const Value.absent(),
+        isWarmup: isWarmup != null ? Value(isWarmup) : const Value.absent(),
+        updatedAt: Value(now),
+      ),
+    );
+    await db.enqueueOutbox(
+      targetTable: 'sets',
+      recordId: setId,
+      operation: 'upsert',
+      payloadJson: jsonEncode(<String, Object?>{
+        'id': setId,
+        'user_id': userId,
+        'weight_kg': weightKg,
+        'reps': reps,
+        'display_unit': displayUnit,
+        'updated_at': now.toIso8601String(),
+      }),
+    );
+  }
+
+  Future<List<SetsTableData>> lastSessionSetsForSlug(
+    String slug, {
+    String? excludeSessionId,
+  }) async {
+    final rows =
+        await (db.select(db.sessionExercisesTable)
+              ..where(
+                (t) =>
+                    t.userId.equals(userId) &
+                    t.exerciseSlug.equals(slug) &
+                    t.deletedAt.isNull(),
+              )
+              ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+            .get();
+    for (final row in rows) {
+      if (excludeSessionId != null && row.sessionId == excludeSessionId) {
+        continue;
+      }
+      final sets = await getSetsForExercise(row.id);
+      if (sets.isNotEmpty) return sets;
+    }
+    return const <SetsTableData>[];
   }
 
   Future<void> deleteSet(String setId) async {

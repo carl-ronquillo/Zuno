@@ -9,6 +9,9 @@ import 'package:zuno/data/repositories/session_repository.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
 import 'package:zuno/domain/planner_rules.dart';
 
+/// Workouts & Routines tab inspired by Hevy & Strong:
+/// Quick-start empty workout, add custom workout days, see exercises inside
+/// every routine card, edit sets/reps anytime, or switch weekly programs.
 final class PlannerScreen extends ConsumerStatefulWidget {
   const PlannerScreen({super.key});
 
@@ -19,6 +22,7 @@ final class PlannerScreen extends ConsumerStatefulWidget {
 final class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   PlansTableData? _activePlan;
   List<PlanDaysTableData> _days = const <PlanDaysTableData>[];
+  Map<String, List<String>> _dayExercisePreviews = const <String, List<String>>{};
   List<Map<String, Object?>> _templates = const <Map<String, Object?>>[];
   int _userDaysPerWeek = 4;
   bool _loading = true;
@@ -46,12 +50,25 @@ final class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     final days = active != null
         ? await repo.getPlanDays(active.id)
         : <PlanDaysTableData>[];
+
+    final previews = <String, List<String>>{};
+    for (final day in days) {
+      final exList = await repo.getPlanExercises(day.id);
+      final names = <String>[];
+      for (final p in exList) {
+        final cat = await repo.getExerciseBySlug(p.exerciseSlug);
+        names.add(cat?.name ?? p.exerciseSlug);
+      }
+      previews[day.id] = names;
+    }
+
     if (mounted) {
       setState(() {
         _userDaysPerWeek = settings?.trainingDaysPerWeek ?? 4;
         _templates = templates;
         _activePlan = active;
         _days = days;
+        _dayExercisePreviews = previews;
         _loading = false;
       });
     }
@@ -66,25 +83,68 @@ final class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     await _load();
   }
 
+  Future<void> _addCustomDay() async {
+    final plan = _activePlan;
+    if (plan == null) return;
+    final ctrl = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('New Workout Routine'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Routine name',
+            hintText: 'e.g. Arms & Shoulders, Full Body C',
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+            child: const Text('Create'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (name == null || name.isEmpty) return;
+
+    final dayId = await ref
+        .read(workoutRepositoryProvider)
+        .createPlanDay(planId: plan.id, name: name);
+    if (mounted) {
+      await context.push('/plan/day/$dayId');
+      await _load();
+    }
+  }
+
   Future<void> _openTimeLimitedDialog(PlanDaysTableData day) async {
     final ctrl = TextEditingController(text: '35');
     final minutes = await showDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('TIME-LIMITED MODE'),
+        title: const Text('Short on Time?'),
         content: TextField(
           controller: ctrl,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'MINUTES AVAILABLE'),
+          decoration: const InputDecoration(
+            labelText: 'Minutes you have available',
+            hintText: 'e.g. 30 or 40',
+          ),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('CANCEL'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, int.tryParse(ctrl.text) ?? 35),
-            child: const Text('BUILD'),
+            child: const Text('Build Quick Version'),
           ),
         ],
       ),
@@ -122,29 +182,32 @@ final class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('MISSED A SESSION?'),
+        title: const Text('Missed a Workout?'),
         content: const Text(
-          'Shift the cycle forward by 1 day, skip and stay on weekdays, or merge top compounds into your next lift.',
+          'Pick what feels easiest:\n'
+          '• Shift: push your schedule forward by 1 day.\n'
+          '• Skip: jump straight to today\'s normal day.\n'
+          '• Merge: add your missed big lifts to your next session.',
         ),
         actions: <Widget>[
           TextButton(
-            onPressed: () => Navigator.pop(ctx, 'SHIFT'),
-            child: const Text('SHIFT'),
+            onPressed: () => Navigator.pop(ctx, 'Shift'),
+            child: const Text('Shift'),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(ctx, 'SKIP'),
-            child: const Text('SKIP'),
+            onPressed: () => Navigator.pop(ctx, 'Skip'),
+            child: const Text('Skip'),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(ctx, 'MERGE'),
-            child: const Text('MERGE'),
+            onPressed: () => Navigator.pop(ctx, 'Merge'),
+            child: const Text('Merge'),
           ),
         ],
       ),
     );
     if (choice != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Missed-day strategy set: $choice.')),
+        SnackBar(content: Text('Got it! Missed workout set to: $choice.')),
       );
     }
   }
@@ -163,83 +226,60 @@ final class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       });
 
     return ListView(
-      padding: const EdgeInsets.all(ZunoSpacing.s16),
+      padding: const EdgeInsets.fromLTRB(
+        ZunoSpacing.s16,
+        ZunoSpacing.s16,
+        ZunoSpacing.s16,
+        96,
+      ),
       children: <Widget>[
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    'ACTIVE SPLIT',
-                    style: ZunoTextStyles.labelMono(colors.accentText),
-                  ),
-                  Text(
-                    _activePlan?.name ?? 'NO PLAN',
-                    style: ZunoTextStyles.headingLarge(colors.text),
-                  ),
-                ],
-              ),
-            ),
-            ZunoButton(
-              label: 'MUSCLES',
-              fullWidth: false,
-              variant: ZunoButtonVariant.secondary,
-              onPressed: () => context.push('/muscles'),
-            ),
-          ],
+        // Quick Start Section (Hevy-style)
+        ZunoButton(
+          label: 'Start Empty Workout',
+          icon: Icons.play_arrow_rounded,
+          onPressed: () async {
+            final sessionId = await ref
+                .read(sessionRepositoryProvider)
+                .startEmptySession();
+            if (context.mounted) {
+              await context.push('/workout/$sessionId');
+            }
+          },
         ),
-        const SizedBox(height: ZunoSpacing.s12),
+        const SizedBox(height: ZunoSpacing.s8),
         Row(
           children: <Widget>[
             Expanded(
               child: ZunoButton(
-                label: 'MISSED DAY',
+                label: 'New Routine',
+                icon: Icons.add_rounded,
+                compact: true,
                 variant: ZunoButtonVariant.secondary,
-                onPressed: _handleMissedDay,
+                onPressed: _addCustomDay,
               ),
             ),
             const SizedBox(width: ZunoSpacing.s8),
             Expanded(
               child: ZunoButton(
-                label: 'CALENDAR',
+                label: 'Missed a Day?',
+                icon: Icons.event_repeat_rounded,
+                compact: true,
                 variant: ZunoButtonVariant.secondary,
-                onPressed: () => context.push('/calendar'),
+                onPressed: _handleMissedDay,
               ),
             ),
           ],
         ),
-        const SizedBox(height: ZunoSpacing.s16),
+        const SizedBox(height: ZunoSpacing.s24),
+        ZunoSectionHeader(
+          title: _activePlan?.name ?? 'My Routines',
+          subtitle: 'Tap Edit on any day to customize exercises, sets, and reps',
+        ),
+        const SizedBox(height: ZunoSpacing.s12),
         if (_timeLimitedPreview != null) ...<Widget>[
           ZunoCard(
             elevatedTone: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'TIME-LIMITED SESSION (~${_timeLimitedPreview!.estimatedMinutes} MIN)',
-                  style: ZunoTextStyles.labelMono(colors.accentText),
-                ),
-                const SizedBox(height: ZunoSpacing.s8),
-                Text(
-                  'Trimmed ${_timeLimitedPreview!.trimmedSetsCount} accessory sets, ${_timeLimitedPreview!.supersetCount} supersets paired.',
-                  style: ZunoTextStyles.bodyMedium(colors.textSecondary),
-                ),
-                const SizedBox(height: ZunoSpacing.s8),
-                for (final e in _timeLimitedPreview!.exercises)
-                  Text(
-                    '${e.supersetGroup != null ? "[${e.supersetGroup}] " : ""}${e.name} - ${e.sets} x ${e.repMin}-${e.repMax}',
-                    style: ZunoTextStyles.bodyMedium(colors.text),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: ZunoSpacing.s16),
-        ],
-        for (final day in _days) ...<Widget>[
-          ZunoCard(
+            borderColor: colors.accent.withValues(alpha: 0.5),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -247,97 +287,214 @@ final class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
                     Text(
-                      day.name,
-                      style: ZunoTextStyles.headingMedium(colors.text),
+                      'Quick Workout (~${_timeLimitedPreview!.estimatedMinutes} min)',
+                      style: ZunoTextStyles.headingMedium(colors.accentText),
                     ),
-                    Text(
-                      day.sessionType.toUpperCase(),
-                      style: ZunoTextStyles.labelMono(colors.textSecondary),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: ZunoSpacing.s12),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: ZunoButton(
-                        label: 'START',
-                        onPressed: () async {
-                          final sessionId = await ref
-                              .read(sessionRepositoryProvider)
-                              .startSessionFromPlanDay(day);
-                          if (context.mounted) {
-                            await context.push('/workout/$sessionId');
-                          }
-                        },
+                    IconButton(
+                      icon: Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: colors.textSecondary,
                       ),
-                    ),
-                    const SizedBox(width: ZunoSpacing.s8),
-                    ZunoButton(
-                      label: 'EDIT',
-                      fullWidth: false,
-                      variant: ZunoButtonVariant.secondary,
-                      onPressed: () async {
-                        await context.push('/plan/day/${day.id}');
-                        await _load();
-                      },
-                    ),
-                    const SizedBox(width: ZunoSpacing.s8),
-                    ZunoButton(
-                      label: 'SHORT',
-                      fullWidth: false,
-                      variant: ZunoButtonVariant.secondary,
-                      onPressed: () => _openTimeLimitedDialog(day),
+                      onPressed: () =>
+                          setState(() => _timeLimitedPreview = null),
                     ),
                   ],
                 ),
+                Text(
+                  'Trimmed ${_timeLimitedPreview!.trimmedSetsCount} extra sets and paired ${_timeLimitedPreview!.supersetCount} supersets.',
+                  style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+                ),
+                const SizedBox(height: ZunoSpacing.s8),
+                for (final e in _timeLimitedPreview!.exercises)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      '• ${e.supersetGroup != null ? "[Superset ${e.supersetGroup}] " : ""}${e.name} (${e.sets} x ${e.repMin}-${e.repMax})',
+                      style: ZunoTextStyles.bodyMedium(colors.text),
+                    ),
+                  ),
               ],
             ),
           ),
           const SizedBox(height: ZunoSpacing.s12),
         ],
+        for (final day in _days) ...<Widget>[
+          Builder(
+            builder: (context) {
+              final names = _dayExercisePreviews[day.id] ?? const <String>[];
+              final previewText = names.isEmpty
+                  ? 'No exercises yet, tap Edit to add some'
+                  : (names.length <= 3
+                        ? names.join(', ')
+                        : '${names.take(3).join(', ')} +${names.length - 3} more');
+              return ZunoCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            day.name,
+                            style: ZunoTextStyles.headingMedium(colors.text),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.surface2,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            '${names.length} ${names.length == 1 ? 'exercise' : 'exercises'}',
+                            style: ZunoTextStyles.bodyMedium(
+                              colors.textSecondary,
+                            ).copyWith(fontSize: 11.5),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      previewText,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+                    ),
+                    const SizedBox(height: ZunoSpacing.s12),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: ZunoButton(
+                            label: 'Start Workout',
+                            icon: Icons.play_arrow_rounded,
+                            compact: true,
+                            onPressed: () async {
+                              final sessionId = await ref
+                                  .read(sessionRepositoryProvider)
+                                  .startSessionFromPlanDay(day);
+                              if (context.mounted) {
+                                await context.push('/workout/$sessionId');
+                              }
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: ZunoSpacing.s8),
+                        ZunoButton(
+                          label: 'Edit',
+                          icon: Icons.edit_rounded,
+                          compact: true,
+                          fullWidth: false,
+                          variant: ZunoButtonVariant.secondary,
+                          onPressed: () async {
+                            await context.push('/plan/day/${day.id}');
+                            await _load();
+                          },
+                        ),
+                        const SizedBox(width: ZunoSpacing.s8),
+                        ZunoButton(
+                          label: 'Quick',
+                          icon: Icons.timer_outlined,
+                          compact: true,
+                          fullWidth: false,
+                          variant: ZunoButtonVariant.secondary,
+                          onPressed: () => _openTimeLimitedDialog(day),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: ZunoSpacing.s12),
+        ],
         const SizedBox(height: ZunoSpacing.s16),
-        Text(
-          'RANKED SPLITS FOR $_userDaysPerWeek DAYS/WEEK',
-          style: ZunoTextStyles.labelMono(colors.textSecondary),
+        ZunoSectionHeader(
+          title: 'Switch Weekly Program',
+          subtitle: 'Sorted by best fit for your $_userDaysPerWeek days/week schedule',
         ),
         const SizedBox(height: ZunoSpacing.s8),
         for (var i = 0; i < sortedTemplates.length; i++) ...<Widget>[
-          ZunoCard(
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        i == 0
-                            ? 'TOP FIT / ${sortedTemplates[i]['name']}'
-                            : '${sortedTemplates[i]['name']}',
-                        style: ZunoTextStyles.headingMedium(
-                          i == 0 ? colors.accentText : colors.text,
-                        ),
+          Builder(
+            builder: (context) {
+              final tpl = sortedTemplates[i];
+              final isActive = _activePlan?.splitType == tpl['split_type'];
+              return ZunoCard(
+                borderColor: isActive
+                    ? colors.accent.withValues(alpha: 0.6)
+                    : null,
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Row(
+                            children: <Widget>[
+                              Flexible(
+                                child: Text(
+                                  '${tpl['name']}',
+                                  style: ZunoTextStyles.headingMedium(
+                                    colors.text,
+                                  ),
+                                ),
+                              ),
+                              if (i == 0) ...<Widget>[
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: colors.accent.withValues(
+                                      alpha: 0.14,
+                                    ),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    'Best Fit',
+                                    style: ZunoTextStyles.bodyMedium(
+                                      colors.accentText,
+                                    ).copyWith(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${tpl['description'] ?? ''}',
+                            style: ZunoTextStyles.bodyMedium(
+                              colors.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: ZunoSpacing.s4),
-                      Text(
-                        '${sortedTemplates[i]['description'] ?? ''}',
-                        style: ZunoTextStyles.bodyMedium(colors.textSecondary),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: ZunoSpacing.s8),
+                    ZunoButton(
+                      label: isActive ? 'Active' : 'Use',
+                      compact: true,
+                      fullWidth: false,
+                      variant: isActive
+                          ? ZunoButtonVariant.primary
+                          : ZunoButtonVariant.secondary,
+                      onPressed: () => _selectTemplate(tpl),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: ZunoSpacing.s8),
-                ZunoButton(
-                  label: 'USE',
-                  fullWidth: false,
-                  variant:
-                      _activePlan?.splitType == sortedTemplates[i]['split_type']
-                      ? ZunoButtonVariant.primary
-                      : ZunoButtonVariant.secondary,
-                  onPressed: () => _selectTemplate(sortedTemplates[i]),
-                ),
-              ],
-            ),
+              );
+            },
           ),
           const SizedBox(height: ZunoSpacing.s8),
         ],
