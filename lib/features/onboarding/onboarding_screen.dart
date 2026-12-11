@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
-import 'package:zuno/core/widgets/uno_mascot.dart';
+import 'package:zuno/core/widgets/uno_3d_companion.dart';
 import 'package:zuno/core/widgets/zuno_components.dart';
 import 'package:zuno/core/widgets/zuno_loading.dart';
 import 'package:zuno/data/database/zuno_database.dart';
@@ -163,19 +163,13 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       backgroundColor: colors.background,
       appBar: AppBar(
         title: Text(
-          'SETUP ${_step + 1} OF 4',
+          'Profile Setup (${_step + 1} of 4)',
           style: ZunoTextStyles.headingLarge(colors.text),
         ),
         leading: _step > 0
-            ? GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => setState(() => _step--),
-                child: Center(
-                  child: Text(
-                    'BACK',
-                    style: ZunoTextStyles.labelMono(colors.text),
-                  ),
-                ),
+            ? IconButton(
+                icon: Icon(Icons.arrow_back_rounded, color: colors.text),
+                onPressed: () => setState(() => _step--),
               )
             : null,
       ),
@@ -200,7 +194,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           Padding(
             padding: const EdgeInsets.all(ZunoSpacing.s16),
             child: ZunoButton(
-              label: _step == 3 ? 'LOCK IN PLAN' : 'NEXT STEP',
+              label: _step == 3 ? 'Save & Start Training' : 'Continue',
               onPressed: _saving ? null : _next,
             ),
           ),
@@ -211,11 +205,16 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   List<Widget> _buildBodyStep(ZunoColors colors) {
     return <Widget>[
-      const Row(
+      Row(
         children: <Widget>[
-          UnoMascot(expression: UnoExpression.idle, size: 48),
-          SizedBox(width: ZunoSpacing.s12),
-          Expanded(child: Text('Only what drives your numbers.')),
+          const Uno3dCompanion(pose: Uno3dPose.idle, size: 68),
+          const SizedBox(width: ZunoSpacing.s12),
+          Expanded(
+            child: Text(
+              "Let's personalize your workouts, calorie goals, and 3D body model.",
+              style: ZunoTextStyles.bodyMedium(colors.text),
+            ),
+          ),
         ],
       ),
       const SizedBox(height: ZunoSpacing.s16),
@@ -265,8 +264,8 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
       const SizedBox(height: ZunoSpacing.s16),
       Text(
-        'SEX (CALORIE FORMULA)',
-        style: ZunoTextStyles.labelMono(colors.textSecondary),
+        'Gender (sets your 3D body model & calorie estimate)',
+        style: ZunoTextStyles.bodyMedium(colors.textSecondary),
       ),
       const SizedBox(height: ZunoSpacing.s8),
       Row(

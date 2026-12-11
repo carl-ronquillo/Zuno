@@ -3,15 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
-import 'package:zuno/core/widgets/uno_mascot.dart';
+import 'package:zuno/core/widgets/uno_3d_companion.dart';
 import 'package:zuno/core/widgets/zuno_components.dart';
 import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/session_repository.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
 import 'package:zuno/domain/calorie_calculator.dart';
 
-/// Post-workout summary with total volume, PR count, duration, and the
-/// optional incline treadmill walk card (dismiss + stop asking).
+/// Post-workout celebration summary with animated 3D Coach Uno, total weight
+/// lifted, personal records, duration, and optional cooldown walk card.
 final class SessionSummaryScreen extends ConsumerStatefulWidget {
   const SessionSummaryScreen({super.key, required this.sessionId});
 
@@ -63,6 +63,7 @@ final class _SessionSummaryScreenState
       weightKg: _bodyWeightKg,
       minutes: 12,
     );
+    final prCount = s?.prCount ?? 0;
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -72,31 +73,26 @@ final class _SessionSummaryScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  UnoMascot(
-                    expression: (s?.prCount ?? 0) > 0
-                        ? UnoExpression.happy
-                        : UnoExpression.idle,
-                    size: 56,
-                  ),
-                  const SizedBox(width: ZunoSpacing.s16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          'SESSION COMPLETE',
-                          style: ZunoTextStyles.labelMono(colors.positive),
-                        ),
-                        Text(
-                          s?.title ?? 'WORKOUT',
-                          style: ZunoTextStyles.headingLarge(colors.text),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              Center(
+                child: Uno3dCompanion(
+                  pose: Uno3dPose.happy,
+                  size: 132,
+                  semanticLabel: 'Coach Uno cheering',
+                ),
+              ),
+              const SizedBox(height: ZunoSpacing.s12),
+              Text(
+                prCount > 0
+                    ? 'Great job! New Personal Best!'
+                    : 'Workout Complete!',
+                textAlign: TextAlign.center,
+                style: ZunoTextStyles.headingLarge(colors.positive),
+              ),
+              const SizedBox(height: ZunoSpacing.s4),
+              Text(
+                s?.title ?? 'Workout',
+                textAlign: TextAlign.center,
+                style: ZunoTextStyles.headingMedium(colors.text),
               ),
               const SizedBox(height: ZunoSpacing.s24),
               ZunoCard(
@@ -104,15 +100,15 @@ final class _SessionSummaryScreenState
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
                     _StatCol(
-                      label: 'VOLUME KG',
-                      value: '${(s?.totalVolumeKg ?? 0).round()}',
+                      label: 'Total Weight',
+                      value: '${(s?.totalVolumeKg ?? 0).round()} kg',
                     ),
                     _StatCol(
-                      label: 'PRS',
-                      value: '${s?.prCount ?? 0}',
-                      highlight: (s?.prCount ?? 0) > 0,
+                      label: 'New PRs',
+                      value: '$prCount',
+                      highlight: prCount > 0,
                     ),
-                    _StatCol(label: 'MINUTES', value: '$mins'),
+                    _StatCol(label: 'Time', value: '$mins min'),
                   ],
                 ),
               ),
@@ -124,17 +120,19 @@ final class _SessionSummaryScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'OPTIONAL FINISH',
-                        style: ZunoTextStyles.labelMono(colors.textSecondary),
+                        'Optional cool-down walk',
+                        style: ZunoTextStyles.headingMedium(colors.text),
                       ),
-                      const SizedBox(height: ZunoSpacing.s8),
+                      const SizedBox(height: ZunoSpacing.s4),
                       Text(
-                        'More time? 10 to 15 minutes incline walk, about $estKcal12 kcal (estimate).',
-                        style: ZunoTextStyles.bodyLarge(colors.text),
+                        'Got 12 minutes left? An easy incline walk burns roughly $estKcal12 extra calories.',
+                        style: ZunoTextStyles.bodyMedium(colors.textSecondary),
                       ),
                       const SizedBox(height: ZunoSpacing.s12),
                       ZunoButton(
-                        label: 'LOG 12 MIN WALK (~$estKcal12 KCAL)',
+                        label: 'Log 12 min walk (~$estKcal12 cal)',
+                        icon: Icons.directions_walk_rounded,
+                        compact: true,
                         onPressed: () async {
                           await ref
                               .read(sessionRepositoryProvider)
@@ -151,7 +149,8 @@ final class _SessionSummaryScreenState
                         children: <Widget>[
                           Expanded(
                             child: ZunoButton(
-                              label: 'DISMISS',
+                              label: 'Not today',
+                              compact: true,
                               variant: ZunoButtonVariant.secondary,
                               onPressed: () =>
                                   setState(() => _showTreadmillCard = false),
@@ -160,7 +159,8 @@ final class _SessionSummaryScreenState
                           const SizedBox(width: ZunoSpacing.s8),
                           Expanded(
                             child: ZunoButton(
-                              label: 'STOP ASKING',
+                              label: "Don't ask again",
+                              compact: true,
                               variant: ZunoButtonVariant.text,
                               onPressed: () async {
                                 await ref
@@ -184,7 +184,8 @@ final class _SessionSummaryScreenState
               ],
               const Spacer(),
               ZunoButton(
-                label: 'BACK TO TODAY',
+                label: 'Back to Home',
+                icon: Icons.home_rounded,
                 onPressed: () => context.go('/today'),
               ),
             ],
@@ -212,11 +213,16 @@ final class _StatCol extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(label, style: ZunoTextStyles.labelMono(colors.textSecondary)),
+        Text(
+          label,
+          style: ZunoTextStyles.bodyMedium(
+            colors.textSecondary,
+          ).copyWith(fontSize: 12.5),
+        ),
         const SizedBox(height: ZunoSpacing.s4),
         Text(
           value,
-          style: ZunoTextStyles.displayLarge(
+          style: ZunoTextStyles.displayMedium(
             highlight ? colors.positive : colors.text,
           ),
         ),

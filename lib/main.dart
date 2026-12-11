@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/router/app_router.dart';
 import 'package:zuno/core/theme/zuno_theme.dart';
+import 'package:zuno/features/coach/side_coach_sheet.dart';
 import 'package:zuno/features/workout/overlay_timer_entry.dart';
 
 void main() {
@@ -31,6 +32,19 @@ final class ZunoApp extends ConsumerWidget {
       darkTheme: ZunoTheme.dark(),
       themeMode: themeMode,
       routerConfig: router,
+      builder: (context, child) {
+        if (child == null) return const SizedBox.shrink();
+        return ListenableBuilder(
+          listenable: router.routerDelegate,
+          builder: (context, _) {
+            final uri = router.routerDelegate.currentConfiguration.uri;
+            return UnoSideCoachOverlay(
+              currentRoute: uri.path,
+              child: child,
+            );
+          },
+        );
+      },
     );
   }
 }
