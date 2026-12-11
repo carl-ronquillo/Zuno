@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
+import 'package:zuno/core/widgets/exercise_equipment_icon.dart';
 import 'package:zuno/core/widgets/zuno_components.dart';
 import 'package:zuno/core/widgets/zuno_loading.dart';
 import 'package:zuno/data/database/zuno_database.dart';
@@ -35,6 +36,8 @@ final class _SessionChecklistScreenState
       const <SessionExercisesTableData>[];
   Map<String, List<SetsTableData>> _setsByExercise =
       const <String, List<SetsTableData>>{};
+  Map<String, ExercisesTableData> _catalogBySlug =
+      const <String, ExercisesTableData>{};
   bool _showWarmup = true;
   bool _loading = true;
   Timer? _clockTick;
@@ -74,14 +77,19 @@ final class _SessionChecklistScreenState
     final s = await repo.getSession(widget.sessionId);
     final ex = await repo.getSessionExercises(widget.sessionId);
     final setsMap = <String, List<SetsTableData>>{};
+    final catalogMap = <String, ExercisesTableData>{};
+    final wRepo = ref.read(workoutRepositoryProvider);
     for (final item in ex) {
       setsMap[item.id] = await repo.getSetsForExercise(item.id);
+      final cat = await wRepo.getExerciseBySlug(item.exerciseSlug);
+      if (cat != null) catalogMap[item.exerciseSlug] = cat;
     }
     if (mounted) {
       setState(() {
         _session = s;
         _exercises = ex;
         _setsByExercise = setsMap;
+        _catalogBySlug = catalogMap;
         _loading = false;
       });
     }
@@ -486,27 +494,40 @@ final class _SessionChecklistScreenState
                           children: <Widget>[
                             Row(
                               children: <Widget>[
-                                Container(
-                                  width: 34,
-                                  height: 34,
-                                  decoration: BoxDecoration(
-                                    color: isDone
-                                        ? colors.positive.withValues(
-                                            alpha: 0.16,
-                                          )
-                                        : colors.surface2,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Icon(
-                                    isDone
-                                        ? Icons.check_rounded
-                                        : Icons.fitness_center_rounded,
-                                    size: 18,
-                                    color: isDone
-                                        ? colors.positive
-                                        : colors.accent,
-                                  ),
+                                Stack(
+                                  clipBehavior: Clip.none,
+                                  children: <Widget>[
+                                    ExerciseEquipmentIcon(
+                                      slug: item.exerciseSlug,
+                                      equipment:
+                                          _catalogBySlug[item.exerciseSlug]
+                                              ?.equipment ??
+                                          'barbell',
+                                      size: 42,
+                                    ),
+                                    if (isDone)
+                                      Positioned(
+                                        right: -4,
+                                        bottom: -4,
+                                        child: Container(
+                                          width: 18,
+                                          height: 18,
+                                          decoration: BoxDecoration(
+                                            color: colors.positive,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: colors.surface1,
+                                              width: 1.5,
+                                            ),
+                                          ),
+                                          child: const Icon(
+                                            Icons.check_rounded,
+                                            size: 11,
+                                            color: ZunoPalette.pureWhite,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                                 const SizedBox(width: ZunoSpacing.s12),
                                 Expanded(

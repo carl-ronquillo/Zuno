@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 import 'package:zuno/core/widgets/anatomy_body_view.dart';
+import 'package:zuno/core/widgets/exercise_equipment_icon.dart';
 import 'package:zuno/core/widgets/zuno_components.dart';
 import 'package:zuno/core/widgets/zuno_loading.dart';
 import 'package:zuno/data/database/zuno_database.dart';
@@ -316,20 +317,10 @@ final class _MuscleBrowserScreenState
               onTap: () => context.push('/exercises/${ex.slug}'),
               child: Row(
                 children: <Widget>[
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: colors.surface2,
-                      borderRadius: ZunoRadius.smBorder,
-                      border: Border.all(color: colors.line),
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      _iconForEquipment(ex.equipment),
-                      size: 20,
-                      color: colors.accent,
-                    ),
+                  ExerciseEquipmentIcon(
+                    slug: ex.slug,
+                    equipment: ex.equipment,
+                    size: 44,
                   ),
                   const SizedBox(width: ZunoSpacing.s12),
                   Expanded(
@@ -404,16 +395,5 @@ final class _MuscleBrowserScreenState
       ),
       body: content,
     );
-  }
-
-  IconData _iconForEquipment(String equipment) {
-    return switch (equipment) {
-      'barbell' => Icons.fitness_center_rounded,
-      'dumbbell' => Icons.sports_gymnastics_rounded,
-      'cable' => Icons.swap_vert_rounded,
-      'machine' || 'smith' => Icons.precision_manufacturing_rounded,
-      'bodyweight' => Icons.accessibility_new_rounded,
-      _ => Icons.fitness_center_rounded,
-    };
   }
 }

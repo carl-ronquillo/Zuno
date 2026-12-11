@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
+import 'package:zuno/core/widgets/exercise_equipment_icon.dart';
 import 'package:zuno/core/widgets/zuno_components.dart';
 import 'package:zuno/core/widgets/zuno_loading.dart';
 import 'package:zuno/data/database/zuno_database.dart';
@@ -265,6 +266,13 @@ final class _PlanDayEditorScreenState
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: <Widget>[
+                                      ExerciseEquipmentIcon(
+                                        slug: planEx.exerciseSlug,
+                                        equipment:
+                                            catalog?.equipment ?? 'barbell',
+                                        size: 40,
+                                      ),
+                                      const SizedBox(width: ZunoSpacing.s12),
                                       Expanded(
                                         child: GestureDetector(
                                           behavior: HitTestBehavior.opaque,
@@ -664,6 +672,12 @@ final class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                     onTap: () => Navigator.pop(ctx, e),
                     child: Row(
                       children: <Widget>[
+                        ExerciseEquipmentIcon(
+                          slug: e.slug,
+                          equipment: e.equipment,
+                          size: 40,
+                        ),
+                        const SizedBox(width: ZunoSpacing.s12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

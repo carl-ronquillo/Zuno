@@ -5,17 +5,29 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 import 'package:zuno/core/widgets/anatomy_body_view.dart';
+import 'package:zuno/core/widgets/exercise_demo_animator.dart';
+import 'package:zuno/core/widgets/exercise_equipment_icon.dart';
 import 'package:zuno/core/widgets/zuno_components.dart';
 import 'package:zuno/core/widgets/zuno_loading.dart';
 import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
 
-/// Plain-English Exercise Guide with 3D Male/Female body muscle map,
-/// step-by-step form cues, mistakes to avoid, and easy swaps.
-final class ExerciseDetailScreen extends ConsumerWidget {
+/// Plain-English Exercise Guide with animated movement & equipment demo,
+/// interactive 3D Male/Female target muscle map, form cues, mistakes to avoid,
+/// and good equipment swaps.
+final class ExerciseDetailScreen extends ConsumerStatefulWidget {
   const ExerciseDetailScreen({super.key, required this.slug});
 
   final String slug;
+
+  @override
+  ConsumerState<ExerciseDetailScreen> createState() =>
+      _ExerciseDetailScreenState();
+}
+
+final class _ExerciseDetailScreenState
+    extends ConsumerState<ExerciseDetailScreen> {
+  int _visualTab = 0; // 0 = Animated Form Demo, 1 = 3D Muscles
 
   String _titleCase(String raw) {
     return raw
@@ -26,7 +38,7 @@ final class ExerciseDetailScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final colors = ZunoColors.of(context);
     return Scaffold(
       backgroundColor: colors.background,
@@ -37,7 +49,9 @@ final class ExerciseDetailScreen extends ConsumerWidget {
         ),
       ),
       body: FutureBuilder<ExercisesTableData?>(
-        future: ref.read(workoutRepositoryProvider).getExerciseBySlug(slug),
+        future: ref
+            .read(workoutRepositoryProvider)
+            .getExerciseBySlug(widget.slug),
         builder: (context, snap) {
           if (!snap.hasData) {
             return const Center(child: DotScanner());
@@ -64,52 +78,101 @@ final class ExerciseDetailScreen extends ConsumerWidget {
               96,
             ),
             children: <Widget>[
-              Text(ex.name, style: ZunoTextStyles.headingLarge(colors.text)),
-              const SizedBox(height: ZunoSpacing.s4),
-              Wrap(
-                spacing: ZunoSpacing.s8,
-                runSpacing: ZunoSpacing.s4,
+              Row(
                 children: <Widget>[
-                  _InfoTag(label: _titleCase(ex.equipment), colors: colors),
-                  _InfoTag(
-                    label: '${ex.defaultRepMin}-${ex.defaultRepMax} reps',
-                    colors: colors,
+                  ExerciseEquipmentIcon(
+                    slug: ex.slug,
+                    equipment: ex.equipment,
+                    size: 48,
                   ),
-                  _InfoTag(
-                    label: 'Add +${ex.loadIncrementKg} kg when ready',
-                    colors: colors,
+                  const SizedBox(width: ZunoSpacing.s12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          ex.name,
+                          style: ZunoTextStyles.headingLarge(colors.text),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${_titleCase(ex.primaryMuscle)}  •  ${_titleCase(ex.equipment)}  •  ${ex.defaultRepMin}-${ex.defaultRepMax} reps',
+                          style: ZunoTextStyles.bodyMedium(
+                            colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: ZunoSpacing.s16),
+              // Animated Form Demo & 3D Muscles Toggle Card
               ZunoCard(
                 child: Column(
                   children: <Widget>[
-                    AnatomyBodyView(
-                      highlightedMuscles: <String>{ex.primaryMuscle},
-                      secondaryMuscles: secondary.toSet(),
-                      height: 270,
-                    ),
-                    const SizedBox(height: ZunoSpacing.s12),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
-                        _LegendDot(
-                          color: colors.accent,
-                          label: 'Main: ${_titleCase(ex.primaryMuscle)}',
-                        ),
-                        if (secondary.isNotEmpty) ...<Widget>[
-                          const SizedBox(width: ZunoSpacing.s16),
-                          Flexible(
-                            child: _LegendDot(
-                              color: ZunoPalette.caution,
-                              label:
-                                  'Helper: ${secondary.map(_titleCase).join(', ')}',
-                            ),
+                        Expanded(
+                          child: ZunoButton(
+                            label: 'Form Demo',
+                            icon: Icons.play_circle_outline_rounded,
+                            compact: true,
+                            variant: _visualTab == 0
+                                ? ZunoButtonVariant.primary
+                                : ZunoButtonVariant.secondary,
+                            onPressed: () => setState(() => _visualTab = 0),
                           ),
-                        ],
+                        ),
+                        const SizedBox(width: ZunoSpacing.s8),
+                        Expanded(
+                          child: ZunoButton(
+                            label: '3D Muscles',
+                            icon: Icons.accessibility_new_rounded,
+                            compact: true,
+                            variant: _visualTab == 1
+                                ? ZunoButtonVariant.primary
+                                : ZunoButtonVariant.secondary,
+                            onPressed: () => setState(() => _visualTab = 1),
+                          ),
+                        ),
                       ],
                     ),
+                    const SizedBox(height: ZunoSpacing.s12),
+                    if (_visualTab == 0)
+                      ExerciseDemoAnimator(
+                        slug: ex.slug,
+                        equipment: ex.equipment,
+                        primaryMuscle: ex.primaryMuscle,
+                        height: 220,
+                      )
+                    else ...<Widget>[
+                      AnatomyBodyView(
+                        highlightedMuscles: <String>{ex.primaryMuscle},
+                        secondaryMuscles: secondary.toSet(),
+                        height: 260,
+                      ),
+                      const SizedBox(height: ZunoSpacing.s12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          _LegendDot(
+                            color: colors.accent,
+                            label: 'Main: ${_titleCase(ex.primaryMuscle)}',
+                          ),
+                          if (secondary.isNotEmpty) ...<Widget>[
+                            const SizedBox(width: ZunoSpacing.s16),
+                            Flexible(
+                              child: _LegendDot(
+                                color: ZunoPalette.caution,
+                                label:
+                                    'Helper: ${secondary.map(_titleCase).join(', ')}',
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -243,31 +306,6 @@ final class ExerciseDetailScreen extends ConsumerWidget {
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-final class _InfoTag extends StatelessWidget {
-  const _InfoTag({required this.label, required this.colors});
-
-  final String label;
-  final ZunoColors colors;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: colors.surface1,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.line),
-      ),
-      child: Text(
-        label,
-        style: ZunoTextStyles.bodyMedium(
-          colors.textSecondary,
-        ).copyWith(fontSize: 12.5),
       ),
     );
   }
