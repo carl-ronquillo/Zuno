@@ -142,6 +142,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: '/coach',
+        parentNavigatorKey: _rootNavigatorKey,
+        pageBuilder: (context, state) => ZunoMotion.buildPage<void>(
+          key: state.pageKey,
+          child: const CoachChatScreen(),
+        ),
+      ),
+      GoRoute(
         path: '/exercises/:slug',
         parentNavigatorKey: _rootNavigatorKey,
         pageBuilder: (context, state) => ZunoMotion.buildPage<void>(
@@ -266,6 +274,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: <RouteBase>[
               GoRoute(
+                path: '/exercises-tab',
+                pageBuilder: (context, state) => ZunoMotion.buildPage<void>(
+                  key: state.pageKey,
+                  child: const MuscleBrowserScreen(embedded: true),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
                 path: '/food',
                 pageBuilder: (context, state) => ZunoMotion.buildPage<void>(
                   key: state.pageKey,
@@ -281,17 +300,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 pageBuilder: (context, state) => ZunoMotion.buildPage<void>(
                   key: state.pageKey,
                   child: const ProgressScreen(),
-                ),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: <RouteBase>[
-              GoRoute(
-                path: '/coach',
-                pageBuilder: (context, state) => ZunoMotion.buildPage<void>(
-                  key: state.pageKey,
-                  child: const CoachChatScreen(),
                 ),
               ),
             ],

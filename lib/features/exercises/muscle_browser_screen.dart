@@ -11,7 +11,9 @@ import 'package:zuno/data/repositories/workout_repository.dart';
 /// Muscle browser with live body map highlight, Most Known / Best Picks / All
 /// filters, and equipment filter (docs/spec/01-product.md).
 final class MuscleBrowserScreen extends ConsumerStatefulWidget {
-  const MuscleBrowserScreen({super.key});
+  const MuscleBrowserScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   ConsumerState<MuscleBrowserScreen> createState() =>

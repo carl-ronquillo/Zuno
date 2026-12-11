@@ -8,7 +8,8 @@ import 'package:zuno/core/motion/zuno_motion.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 import 'package:zuno/core/utils/app_bootstrap.dart';
 import 'package:zuno/core/widgets/dot_matrix_painter.dart';
-import 'package:zuno/core/widgets/uno_mascot.dart';
+import 'package:zuno/core/widgets/uno_3d_companion.dart';
+import 'package:zuno/core/widgets/zuno_fitness_logo.dart';
 import 'package:zuno/features/splash/launch_timeline.dart';
 
 /// Hero launch sequence from docs/spec/03-design.md.
@@ -188,10 +189,9 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const ZunoLogoMark(
-              pitch: 14,
-              dotDiameter: 7,
-              heroTag: ZunoLogoMark.defaultHeroTag,
+            const ZunoFitnessLogo(
+              size: 88,
+              heroTag: ZunoFitnessLogo.defaultHeroTag,
             ),
             const SizedBox(height: ZunoSpacing.s24),
             Text(
@@ -200,8 +200,8 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
             ),
             const SizedBox(height: ZunoSpacing.s8),
             Text(
-              'ONE MORE REP',
-              style: ZunoTextStyles.labelMono(colors.textSecondary),
+              'Train smarter. Lift stronger.',
+              style: ZunoTextStyles.bodyMedium(colors.textSecondary),
             ),
           ],
         ),
@@ -218,20 +218,12 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Hero(
-                tag: ZunoLogoMark.defaultHeroTag,
-                child: DotMatrixView(
-                  columns: ZunoLogoData.columns,
-                  rows: ZunoLogoData.rows,
-                  pitch: 14,
-                  dots: frame.dots,
-                  unlitColor: colors.dotIdle.withValues(
-                    alpha: 0.28 * frame.bootT,
-                  ),
-                  unlitDiameter: 3,
-                  scanLineRow: frame.scanLineRow,
-                  scanLineColor: colors.accent.withValues(alpha: 0.55),
-                  semanticLabel: 'Zuno logo',
+              AnimatedScale(
+                scale: 0.85 + 0.15 * frame.bootT.clamp(0.0, 1.0),
+                duration: ZunoMotion.fast,
+                child: const ZunoFitnessLogo(
+                  size: 96,
+                  heroTag: ZunoFitnessLogo.defaultHeroTag,
                 ),
               ),
               const SizedBox(height: ZunoSpacing.s24),
@@ -244,14 +236,12 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
                       frame.wordmarkText,
                       style: ZunoTextStyles.displayLarge(colors.text),
                     ),
-                    if (_controller.value >= 0.76) ...<Widget>[
+                    if (_controller.value >= 0.72) ...<Widget>[
                       const SizedBox(width: ZunoSpacing.s12),
-                      UnoMascot(
-                        expression: _controller.value < 0.84
-                            ? UnoExpression.blink
-                            : UnoExpression.idle,
-                        size: 36,
-                        autoBlink: false,
+                      const Uno3dCompanion(
+                        pose: Uno3dPose.idle,
+                        size: 52,
+                        animate: false,
                       ),
                     ],
                   ],
@@ -261,8 +251,8 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
               Opacity(
                 opacity: frame.taglineOpacity,
                 child: Text(
-                  'ONE MORE REP',
-                  style: ZunoTextStyles.labelMono(colors.textSecondary),
+                  'Train smarter. Lift stronger.',
+                  style: ZunoTextStyles.bodyMedium(colors.textSecondary),
                 ),
               ),
             ],

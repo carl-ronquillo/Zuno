@@ -15,11 +15,11 @@ abstract final class ZunoSpacing {
   static const double borderHairline = 1;
 }
 
-/// Strict corner radii from docs/spec/03-design.md.
+/// Refined corner radii for crisp, accessible tactile surfaces.
 abstract final class ZunoRadius {
-  static const double sm = 4; // inputs, chips
-  static const double md = 8; // cards
-  static const double lg = 16; // sheets
+  static const double sm = 10; // buttons, inputs, chips
+  static const double md = 14; // cards
+  static const double lg = 22; // sheets, modals
 
   static const BorderRadius smBorder = BorderRadius.all(Radius.circular(sm));
   static const BorderRadius mdBorder = BorderRadius.all(Radius.circular(md));

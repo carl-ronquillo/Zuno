@@ -47,11 +47,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 4000));
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('TODAY'), findsAtLeastNWidgets(1));
-    expect(find.text('PLAN'), findsOneWidget);
-    expect(find.text('FOOD'), findsOneWidget);
-    expect(find.text('STATS'), findsOneWidget);
-    expect(find.text('COACH'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Workouts'), findsOneWidget);
+    expect(find.text('Exercises'), findsOneWidget);
+    expect(find.text('Food'), findsOneWidget);
+    expect(find.text('Progress'), findsOneWidget);
 
     // Open Settings and toggle Light theme.
     await tester.tap(find.byKey(const Key('zuno_settings_button')));
@@ -91,7 +91,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('TODAY'), findsAtLeastNWidgets(1));
+    expect(find.text('Home'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(db.close);
