@@ -69,7 +69,7 @@ jobs:
 
       - name: Upload backup artifact
         if: steps.safety.outputs.skip != 'true' && (hashFiles('backup/*.sql.gz') != '' || hashFiles('backup/*.sql.gz.enc') != '')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: zuno-db-backup-${{ github.run_id }}
           path: backup/*
