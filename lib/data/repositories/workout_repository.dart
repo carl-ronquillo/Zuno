@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/features/auth/auth_state.dart';
@@ -50,6 +51,54 @@ final class WorkoutRepository {
         .watchSingleOrNull();
   }
 
+  /// Serializes a Drift [UserSettingsTableData] row into the exact Postgres
+  /// `public.user_settings` column shape (omitting local `id` so `onConflict:
+  /// 'user_id'` updates cleanly without primary-key collisions).
+  static Map<String, Object?> userSettingsToRemotePayload(
+    UserSettingsTableData row,
+  ) {
+    List<int> weekdays = const <int>[];
+    try {
+      final decoded = jsonDecode(row.trainingWeekdaysJson);
+      if (decoded is List<Object?>) {
+        weekdays = decoded
+            .whereType<num>()
+            .map((e) => e.toInt())
+            .where((d) => d >= 1 && d <= 7)
+            .toList();
+      }
+    } catch (_) {}
+
+    return <String, Object?>{
+      'user_id': row.userId,
+      'preferred_name': row.preferredName,
+      'birth_year': row.birthYear,
+      'sex': row.sex,
+      'height_cm': row.heightCm,
+      'experience_years': row.experienceYears,
+      'goal': row.goal,
+      'training_days_per_week': row.trainingDaysPerWeek,
+      'training_weekdays': weekdays,
+      'session_length_min': row.sessionLengthMin,
+      'equipment_access': row.equipmentAccess,
+      'injuries_notes': row.injuriesNotes,
+      'unit_system': row.unitSystem,
+      'plate_weight_kg': row.plateWeightKg,
+      'default_rest_sec': row.defaultRestSec,
+      'activity_level': row.activityLevel,
+      'diet_preference': row.dietPreference,
+      'calorie_target_kcal': row.calorieTargetKcal,
+      'protein_target_g': row.proteinTargetG,
+      'fat_target_g': row.fatTargetG,
+      'carbs_target_g': row.carbsTargetG,
+      'weekly_hard_sets_target': row.weeklyHardSetsTarget,
+      'treadmill_prompt_enabled': row.treadmillPromptEnabled,
+      'timer_vibrate': row.timerVibrate,
+      'onboarding_completed': row.onboardingCompleted,
+      'updated_at': row.updatedAt.toUtc().toIso8601String(),
+    };
+  }
+
   Future<void> saveSettings(UserSettingsTableCompanion companion) async {
     final now = DateTime.now();
     final existing = await getSettings();
@@ -63,16 +112,41 @@ final class WorkoutRepository {
             updatedAt: Value(now),
           ),
         );
-    await db.enqueueOutbox(
-      targetTable: 'user_settings',
-      recordId: id,
-      operation: 'upsert',
-      payloadJson: jsonEncode(<String, Object?>{
-        'id': id,
-        'user_id': userId,
-        'updated_at': now.toIso8601String(),
-      }),
-    );
+    final saved = await getSettings();
+    if (saved == null) return;
+    final payload = userSettingsToRemotePayload(saved);
+
+    // Replace any older queued settings rows so sync never stalls on stale payloads.
+    await (db.delete(db.syncOutboxTable)
+          ..where(
+            (t) =>
+                t.targetTable.equals('user_settings') &
+                t.recordId.equals(id),
+          ))
+        .go();
+
+    // Best-effort immediate push when signed in & online so onboarding never resets.
+    var pushed = false;
+    try {
+      final client = Supabase.instance.client;
+      if (client.auth.currentUser?.id == userId) {
+        await client
+            .from('user_settings')
+            .upsert(payload, onConflict: 'user_id');
+        pushed = true;
+      }
+    } catch (_) {
+      pushed = false;
+    }
+
+    if (!pushed) {
+      await db.enqueueOutbox(
+        targetTable: 'user_settings',
+        recordId: id,
+        operation: 'upsert',
+        payloadJson: jsonEncode(payload),
+      );
+    }
   }
 
   Future<List<ExercisesTableData>> listExercises({

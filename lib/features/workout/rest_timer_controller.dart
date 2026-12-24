@@ -19,21 +19,26 @@ final restTimerProvider = NotifierProvider<RestTimerController, RestTimerState>(
 /// Manages timestamp-based rest countdown, Android floating overlay lifecycle,
 /// and ongoing notification fallback if overlay permission is denied.
 final class RestTimerController extends Notifier<RestTimerState> {
+  static const MethodChannel _launcherChannel = MethodChannel(
+    'com.zuno.zuno/launcher',
+  );
   final FlutterLocalNotificationsPlugin _notifications =
       FlutterLocalNotificationsPlugin();
   StreamSubscription<Object?>? _overlaySub;
   bool _notificationsReady = false;
-  bool _vibrateOnZero = false;
+  bool _vibrateOnZero = true;
 
   @override
   RestTimerState build() {
     unawaited(_restorePersisted());
     if (Platform.isAndroid) {
       _overlaySub = FlutterOverlayWindow.overlayListener.listen((event) {
-        if (event == 'skip_rest') {
+        if (event == 'overlay_ready') {
+          unawaited(_pushStateToOverlay());
+        } else if (event == 'skip_rest') {
           unawaited(skip());
         } else if (event == 'return_to_app') {
-          unawaited(hideOverlay());
+          unawaited(_handleReturnFromOverlay());
         }
       });
       ref.onDispose(() {
@@ -47,13 +52,40 @@ final class RestTimerController extends Notifier<RestTimerState> {
     final prefs = await SharedPreferences.getInstance();
     final endMs = prefs.getInt(_kTimerEndMsKey) ?? 0;
     final dur = prefs.getInt(_kTimerDurationKey) ?? 180;
-    _vibrateOnZero = prefs.getBool(_kTimerVibrateKey) ?? false;
+    _vibrateOnZero = prefs.getBool(_kTimerVibrateKey) ?? true;
     if (endMs > DateTime.now().millisecondsSinceEpoch) {
       state = RestTimerState(
         isActive: true,
         totalDurationSec: dur,
         endEpochMs: endMs,
       );
+    }
+  }
+
+  Future<void> _pushStateToOverlay() async {
+    if (!Platform.isAndroid || !state.isActive || state.endEpochMs <= 0) return;
+    try {
+      await FlutterOverlayWindow.shareData(<String, Object>{
+        'endMs': state.endEpochMs,
+        'totalSec': state.totalDurationSec,
+        'vibrate': _vibrateOnZero,
+      });
+    } catch (_) {}
+  }
+
+  Future<void> bringAppToForeground() async {
+    if (!Platform.isAndroid) return;
+    try {
+      await _launcherChannel.invokeMethod<bool>('bringToForeground');
+    } catch (_) {}
+  }
+
+  Future<void> _handleReturnFromOverlay() async {
+    await bringAppToForeground();
+    if (state.isActive && state.remainingSeconds(DateTime.now()) == 0) {
+      await skip();
+    } else {
+      await hideOverlay();
     }
   }
 
@@ -78,6 +110,10 @@ final class RestTimerController extends Notifier<RestTimerState> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_kTimerEndMsKey, next.endEpochMs);
     await prefs.setInt(_kTimerDurationKey, next.totalDurationSec);
+    await prefs.setBool(_kTimerVibrateKey, _vibrateOnZero);
+    if (Platform.isAndroid && await FlutterOverlayWindow.isActive()) {
+      await _pushStateToOverlay();
+    }
   }
 
   Future<void> adjust(int deltaSeconds) async {
@@ -85,8 +121,9 @@ final class RestTimerController extends Notifier<RestTimerState> {
     state = next;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_kTimerEndMsKey, next.endEpochMs);
+    await prefs.setInt(_kTimerDurationKey, next.totalDurationSec);
     if (Platform.isAndroid && await FlutterOverlayWindow.isActive()) {
-      await FlutterOverlayWindow.shareData(next.endEpochMs);
+      await _pushStateToOverlay();
     }
   }
 
@@ -118,23 +155,35 @@ final class RestTimerController extends Notifier<RestTimerState> {
 
   /// Called when app goes to background during an active rest timer.
   Future<void> onAppBackgrounded() async {
-    if (!state.isActive || !Platform.isAndroid) return;
+    if (!state.isActive || state.endEpochMs <= 0 || !Platform.isAndroid) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_kTimerEndMsKey, state.endEpochMs);
+    await prefs.setInt(_kTimerDurationKey, state.totalDurationSec);
+    await prefs.setBool(_kTimerVibrateKey, _vibrateOnZero);
+
     final granted = await hasOverlayPermission();
     if (granted) {
       final alreadyActive = await FlutterOverlayWindow.isActive();
       if (!alreadyActive) {
         await FlutterOverlayWindow.showOverlay(
-          height: 150,
-          width: 300,
+          height: 196,
+          width: 460,
           alignment: OverlayAlignment.topRight,
           enableDrag: true,
           overlayTitle: 'Zuno Rest Timer',
-          overlayContent: 'Tap to return. Long press to skip.',
+          overlayContent: 'Tap to return to Zuno. Long press to skip.',
           flag: OverlayFlag.defaultFlag,
           positionGravity: PositionGravity.auto,
         );
       }
-      await FlutterOverlayWindow.shareData(state.endEpochMs);
+      await _pushStateToOverlay();
+      // Re-push once the overlay Flutter isolate finishes booting.
+      unawaited(
+        Future<void>.delayed(
+          const Duration(milliseconds: 450),
+          _pushStateToOverlay,
+        ),
+      );
     } else {
       await _showFallbackNotification();
     }
@@ -147,6 +196,7 @@ final class RestTimerController extends Notifier<RestTimerState> {
         await FlutterOverlayWindow.closeOverlay();
       }
     } catch (_) {}
+    await _cancelFallbackNotification();
   }
 
   Future<void> notifyZeroIfNeeded() async {

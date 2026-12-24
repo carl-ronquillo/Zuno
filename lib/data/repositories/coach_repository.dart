@@ -84,7 +84,7 @@ final class CoachRepository {
           ChatThreadsTableCompanion.insert(
             id: id,
             userId: userId,
-            title: const Value('Coach Uno'),
+            title: const Value('Uno'),
             createdAt: Value(now),
             updatedAt: Value(now),
           ),
@@ -133,20 +133,36 @@ final class CoachRepository {
       provider = 'offline_rules';
     } else {
       try {
-        final resp = await Supabase.instance.client.functions.invoke(
-          'coach-chat',
-          body: <String, Object>{'thread_id': threadId, 'message': capped},
-        );
+        final client = Supabase.instance.client;
+        FunctionResponse resp;
+        try {
+          resp = await client.functions.invoke(
+            'coach-chat',
+            body: <String, Object>{'thread_id': threadId, 'message': capped},
+          );
+        } on FunctionException catch (e) {
+          if (e.status == 401) {
+            await client.auth.refreshSession();
+            resp = await client.functions.invoke(
+              'coach-chat',
+              body: <String, Object>{'thread_id': threadId, 'message': capped},
+            );
+          } else {
+            rethrow;
+          }
+        }
         final data = resp.data;
         if (data is Map<Object?, Object?> && data['reply'] != null) {
           replyText = data['reply'].toString();
           provider = data['provider']?.toString();
           modelId = data['model_id']?.toString();
         } else {
-          replyText = 'Coach requires an active internet connection and configured AI provider secrets.';
+          replyText =
+              'Uno could not reach the gym server right now. Check your internet and try again.';
         }
       } catch (_) {
-        replyText = 'Coach chat needs internet. Your workout logs and offline history remain available.';
+        replyText =
+            'Uno needs an internet connection to answer live. Your workouts and logs still work offline.';
       }
     }
 
@@ -246,14 +262,14 @@ final class CoachRepository {
   static String _offlineRuleFallback(String prompt) {
     final p = prompt.toLowerCase();
     if (p.contains('stall') || p.contains('plateau') || p.contains('bench')) {
-      return 'Offline tip: If e1RM is flat for 3+ sessions, run a 1-week deload (-15% load, -33% sets), check weekly pressing volume (10 to 20 hard sets), or swap bench variation for 4 to 6 weeks. Connect online for full AI Coach analysis.';
+      return 'Quick gym tip: If your lift has stalled for 3 sessions, run a 1-week lighter deload (drop weight about 15% and trim sets by a third), or swap to a fresh variation for 4 to 6 weeks.';
     }
     if (p.contains('protein')) {
-      return 'Offline tip: Target 1.6 to 2.2 g of protein per kg of body weight daily, spread across 3 to 5 meals. Connect online for tailored Coach feedback.';
+      return 'Quick gym tip: Aim for 1.6 to 2.2 g of protein per kg of body weight each day, spread across 3 to 5 meals.';
     }
     if (p.contains('deload')) {
-      return 'Offline tip: Deload when performance drops for 2+ sessions, joints ache persistently, or sleep and soreness scores lag. Cut load 10 to 15% and trim accessory sets for 5 to 7 days.';
+      return 'Quick gym tip: Take a lighter week when strength dips for 2+ sessions or joints feel beat up. Drop weights 10 to 15% and trim accessory sets for 5 to 7 days.';
     }
-    return 'Coach chat requires internet when Supabase AI providers are linked. Offline training logs, calculators, and progression checks stay fully active.';
+    return 'Uno needs an internet connection for custom answers. Your workouts, rest timer, and food logs keep working offline.';
   }
 }

@@ -1,10 +1,14 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
+import 'package:uuid/uuid.dart';
 import 'package:zuno/core/env/app_env.dart';
 import 'package:zuno/core/utils/app_bootstrap.dart';
+import 'package:zuno/data/database/zuno_database.dart';
+import 'package:zuno/data/repositories/workout_repository.dart';
 import 'package:zuno/features/auth/auth_models.dart';
 import 'package:zuno/features/auth/auth_storage.dart';
 
@@ -55,6 +59,94 @@ final class AuthController extends Notifier<AuthState> {
     return refreshProfileStatus();
   }
 
+  Future<UserSettingsTableData?> _readLocalSettings(String userId) {
+    final db = ref.read(zunoDatabaseProvider);
+    return (db.select(db.userSettingsTable)
+          ..where((t) => t.userId.equals(userId) & t.deletedAt.isNull()))
+        .getSingleOrNull();
+  }
+
+  Future<void> _mirrorRemoteSettingsToLocal(
+    String userId,
+    Map<String, Object?> remote,
+  ) async {
+    final db = ref.read(zunoDatabaseProvider);
+    final existing = await _readLocalSettings(userId);
+    final id = existing?.id ?? const Uuid().v4();
+    final rawDays = remote['training_weekdays'];
+    final weekdaysJson = rawDays is List<Object?>
+        ? jsonEncode(rawDays)
+        : (existing?.trainingWeekdaysJson ?? '[1,2,4,5]');
+    await db
+        .into(db.userSettingsTable)
+        .insertOnConflictUpdate(
+          UserSettingsTableCompanion(
+            id: Value(id),
+            userId: Value(userId),
+            preferredName: Value(
+              remote['preferred_name'] as String? ?? existing?.preferredName,
+            ),
+            birthYear: Value(
+              (remote['birth_year'] as num?)?.toInt() ?? existing?.birthYear,
+            ),
+            sex: Value(remote['sex'] as String? ?? existing?.sex),
+            heightCm: Value(
+              (remote['height_cm'] as num?)?.toDouble() ?? existing?.heightCm,
+            ),
+            experienceYears: Value(
+              (remote['experience_years'] as num?)?.toDouble() ??
+                  existing?.experienceYears,
+            ),
+            goal: Value(remote['goal'] as String? ?? existing?.goal),
+            trainingDaysPerWeek: Value(
+              (remote['training_days_per_week'] as num?)?.toInt() ??
+                  existing?.trainingDaysPerWeek,
+            ),
+            trainingWeekdaysJson: Value(weekdaysJson),
+            sessionLengthMin: Value(
+              (remote['session_length_min'] as num?)?.toInt() ??
+                  existing?.sessionLengthMin,
+            ),
+            equipmentAccess: Value(
+              remote['equipment_access'] as String? ??
+                  existing?.equipmentAccess,
+            ),
+            unitSystem: Value(
+              remote['unit_system'] as String? ??
+                  existing?.unitSystem ??
+                  'kg',
+            ),
+            defaultRestSec: Value(
+              (remote['default_rest_sec'] as num?)?.toInt() ??
+                  existing?.defaultRestSec ??
+                  180,
+            ),
+            calorieTargetKcal: Value(
+              (remote['calorie_target_kcal'] as num?)?.toInt() ??
+                  existing?.calorieTargetKcal,
+            ),
+            proteinTargetG: Value(
+              (remote['protein_target_g'] as num?)?.toDouble() ??
+                  existing?.proteinTargetG,
+            ),
+            fatTargetG: Value(
+              (remote['fat_target_g'] as num?)?.toDouble() ??
+                  existing?.fatTargetG,
+            ),
+            carbsTargetG: Value(
+              (remote['carbs_target_g'] as num?)?.toDouble() ??
+                  existing?.carbsTargetG,
+            ),
+            onboardingCompleted: Value(
+              (remote['onboarding_completed'] as bool?) ??
+                  existing?.onboardingCompleted ??
+                  false,
+            ),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+  }
+
   Future<String> refreshProfileStatus() async {
     final client = _clientOrNull;
     if (client == null) return state.canUseUserApp ? '/today' : '/login';
@@ -64,68 +156,115 @@ final class AuthController extends Notifier<AuthState> {
       return '/login';
     }
 
-    final row = await client
-        .from('profiles')
-        .select('id, username, email, role, status, reject_reason')
-        .eq('id', user.id)
-        .maybeSingle();
+    final localSettings = await _readLocalSettings(user.id);
+    final localOnboarded = localSettings?.onboardingCompleted ?? false;
 
-    if (row == null) {
-      state = const AuthState.initial();
-      return '/login';
-    }
+    try {
+      final row = await client
+          .from('profiles')
+          .select('id, username, email, role, status, reject_reason')
+          .eq('id', user.id)
+          .maybeSingle();
 
-    final role = row['role'] as String? ?? 'user';
-    final status = row['status'] as String? ?? 'pending';
-    final username = row['username'] as String? ?? '';
-    final email = row['email'] as String? ?? user.email ?? '';
-    final rejectReason = row['reject_reason'] as String?;
+      if (row == null) {
+        state = const AuthState.initial();
+        return '/login';
+      }
 
-    if (status == 'pending') {
+      final role = row['role'] as String? ?? 'user';
+      final status = row['status'] as String? ?? 'pending';
+      final username = row['username'] as String? ?? '';
+      final email = row['email'] as String? ?? user.email ?? '';
+      final rejectReason = row['reject_reason'] as String?;
+
+      if (status == 'pending') {
+        state = AuthState(
+          stage: AuthStage.pendingApproval,
+          userId: user.id,
+          username: username,
+          email: email,
+        );
+        return '/waiting-approval';
+      }
+      if (status == 'rejected' || status == 'suspended') {
+        state = AuthState(
+          stage: status == 'rejected'
+              ? AuthStage.rejected
+              : AuthStage.suspended,
+          userId: user.id,
+          username: username,
+          email: email,
+          rejectReason: rejectReason,
+        );
+        return '/account-status';
+      }
+      if (role == 'admin') {
+        state = AuthState(
+          stage: AuthStage.authenticatedAdmin,
+          userId: user.id,
+          username: username,
+          email: email,
+          onboardingCompleted: true,
+        );
+        return '/admin/dashboard';
+      }
+
+      final settingsRow = await client
+          .from('user_settings')
+          .select()
+          .eq('user_id', user.id)
+          .maybeSingle();
+      final remoteOnboarded =
+          (settingsRow?['onboarding_completed'] as bool?) ?? false;
+
+      if (localOnboarded && !remoteOnboarded && localSettings != null) {
+        // Push locally completed survey up to Supabase so future logins keep it.
+        try {
+          await client
+              .from('user_settings')
+              .upsert(
+                WorkoutRepository.userSettingsToRemotePayload(localSettings),
+                onConflict: 'user_id',
+              );
+        } catch (_) {}
+      } else if (remoteOnboarded && !localOnboarded && settingsRow != null) {
+        await _mirrorRemoteSettingsToLocal(user.id, settingsRow);
+      }
+
+      final onboarded = remoteOnboarded || localOnboarded;
+
       state = AuthState(
-        stage: AuthStage.pendingApproval,
+        stage: AuthStage.authenticatedUser,
         userId: user.id,
         username: username,
         email: email,
+        onboardingCompleted: onboarded,
       );
-      return '/waiting-approval';
-    }
-    if (status == 'rejected' || status == 'suspended') {
+      return onboarded ? '/today' : '/onboarding';
+    } catch (_) {
+      // Offline startup with an already-signed-in account: use local device data.
+      if (localSettings != null) {
+        state = AuthState(
+          stage: AuthStage.authenticatedUser,
+          userId: user.id,
+          username:
+              localSettings.preferredName ??
+              (user.userMetadata?['username'] as String?) ??
+              'lifter',
+          email: user.email ?? '',
+          onboardingCompleted: localOnboarded,
+        );
+        return localOnboarded ? '/today' : '/onboarding';
+      }
       state = AuthState(
-        stage: status == 'rejected' ? AuthStage.rejected : AuthStage.suspended,
+        stage: AuthStage.authenticatedUser,
         userId: user.id,
-        username: username,
-        email: email,
-        rejectReason: rejectReason,
+        username: (user.userMetadata?['username'] as String?) ?? 'lifter',
+        email: user.email ?? '',
+        onboardingCompleted: false,
       );
-      return '/account-status';
+      return '/onboarding';
     }
-    if (role == 'admin') {
-      state = AuthState(
-        stage: AuthStage.authenticatedAdmin,
-        userId: user.id,
-        username: username,
-        email: email,
-        onboardingCompleted: true,
-      );
-      return '/admin/dashboard';
-    }
-
-    final settingsRow = await client
-        .from('user_settings')
-        .select('onboarding_completed')
-        .eq('user_id', user.id)
-        .maybeSingle();
-    final onboarded = (settingsRow?['onboarding_completed'] as bool?) ?? false;
-
-    state = AuthState(
-      stage: AuthStage.authenticatedUser,
-      userId: user.id,
-      username: username,
-      email: email,
-      onboardingCompleted: onboarded,
-    );
-    return onboarded ? '/today' : '/onboarding';
   }
 
   Future<String?> signIn({

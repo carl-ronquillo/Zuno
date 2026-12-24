@@ -9,6 +9,7 @@ import 'package:zuno/core/router/app_router.dart';
 import 'package:zuno/core/theme/zuno_theme.dart';
 import 'package:zuno/features/coach/side_coach_sheet.dart';
 import 'package:zuno/features/workout/overlay_timer_entry.dart';
+import 'package:zuno/features/workout/rest_timer_controller.dart';
 
 Future<void> _hideBottomNavBar() async {
   await SystemChrome.setEnabledSystemUIMode(
@@ -49,6 +50,10 @@ final class _ZunoAppState extends ConsumerState<ZunoApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(_hideBottomNavBar());
+      unawaited(ref.read(restTimerProvider.notifier).hideOverlay());
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      unawaited(ref.read(restTimerProvider.notifier).onAppBackgrounded());
     }
   }
 

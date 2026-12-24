@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import 'package:zuno/core/utils/app_bootstrap.dart';
 import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/features/auth/auth_state.dart';
@@ -58,6 +58,12 @@ class SyncEngine extends Notifier<SyncStatus> {
   SyncStatus build() {
     final db = ref.watch(zunoDatabaseProvider);
 
+    ref.listen<AuthState>(authControllerProvider, (prev, next) {
+      if (next.stage == AuthStage.authenticatedUser && _isOnline) {
+        unawaited(flushOutbox());
+      }
+    });
+
     _outboxSub?.cancel();
     _outboxSub = db.watchPendingOutboxCount().listen((count) {
       state = SyncStatus(
@@ -72,7 +78,22 @@ class SyncEngine extends Notifier<SyncStatus> {
 
     _connSub?.cancel();
     try {
-      _connSub = Connectivity().onConnectivityChanged.listen((results) {
+      final connectivity = Connectivity();
+      unawaited(
+        connectivity.checkConnectivity().then((results) {
+          _isOnline = results.any((r) => r != ConnectivityResult.none);
+          if (_isOnline) {
+            unawaited(flushOutbox());
+          } else {
+            state = SyncStatus(
+              phase: SyncPhase.offline,
+              pendingCount: state.pendingCount,
+              lastSyncedAt: state.lastSyncedAt,
+            );
+          }
+        }).catchError((_) {}),
+      );
+      _connSub = connectivity.onConnectivityChanged.listen((results) {
         _isOnline = results.any((r) => r != ConnectivityResult.none);
         if (_isOnline) {
           unawaited(flushOutbox());
@@ -151,11 +172,45 @@ class SyncEngine extends Notifier<SyncStatus> {
           continue;
         }
         try {
-          final payload = jsonDecode(row.payloadJson) as Map<String, Object?>;
-          await client.from(row.targetTable).upsert(payload);
+          final raw = jsonDecode(row.payloadJson) as Map<String, Object?>;
+          final payload = Map<String, Object?>.of(raw);
+          if (row.targetTable == 'user_settings') {
+            payload.remove('id');
+            await client
+                .from('user_settings')
+                .upsert(payload, onConflict: 'user_id');
+          } else {
+            await client.from(row.targetTable).upsert(payload);
+          }
           await (db.delete(
             db.syncOutboxTable,
           )..where((t) => t.seq.equals(row.seq))).go();
+        } on PostgrestException catch (err) {
+          final msg = err.message.toLowerCase();
+          if (msg.contains('jwt') || err.code == 'PGRST301') {
+            try {
+              await client.auth.refreshSession();
+            } catch (_) {}
+            break;
+          }
+          if (row.retryCount + 1 >= 5) {
+            // Quarantine poisoned rows so they never block newer sync items.
+            await (db.delete(
+              db.syncOutboxTable,
+            )..where((t) => t.seq.equals(row.seq))).go();
+            continue;
+          }
+          await (db.update(
+            db.syncOutboxTable,
+          )..where((t) => t.seq.equals(row.seq))).write(
+            SyncOutboxTableCompanion(
+              retryCount: Value(row.retryCount + 1),
+              lastError: Value(
+                err.message.substring(0, err.message.length.clamp(0, 200)),
+              ),
+            ),
+          );
+          continue;
         } catch (err) {
           await (db.update(
             db.syncOutboxTable,
