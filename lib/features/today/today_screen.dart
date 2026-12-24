@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zuno/core/router/app_router.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 import 'package:zuno/core/widgets/uno_tv_mascot.dart';
 import 'package:zuno/core/widgets/zuno_components.dart';
@@ -37,7 +38,10 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
     _load();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        unawaited(showUnoTutorialIfNeeded(context));
+        final router = ref.read(appRouterProvider);
+        unawaited(
+          ref.read(unoTutorialControllerProvider.notifier).startIfNeeded(router),
+        );
       }
     });
   }

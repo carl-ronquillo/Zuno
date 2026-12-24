@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zuno/core/router/app_router.dart';
 import 'package:zuno/core/theme/zuno_theme.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 import 'package:zuno/core/utils/app_bootstrap.dart';
@@ -15,6 +16,7 @@ import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/session_repository.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
 import 'package:zuno/features/auth/auth_state.dart';
+import 'package:zuno/features/tutorial/uno_tutorial_overlay.dart';
 import 'package:zuno/features/workout/rest_timer_controller.dart';
 
 /// Settings screen: appearance, 3D body model gender, weight units,
@@ -402,8 +404,12 @@ final class _SettingsShellScreenState
                   variant: ZunoButtonVariant.secondary,
                   onPressed: () async {
                     final prefs = await SharedPreferences.getInstance();
-                    await prefs.setBool('zuno_uno_tutorial_seen_v1', false);
-                    if (context.mounted) context.go('/today');
+                    await prefs.setBool(kUnoTutorialSeenKey, false);
+                    if (!context.mounted) return;
+                    final router = ref.read(appRouterProvider);
+                    ref
+                        .read(unoTutorialControllerProvider.notifier)
+                        .start(router);
                   },
                 ),
                 const SizedBox(height: ZunoSpacing.s8),

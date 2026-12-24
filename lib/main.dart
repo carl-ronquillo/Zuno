@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/router/app_router.dart';
 import 'package:zuno/core/theme/zuno_theme.dart';
 import 'package:zuno/features/coach/side_coach_sheet.dart';
+import 'package:zuno/features/tutorial/uno_tutorial_overlay.dart';
 import 'package:zuno/features/workout/overlay_timer_entry.dart';
 import 'package:zuno/features/workout/rest_timer_controller.dart';
 
@@ -83,17 +84,18 @@ final class _ZunoAppState extends ConsumerState<ZunoApp>
   }
 }
 
-final class _RouteAwareCoachHost extends StatefulWidget {
+final class _RouteAwareCoachHost extends ConsumerStatefulWidget {
   const _RouteAwareCoachHost({required this.router, required this.child});
 
   final GoRouter router;
   final Widget child;
 
   @override
-  State<_RouteAwareCoachHost> createState() => _RouteAwareCoachHostState();
+  ConsumerState<_RouteAwareCoachHost> createState() =>
+      _RouteAwareCoachHostState();
 }
 
-final class _RouteAwareCoachHostState extends State<_RouteAwareCoachHost> {
+final class _RouteAwareCoachHostState extends ConsumerState<_RouteAwareCoachHost> {
   String _currentPath = '/';
 
   @override
@@ -141,9 +143,17 @@ final class _RouteAwareCoachHostState extends State<_RouteAwareCoachHost> {
 
   @override
   Widget build(BuildContext context) {
-    return UnoSideCoachOverlay(
-      currentRoute: _currentPath,
-      child: widget.child,
+    final tourActive = ref.watch(
+      unoTutorialControllerProvider.select((s) => s.isActive),
+    );
+    return Stack(
+      children: <Widget>[
+        UnoSideCoachOverlay(
+          currentRoute: tourActive ? '/' : _currentPath,
+          child: widget.child,
+        ),
+        UnoLiveTutorialOverlay(router: widget.router),
+      ],
     );
   }
 }
