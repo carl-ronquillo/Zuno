@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 
-/// Hevy-inspired geometric Z-barbell fitness mark matching Zuno's app icon.
-///
-/// Crisp vector rendering at any size in both Dark and Light modes, with
-/// optional Hero transition and rounded obsidian badge container.
+/// Zuno's Olympic grip weight-plate Z brand logo with Racing Red competition
+/// rim, barbell sleeve collar, and diagonal spine stripe.
 final class ZunoFitnessLogo extends StatelessWidget {
   const ZunoFitnessLogo({
     super.key,
@@ -22,14 +20,24 @@ final class ZunoFitnessLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = ZunoColors.of(context);
-    final markColor = showBadge ? ZunoPalette.pureWhite : colors.text;
-    final markSize = showBadge ? size * 0.66 : size;
+    final useDarkMark = showBadge || colors.isDark;
+    final assetPath = useDarkMark
+        ? 'assets/brand/splash_dark.png'
+        : 'assets/brand/splash_light.png';
+    final markSize = showBadge ? size * 0.84 : size;
 
-    Widget content = CustomPaint(
-      size: Size.square(markSize),
-      painter: _ZunoBarbellMarkPainter(
-        primaryColor: markColor,
-        accentColor: colors.accent,
+    Widget content = Image.asset(
+      assetPath,
+      width: markSize,
+      height: markSize,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+      errorBuilder: (_, _, _) => CustomPaint(
+        size: Size.square(markSize),
+        painter: _OlympicPlateFallbackPainter(
+          plateColor: useDarkMark ? ZunoPalette.pureWhite : colors.text,
+          accentColor: colors.accent,
+        ),
       ),
     );
 
@@ -58,73 +66,64 @@ final class ZunoFitnessLogo extends StatelessWidget {
   }
 }
 
-final class _ZunoBarbellMarkPainter extends CustomPainter {
-  const _ZunoBarbellMarkPainter({
-    required this.primaryColor,
+final class _OlympicPlateFallbackPainter extends CustomPainter {
+  const _OlympicPlateFallbackPainter({
+    required this.plateColor,
     required this.accentColor,
   });
 
-  final Color primaryColor;
+  final Color plateColor;
   final Color accentColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
+    final c = Offset(size.width * 0.5, size.height * 0.5);
+    final r = size.width * 0.45;
 
-    final mainPaint = Paint()
-      ..color = primaryColor
-      ..style = PaintingStyle.fill
-      ..isAntiAlias = true;
+    // Ice-white Olympic weight plate rim (no outer red outline)
+    canvas.drawCircle(
+      c,
+      r * 0.90,
+      Paint()
+        ..color = plateColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r * 0.16,
+    );
+    // Bold Z inside plate
+    final zPaint = Paint()
+      ..color = plateColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = r * 0.22
+      ..strokeCap = StrokeCap.square
+      ..strokeJoin = StrokeJoin.miter;
+    final path = Path()
+      ..moveTo(c.dx - r * 0.36, c.dy - r * 0.36)
+      ..lineTo(c.dx + r * 0.36, c.dy - r * 0.36)
+      ..lineTo(c.dx - r * 0.36, c.dy + r * 0.36)
+      ..lineTo(c.dx + r * 0.36, c.dy + r * 0.36);
+    canvas.drawPath(path, zPaint);
 
-    final accentPaint = Paint()
-      ..color = accentColor
-      ..style = PaintingStyle.fill
-      ..isAntiAlias = true;
-
-    // Central bold Z-barbell path (normalized 0..100 coordinates).
-    final zPath = Path()
-      ..moveTo(w * 0.22, h * 0.14)
-      ..lineTo(w * 0.78, h * 0.14)
-      ..lineTo(w * 0.78, h * 0.27)
-      ..lineTo(w * 0.39, h * 0.73)
-      ..lineTo(w * 0.78, h * 0.73)
-      ..lineTo(w * 0.78, h * 0.86)
-      ..lineTo(w * 0.22, h * 0.86)
-      ..lineTo(w * 0.22, h * 0.73)
-      ..lineTo(w * 0.61, h * 0.27)
-      ..lineTo(w * 0.22, h * 0.27)
-      ..close();
-    canvas.drawPath(zPath, mainPaint);
-
-    void drawPlate(double x, double y, double pw, double ph, Paint paint) {
-      final r = Radius.circular(w * 0.03);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(w * x, h * y, w * pw, h * ph), r),
-        paint,
-      );
-    }
-
-    // Top-left dumbbell plates
-    drawPlate(0.11, 0.06, 0.08, 0.28, mainPaint);
-    drawPlate(0.02, 0.10, 0.065, 0.20, mainPaint);
-
-    // Top-right dumbbell plates
-    drawPlate(0.81, 0.06, 0.08, 0.28, mainPaint);
-    drawPlate(0.915, 0.10, 0.065, 0.20, mainPaint);
-
-    // Bottom-left dumbbell plates
-    drawPlate(0.11, 0.66, 0.08, 0.28, mainPaint);
-    drawPlate(0.02, 0.70, 0.065, 0.20, mainPaint);
-
-    // Bottom-right dumbbell plates (outer plate in Racing Red accent)
-    drawPlate(0.81, 0.66, 0.08, 0.28, mainPaint);
-    drawPlate(0.915, 0.70, 0.065, 0.20, accentPaint);
+    // Racing Red diagonal spine & center collar
+    canvas.drawLine(
+      Offset(c.dx + r * 0.32, c.dy - r * 0.32),
+      Offset(c.dx - r * 0.32, c.dy + r * 0.32),
+      Paint()
+        ..color = accentColor
+        ..strokeWidth = r * 0.11
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(
+      c,
+      r * 0.18,
+      Paint()
+        ..color = accentColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r * 0.10,
+    );
   }
 
   @override
-  bool shouldRepaint(covariant _ZunoBarbellMarkPainter oldDelegate) {
-    return oldDelegate.primaryColor != primaryColor ||
-        oldDelegate.accentColor != accentColor;
-  }
+  bool shouldRepaint(covariant _OlympicPlateFallbackPainter oldDelegate) =>
+      oldDelegate.plateColor != plateColor ||
+      oldDelegate.accentColor != accentColor;
 }
