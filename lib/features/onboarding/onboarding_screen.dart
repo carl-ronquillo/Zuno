@@ -18,9 +18,13 @@ import 'package:zuno/domain/planner_rules.dart';
 import 'package:zuno/features/auth/auth_state.dart';
 import 'package:zuno/features/tutorial/uno_tutorial_overlay.dart';
 
-/// Friendly, visual 7-step onboarding modeled after top fitness planners:
-/// One clear question per screen, interactive 3D Male/Female model picker,
-/// visual goal & equipment cards, thumb-friendly sliders, and animated 2D Uno.
+/// Fast, intermediate-first 6-step survey:
+/// 1. Name
+/// 2. 3D Body Model + Body Stats
+/// 3. Main Goal + Daily Activity
+/// 4. Gym Days Per Week + Preferred Weekdays & Workout Length
+/// 5. Curated Split Choices (with clear reasons) + Gym Equipment
+/// 6. Ready Summary + Unit Preference
 final class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -29,7 +33,8 @@ final class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  static const int _totalSteps = 7;
+  static const int _totalSteps = 6;
+  static const double _defaultIntermediateYears = 2.0;
 
   int _step = 0;
   final _nameCtrl = TextEditingController();
@@ -39,13 +44,15 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _age = 24;
   int _heightCm = 172;
   int _weightKg = 70;
-  double _experienceYears = 1.0;
   TrainingGoal _goal = TrainingGoal.buildMuscle;
   ActivityLevel _activity = ActivityLevel.moderate;
+  int _daysPerWeek = 4;
+  Set<int> _weekdays = <int>{1, 2, 4, 5};
+  String _selectedSplitId = 'upper_lower';
+  bool _showAllSplits = false;
   String _equipment = 'full_gym';
   String _unit = 'kg';
   int _sessionMinutes = 60;
-  final Set<int> _weekdays = <int>{1, 2, 4, 5}; // Mon, Tue, Thu, Fri
   bool _saving = false;
 
   @override
@@ -66,14 +73,18 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  String _friendlySplitName(String id) => switch (id) {
-    'ppl_6' => 'Push / Pull / Legs (6 days)',
-    'upper_lower_4' => 'Upper / Lower (4 days)',
-    'full_body_3' => 'Full Body (3 days)',
-    'arnold_6' => 'Chest-Back / Shoulders-Arms / Legs',
-    'bro_split_5' => '5-Day Muscle Focus',
-    _ => id.replaceAll('_', ' '),
-  };
+  void _selectDaysPerWeek(int days) {
+    unawaited(HapticFeedback.selectionClick());
+    final recs = PlannerRules.recommendedSplitsForDays(days);
+    setState(() {
+      _daysPerWeek = days;
+      _weekdays = PlannerRules.defaultWeekdaysForCount(days);
+      if (!recs.any((r) => r.id == _selectedSplitId)) {
+        _selectedSplitId = recs.first.id;
+      }
+      _showAllSplits = false;
+    });
+  }
 
   Future<void> _saveProgress({bool complete = false}) async {
     final repo = ref.read(workoutRepositoryProvider);
@@ -89,14 +100,14 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         birthYear: Value(birthYear),
         sex: Value(_sex.name),
         heightCm: Value(_heightCm.toDouble()),
-        experienceYears: Value(_experienceYears),
+        experienceYears: const Value(_defaultIntermediateYears),
         goal: Value(switch (_goal) {
           TrainingGoal.buildMuscle => 'build_muscle',
           TrainingGoal.loseFat => 'lose_fat',
           TrainingGoal.maintain => 'maintain',
           TrainingGoal.strength => 'strength',
         }),
-        trainingDaysPerWeek: Value(sortedDays.length.clamp(1, 7)),
+        trainingDaysPerWeek: Value(_daysPerWeek.clamp(1, 7)),
         trainingWeekdaysJson: Value(jsonEncode(sortedDays)),
         sessionLengthMin: Value(_sessionMinutes),
         equipmentAccess: Value(_equipment),
@@ -124,21 +135,19 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         recordedOn: today,
         weightKg: _weightKg.toDouble(),
       );
-      final existingPlan = await repo.getActivePlan();
-      if (existingPlan == null) {
-        final templates = await repo.loadSplitTemplates();
-        final ranked = PlannerRules.rankSplitsForDays(sortedDays.length);
-        final topId = ranked.first;
-        final chosen = templates.firstWhere(
-          (t) => t['id'] == topId,
+      final templates = await repo.loadSplitTemplates();
+      final chosen = templates.firstWhere(
+        (t) => t['id'] == _selectedSplitId,
+        orElse: () => templates.firstWhere(
+          (t) => t['id'] == PlannerRules.rankSplitsForDays(_daysPerWeek).first,
           orElse: () => templates.first,
-        );
-        await repo.applySplitTemplate(
-          template: chosen,
-          chosenWeekdays: sortedDays,
-        );
-      }
-      // Queue Uno's first-use app guide on arrival at Home
+        ),
+      );
+      await repo.applySplitTemplate(
+        template: chosen,
+        chosenWeekdays: sortedDays,
+      );
+
       final prefs = await SharedPreferences.getInstance();
       if (prefs.getBool(kUnoTutorialSeenKey) == null) {
         await prefs.setBool(kUnoTutorialSeenKey, false);
@@ -167,7 +176,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final colors = ZunoColors.of(context);
     final plan = _computePlan();
-    final ranked = PlannerRules.rankSplitsForDays(_weekdays.length);
+    final splitInfo = PlannerRules.splitInfoById(_selectedSplitId);
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -190,34 +199,40 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         top: false,
         child: Column(
           children: <Widget>[
-            // Crisp progress bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: ZunoSpacing.s16),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: (_step + 1) / _totalSteps,
-                  minHeight: 6,
-                  backgroundColor: colors.surface2,
-                  valueColor: AlwaysStoppedAnimation<Color>(colors.accent),
+                child: TweenAnimationBuilder<double>(
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  tween: Tween<double>(end: (_step + 1) / _totalSteps),
+                  builder: (context, progress, _) {
+                    return LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 6,
+                      backgroundColor: colors.surface2,
+                      valueColor: AlwaysStoppedAnimation<Color>(colors.accent),
+                    );
+                  },
                 ),
               ),
             ),
             Expanded(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 220),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
                 child: ListView(
                   key: ValueKey<int>(_step),
                   padding: const EdgeInsets.all(ZunoSpacing.s24),
                   children: <Widget>[
                     if (_step == 0) ..._buildNameStep(colors),
-                    if (_step == 1) ..._buildBodyModelStep(colors),
-                    if (_step == 2) ..._buildBodyStatsStep(colors),
-                    if (_step == 3) ..._buildGoalStep(colors),
-                    if (_step == 4) ..._buildExperienceStep(colors),
-                    if (_step == 5) ..._buildScheduleAndGearStep(colors),
-                    if (_step == 6)
-                      ..._buildReadyStep(colors, plan, ranked.first),
+                    if (_step == 1) ..._buildBodyModelAndStatsStep(colors),
+                    if (_step == 2) ..._buildGoalAndActivityStep(colors),
+                    if (_step == 3) ..._buildDaysPerWeekStep(colors),
+                    if (_step == 4) ..._buildSplitAndGearStep(colors),
+                    if (_step == 5) ..._buildReadyStep(colors, plan, splitInfo),
                   ],
                 ),
               ),
@@ -232,9 +247,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: ZunoButton(
                 label: _step == _totalSteps - 1
                     ? 'Start My Plan'
-                    : (_step == 0 && _nameCtrl.text.trim().isEmpty
-                          ? 'Continue'
-                          : 'Continue'),
+                    : 'Continue',
                 icon: _step == _totalSteps - 1
                     ? Icons.rocket_launch_rounded
                     : Icons.arrow_forward_rounded,
@@ -251,7 +264,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        UnoTvMascot(pose: pose, size: 84),
+        UnoTvMascot(pose: pose, size: 80),
         const SizedBox(width: 4),
         Flexible(
           child: Padding(
@@ -265,7 +278,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   List<Widget> _buildNameStep(ZunoColors colors) {
     return <Widget>[
-      _unoBanner("Hey! I'm Uno. Let's set you up!", UnoPose.idle),
+      _unoBanner("Hey! I'm Uno. Let's build your plan!", UnoPose.idle),
       const SizedBox(height: ZunoSpacing.s24),
       Text(
         'What should we call you?',
@@ -273,7 +286,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
       const SizedBox(height: 6),
       Text(
-        'Just a first name or nickname so your Home screen feels personal.',
+        'Just your first name or nickname so your Home screen feels personal.',
         style: ZunoTextStyles.bodyMedium(colors.textSecondary),
       ),
       const SizedBox(height: ZunoSpacing.s24),
@@ -290,20 +303,20 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     ];
   }
 
-  List<Widget> _buildBodyModelStep(ZunoColors colors) {
+  List<Widget> _buildBodyModelAndStatsStep(ZunoColors colors) {
     return <Widget>[
-      _unoBanner('Pick your 3D body model!', UnoPose.pointing),
+      _unoBanner('Pick your 3D model and quick stats!', UnoPose.pointing),
       const SizedBox(height: ZunoSpacing.s16),
       Text(
-        'Choose your profile & 3D body',
+        'Your 3D body model',
         style: ZunoTextStyles.headingLarge(colors.text),
       ),
-      const SizedBox(height: 6),
+      const SizedBox(height: 4),
       Text(
-        'This sets your 3D muscle map and daily calorie estimate. You can change it anytime in Settings.',
+        'Sets your 3D muscle map and daily calorie targets. You can switch anytime.',
         style: ZunoTextStyles.bodyMedium(colors.textSecondary),
       ),
-      const SizedBox(height: ZunoSpacing.s24),
+      const SizedBox(height: ZunoSpacing.s16),
       Row(
         children: <Widget>[
           Expanded(
@@ -331,32 +344,16 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
         ],
       ),
-    ];
-  }
-
-  List<Widget> _buildBodyStatsStep(ZunoColors colors) {
-    return <Widget>[
-      _unoBanner('Quick numbers for your goals', UnoPose.idle),
       const SizedBox(height: ZunoSpacing.s16),
-      Text(
-        'About your body',
-        style: ZunoTextStyles.headingLarge(colors.text),
-      ),
-      const SizedBox(height: 6),
-      Text(
-        'Rough numbers are totally fine. Used to estimate your daily calories and protein.',
-        style: ZunoTextStyles.bodyMedium(colors.textSecondary),
-      ),
-      const SizedBox(height: ZunoSpacing.s24),
       _StatSliderCard(
         label: 'Age',
-        valueText: '$_age years',
+        valueText: '$_age yrs',
         value: _age.toDouble(),
         min: 15,
         max: 75,
         onChanged: (v) => setState(() => _age = v.round()),
       ),
-      const SizedBox(height: ZunoSpacing.s12),
+      const SizedBox(height: ZunoSpacing.s8),
       _StatSliderCard(
         label: 'Height',
         valueText: '$_heightCm cm',
@@ -365,7 +362,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         max: 210,
         onChanged: (v) => setState(() => _heightCm = v.round()),
       ),
-      const SizedBox(height: ZunoSpacing.s12),
+      const SizedBox(height: ZunoSpacing.s8),
       _StatSliderCard(
         label: 'Weight',
         valueText: '$_weightKg kg',
@@ -377,18 +374,18 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     ];
   }
 
-  List<Widget> _buildGoalStep(ZunoColors colors) {
+  List<Widget> _buildGoalAndActivityStep(ZunoColors colors) {
     final goals = <(TrainingGoal, String, String, IconData)>[
       (
         TrainingGoal.buildMuscle,
         'Build Muscle',
-        'Add size and muscle definition with a gentle calorie surplus.',
+        'Add size and muscle definition with a steady calorie surplus.',
         Icons.fitness_center_rounded,
       ),
       (
         TrainingGoal.loseFat,
         'Lose Fat',
-        'Drop body fat steadily while keeping your hard-earned strength.',
+        'Drop body fat steadily while keeping your strength.',
         Icons.local_fire_department_rounded,
       ),
       (
@@ -405,14 +402,21 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
     ];
 
+    final activities = <(ActivityLevel, String)>[
+      (ActivityLevel.sedentary, 'Desk job'),
+      (ActivityLevel.light, 'Lightly active'),
+      (ActivityLevel.moderate, 'Moderately active'),
+      (ActivityLevel.active, 'On my feet all day'),
+    ];
+
     return <Widget>[
-      _unoBanner('What are we aiming for?', UnoPose.pointing),
+      _unoBanner('What are we training for?', UnoPose.pointing),
       const SizedBox(height: ZunoSpacing.s16),
       Text(
-        'What is your main goal?',
+        'Your main goal',
         style: ZunoTextStyles.headingLarge(colors.text),
       ),
-      const SizedBox(height: ZunoSpacing.s16),
+      const SizedBox(height: ZunoSpacing.s12),
       for (final g in goals) ...<Widget>[
         _RichChoiceCard(
           title: g.$2,
@@ -422,59 +426,6 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           onTap: () {
             unawaited(HapticFeedback.selectionClick());
             setState(() => _goal = g.$1);
-          },
-        ),
-        const SizedBox(height: ZunoSpacing.s12),
-      ],
-    ];
-  }
-
-  List<Widget> _buildExperienceStep(ZunoColors colors) {
-    final levels = <(double, String, String, IconData)>[
-      (
-        0.5,
-        'Just Starting',
-        'New to lifting or getting back into a steady routine.',
-        Icons.spa_rounded,
-      ),
-      (
-        2.0,
-        'Intermediate',
-        'Comfortable with gym exercises and ready to level up.',
-        Icons.trending_up_rounded,
-      ),
-      (
-        4.5,
-        'Experienced',
-        'Lifting consistently for years and tracking progress closely.',
-        Icons.emoji_events_rounded,
-      ),
-    ];
-
-    final activities = <(ActivityLevel, String)>[
-      (ActivityLevel.sedentary, 'Desk job'),
-      (ActivityLevel.light, 'Lightly active'),
-      (ActivityLevel.moderate, 'Moderately active'),
-      (ActivityLevel.active, 'On my feet all day'),
-    ];
-
-    return <Widget>[
-      _unoBanner('Tell me your pace!', UnoPose.idle),
-      const SizedBox(height: ZunoSpacing.s16),
-      Text(
-        'How experienced are you?',
-        style: ZunoTextStyles.headingLarge(colors.text),
-      ),
-      const SizedBox(height: ZunoSpacing.s12),
-      for (final lvl in levels) ...<Widget>[
-        _RichChoiceCard(
-          title: lvl.$2,
-          subtitle: lvl.$3,
-          icon: lvl.$4,
-          selected: (_experienceYears - lvl.$1).abs() < 0.8,
-          onTap: () {
-            unawaited(HapticFeedback.selectionClick());
-            setState(() => _experienceYears = lvl.$1);
           },
         ),
         const SizedBox(height: ZunoSpacing.s8),
@@ -503,7 +454,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     ];
   }
 
-  List<Widget> _buildScheduleAndGearStep(ZunoColors colors) {
+  List<Widget> _buildDaysPerWeekStep(ZunoColors colors) {
     const dayLabels = <int, String>{
       1: 'Mon',
       2: 'Tue',
@@ -513,23 +464,71 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       6: 'Sat',
       7: 'Sun',
     };
-    final topSplit = PlannerRules.rankSplitsForDays(_weekdays.length).first;
+    const dayDescriptions = <int, String>{
+      2: 'Busy schedule, 2 solid full-body workouts',
+      3: 'Great recovery with 3 focused sessions',
+      4: 'Sweet spot for Upper/Lower or Anterior/Posterior',
+      5: 'High focus with PPL + Upper/Lower or Body Parts',
+      6: 'High volume 6-day PPL or Arnold rotation',
+    };
 
     return <Widget>[
-      _unoBanner('Pick your gym days!', UnoPose.pointing),
+      _unoBanner('How often do you hit the gym?', UnoPose.idle),
       const SizedBox(height: ZunoSpacing.s16),
       Text(
-        'Which days do you train?',
+        'Days per week you plan to train',
         style: ZunoTextStyles.headingLarge(colors.text),
       ),
       const SizedBox(height: 6),
       Text(
-        '${_weekdays.length} days/week -> ${_friendlySplitName(topSplit)}',
-        style: ZunoTextStyles.bodyMedium(
-          colors.accentText,
-        ).copyWith(fontWeight: FontWeight.w700),
+        'Next, I will match the best common workout splits for your schedule.',
+        style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+      ),
+      const SizedBox(height: ZunoSpacing.s16),
+      Row(
+        children: <Widget>[
+          for (final d in const <int>[2, 3, 4, 5, 6]) ...<Widget>[
+            Expanded(
+              child: _DayCountCard(
+                days: d,
+                selected: _daysPerWeek == d,
+                onTap: () => _selectDaysPerWeek(d),
+              ),
+            ),
+            if (d != 6) const SizedBox(width: ZunoSpacing.s8),
+          ],
+        ],
       ),
       const SizedBox(height: ZunoSpacing.s12),
+      ZunoCard(
+        padding: const EdgeInsets.all(ZunoSpacing.s12),
+        elevatedTone: true,
+        child: Row(
+          children: <Widget>[
+            Icon(Icons.auto_awesome_rounded, color: colors.accent, size: 20),
+            const SizedBox(width: ZunoSpacing.s8),
+            Expanded(
+              child: Text(
+                dayDescriptions[_daysPerWeek] ?? '',
+                style: ZunoTextStyles.bodyMedium(colors.text),
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: ZunoSpacing.s16),
+      Text(
+        'Your usual gym days',
+        style: ZunoTextStyles.headingMedium(colors.text),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        'Tap to adjust which days of the week you prefer.',
+        style: ZunoTextStyles.bodyMedium(
+          colors.textSecondary,
+        ).copyWith(fontSize: 12.5),
+      ),
+      const SizedBox(height: ZunoSpacing.s8),
       Wrap(
         spacing: ZunoSpacing.s8,
         runSpacing: ZunoSpacing.s8,
@@ -564,11 +563,71 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ZunoPillChip(
               label: '$m min',
               selected: _sessionMinutes == m,
-              onTap: () => setState(() => _sessionMinutes = m),
+              onTap: () {
+                unawaited(HapticFeedback.selectionClick());
+                setState(() => _sessionMinutes = m);
+              },
             ),
         ],
       ),
+    ];
+  }
+
+  List<Widget> _buildSplitAndGearStep(ZunoColors colors) {
+    final recommended = PlannerRules.recommendedSplitsForDays(_daysPerWeek);
+    final options = _showAllSplits
+        ? PlannerRules.allSplitOptions
+        : recommended;
+
+    return <Widget>[
+      _unoBanner(
+        'Here are the best $_daysPerWeek-day splits. Pick your favorite!',
+        UnoPose.pointing,
+      ),
       const SizedBox(height: ZunoSpacing.s16),
+      Text(
+        'Choose your workout split',
+        style: ZunoTextStyles.headingLarge(colors.text),
+      ),
+      const SizedBox(height: 6),
+      Text(
+        'Each split is built for intermediate lifters. The final call is always yours.',
+        style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+      ),
+      const SizedBox(height: ZunoSpacing.s12),
+      for (final split in options) ...<Widget>[
+        _SplitChoiceCard(
+          info: split,
+          selected: _selectedSplitId == split.id,
+          onTap: () {
+            unawaited(HapticFeedback.selectionClick());
+            setState(() => _selectedSplitId = split.id);
+          },
+        ),
+        const SizedBox(height: ZunoSpacing.s12),
+      ],
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () => setState(() => _showAllSplits = !_showAllSplits),
+          icon: Icon(
+            _showAllSplits
+                ? Icons.expand_less_rounded
+                : Icons.grid_view_rounded,
+            size: 18,
+            color: colors.accentText,
+          ),
+          label: Text(
+            _showAllSplits
+                ? 'Show only top $_daysPerWeek-day picks'
+                : 'See all workout splits',
+            style: ZunoTextStyles.bodyMedium(
+              colors.accentText,
+            ).copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
+      const SizedBox(height: ZunoSpacing.s12),
       Text(
         'Where do you work out?',
         style: ZunoTextStyles.headingMedium(colors.text),
@@ -637,7 +696,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       TextField(
         controller: _injuriesCtrl,
         decoration: const InputDecoration(
-          labelText: 'Any sore joints or exercises to avoid? (optional)',
+          labelText: 'Any sore joints or lifts to avoid? (optional)',
         ),
       ),
     ];
@@ -646,7 +705,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   List<Widget> _buildReadyStep(
     ZunoColors colors,
     CaloriePlan plan,
-    String topSplit,
+    SplitOptionInfo splitInfo,
   ) {
     final name = _nameCtrl.text.trim();
     return <Widget>[
@@ -655,7 +714,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const UnoTvMascot(pose: UnoPose.happy, size: 112),
+            const UnoTvMascot(pose: UnoPose.happy, size: 110),
             const SizedBox(width: 4),
             Padding(
               padding: const EdgeInsets.only(top: 10),
@@ -669,36 +728,59 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
       const SizedBox(height: ZunoSpacing.s16),
       Text(
-        'Your starter plan is ready',
+        'Your workout plan is ready',
         textAlign: TextAlign.center,
         style: ZunoTextStyles.headingLarge(colors.text),
       ),
       const SizedBox(height: 6),
       Text(
-        'Everything below is fully editable anytime.',
+        'You can edit sets, reps, exercises, or switch splits anytime.',
         textAlign: TextAlign.center,
         style: ZunoTextStyles.bodyMedium(colors.textSecondary),
       ),
       const SizedBox(height: ZunoSpacing.s16),
       ZunoCard(
         elevatedTone: true,
+        borderColor: colors.accent.withValues(alpha: 0.45),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'Recommended Routine',
+              'Selected Split',
               style: ZunoTextStyles.bodyMedium(
                 colors.textSecondary,
               ).copyWith(fontSize: 12.5),
             ),
             const SizedBox(height: 2),
             Text(
-              _friendlySplitName(topSplit),
+              splitInfo.title,
               style: ZunoTextStyles.headingLarge(colors.text),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: <Widget>[
+                for (final day in splitInfo.dayPreview)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.surface2,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      day,
+                      style: ZunoTextStyles.labelMono(colors.text),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: ZunoSpacing.s16),
             Text(
-              'Daily Calorie & Protein Goal',
+              'Daily Calorie & Protein Target',
               style: ZunoTextStyles.bodyMedium(
                 colors.textSecondary,
               ).copyWith(fontSize: 12.5),
@@ -720,7 +802,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
       const SizedBox(height: ZunoSpacing.s16),
       Text(
-        'Starting weight unit (you can mix kg, lbs & plates freely)',
+        'Starting weight unit (mix kg, lbs & plates freely per lift)',
         style: ZunoTextStyles.bodyMedium(colors.textSecondary),
       ),
       const SizedBox(height: ZunoSpacing.s8),
@@ -746,6 +828,140 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ],
       ),
     ];
+  }
+}
+
+final class _DayCountCard extends StatelessWidget {
+  const _DayCountCard({
+    required this.days,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final int days;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZunoColors.of(context);
+    return ZunoCard(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+      elevatedTone: selected,
+      borderColor: selected ? colors.accent : null,
+      onTap: onTap,
+      child: Column(
+        children: <Widget>[
+          Text(
+            '$days',
+            style: ZunoTextStyles.displayMedium(
+              selected ? colors.accentText : colors.text,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'days',
+            style: ZunoTextStyles.bodyMedium(
+              selected ? colors.text : colors.textSecondary,
+            ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+final class _SplitChoiceCard extends StatelessWidget {
+  const _SplitChoiceCard({
+    required this.info,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final SplitOptionInfo info;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZunoColors.of(context);
+    return ZunoCard(
+      padding: const EdgeInsets.all(ZunoSpacing.s16),
+      elevatedTone: selected,
+      borderColor: selected ? colors.accent : null,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  info.title,
+                  style: ZunoTextStyles.headingMedium(colors.text),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? colors.accent.withValues(alpha: 0.18)
+                      : colors.surface2,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  info.badge,
+                  style: ZunoTextStyles.labelMono(
+                    selected ? colors.accentText : colors.textSecondary,
+                  ).copyWith(fontSize: 10.5),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(
+                selected
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                size: 20,
+                color: selected ? colors.accent : colors.textSecondary,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            info.reason,
+            style: ZunoTextStyles.bodyMedium(
+              colors.textSecondary,
+            ).copyWith(height: 1.38),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: <Widget>[
+              for (final d in info.dayPreview)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? colors.accent.withValues(alpha: 0.12)
+                        : colors.surface2,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    d,
+                    style: ZunoTextStyles.labelMono(
+                      selected ? colors.accentText : colors.text,
+                    ).copyWith(fontSize: 10.5),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -784,11 +1000,11 @@ final class _GenderVisualCard extends StatelessWidget {
           ),
           Image.asset(
             assetPath,
-            height: 175,
+            height: 145,
             fit: BoxFit.contain,
             errorBuilder: (_, _, _) => Icon(
               Icons.accessibility_new_rounded,
-              size: 80,
+              size: 72,
               color: colors.textSecondary,
             ),
           ),
@@ -826,7 +1042,7 @@ final class _StatSliderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = ZunoColors.of(context);
     return ZunoCard(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
       child: Column(
         children: <Widget>[
           Row(
