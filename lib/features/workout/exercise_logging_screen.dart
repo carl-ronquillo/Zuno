@@ -887,6 +887,36 @@ final class _ExerciseLoggingScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                // Crystal-clear 2-step hint for non-tech lifters
+                Container(
+                  margin: const EdgeInsets.only(bottom: ZunoSpacing.s12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.surface2,
+                    borderRadius: ZunoRadius.smBorder,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.touch_app_rounded,
+                        size: 16,
+                        color: colors.accent,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Enter weight & reps, then tap the checkmark to log and start your rest timer.',
+                          style: ZunoTextStyles.bodyMedium(
+                            colors.textSecondary,
+                          ).copyWith(fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.only(bottom: ZunoSpacing.s8),
                   child: Row(
@@ -995,9 +1025,8 @@ final class _ExerciseLoggingScreenState
           ),
           const SizedBox(height: ZunoSpacing.s16),
           ZunoButton(
-            label: 'Back to Workout Checklist',
-            icon: Icons.check_rounded,
-            variant: ZunoButtonVariant.secondary,
+            label: 'Done with Exercise',
+            icon: Icons.check_circle_rounded,
             onPressed: () => Navigator.pop(context),
           ),
         ],

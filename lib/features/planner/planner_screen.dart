@@ -367,43 +367,43 @@ final class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                       style: ZunoTextStyles.bodyMedium(colors.textSecondary),
                     ),
                     const SizedBox(height: ZunoSpacing.s12),
+                    ZunoButton(
+                      label: 'Start Workout',
+                      icon: Icons.play_arrow_rounded,
+                      compact: true,
+                      onPressed: () async {
+                        final sessionId = await ref
+                            .read(sessionRepositoryProvider)
+                            .startSessionFromPlanDay(day);
+                        if (context.mounted) {
+                          await context.push('/workout/$sessionId');
+                        }
+                      },
+                    ),
+                    const SizedBox(height: ZunoSpacing.s8),
                     Row(
                       children: <Widget>[
                         Expanded(
                           child: ZunoButton(
-                            label: 'Start Workout',
-                            icon: Icons.play_arrow_rounded,
+                            label: 'Edit Routine',
+                            icon: Icons.edit_rounded,
                             compact: true,
+                            variant: ZunoButtonVariant.secondary,
                             onPressed: () async {
-                              final sessionId = await ref
-                                  .read(sessionRepositoryProvider)
-                                  .startSessionFromPlanDay(day);
-                              if (context.mounted) {
-                                await context.push('/workout/$sessionId');
-                              }
+                              await context.push('/plan/day/${day.id}');
+                              await _load();
                             },
                           ),
                         ),
                         const SizedBox(width: ZunoSpacing.s8),
-                        ZunoButton(
-                          label: 'Edit',
-                          icon: Icons.edit_rounded,
-                          compact: true,
-                          fullWidth: false,
-                          variant: ZunoButtonVariant.secondary,
-                          onPressed: () async {
-                            await context.push('/plan/day/${day.id}');
-                            await _load();
-                          },
-                        ),
-                        const SizedBox(width: ZunoSpacing.s8),
-                        ZunoButton(
-                          label: 'Quick',
-                          icon: Icons.timer_outlined,
-                          compact: true,
-                          fullWidth: false,
-                          variant: ZunoButtonVariant.secondary,
-                          onPressed: () => _openTimeLimitedDialog(day),
+                        Expanded(
+                          child: ZunoButton(
+                            label: 'Quick 30-Min',
+                            icon: Icons.timer_outlined,
+                            compact: true,
+                            variant: ZunoButtonVariant.secondary,
+                            onPressed: () => _openTimeLimitedDialog(day),
+                          ),
                         ),
                       ],
                     ),

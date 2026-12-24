@@ -108,23 +108,28 @@ final class _ZunoButtonState extends State<ZunoButton> {
                 ),
         ),
         alignment: Alignment.center,
-        child: Row(
-          mainAxisSize: widget.fullWidth ? MainAxisSize.max : MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            if (widget.icon != null) ...<Widget>[
-              Icon(widget.icon, size: widget.compact ? 17 : 20, color: effectiveFg),
-              const SizedBox(width: ZunoSpacing.s8),
-            ],
-            Flexible(
-              child: Text(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              if (widget.icon != null) ...<Widget>[
+                Icon(
+                  widget.icon,
+                  size: widget.compact ? 17 : 20,
+                  color: effectiveFg,
+                ),
+                const SizedBox(width: ZunoSpacing.s8),
+              ],
+              Text(
                 widget.label,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                softWrap: false,
                 style: labelStyle,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -447,15 +452,21 @@ final class _BottomBarTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: ZunoTextStyles.bodyMedium(
-                  active ? colors.text : colors.textSecondary,
-                ).copyWith(
-                  fontSize: 11.5,
-                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: ZunoTextStyles.bodyMedium(
+                      active ? colors.text : colors.textSecondary,
+                    ).copyWith(
+                      fontSize: 11.5,
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
                 ),
               ),
             ],

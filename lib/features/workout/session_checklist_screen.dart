@@ -38,7 +38,7 @@ final class _SessionChecklistScreenState
       const <String, List<SetsTableData>>{};
   Map<String, ExercisesTableData> _catalogBySlug =
       const <String, ExercisesTableData>{};
-  bool _showWarmup = true;
+  bool _showWarmup = false;
   bool _loading = true;
   Timer? _clockTick;
 
@@ -389,43 +389,114 @@ final class _SessionChecklistScreenState
                 96,
               ),
               children: <Widget>[
+                // Clear 1-tap guided next-exercise banner for effortless lifting!
+                if (ordered.isNotEmpty) ...<Widget>[
+                  Builder(
+                    builder: (context) {
+                      final nextEx = ordered.first;
+                      final nextLogged =
+                          _setsByExercise[nextEx.id] ?? const <SetsTableData>[];
+                      final nextWorking =
+                          nextLogged.where((s) => !s.isWarmup).length;
+                      final allDone = ordered.every((e) {
+                        final logs =
+                            _setsByExercise[e.id] ?? const <SetsTableData>[];
+                        return e.status == 'done' ||
+                            logs.where((s) => !s.isWarmup).length >=
+                                e.targetSets;
+                      });
+                      return ZunoCard(
+                        elevatedTone: true,
+                        borderColor: (allDone ? colors.positive : colors.accent)
+                            .withValues(alpha: 0.45),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              allDone
+                                  ? 'ALL EXERCISES COMPLETE!'
+                                  : (completedSetsTotal == 0
+                                        ? 'STEP 1: START YOUR FIRST LIFT'
+                                        : 'UP NEXT'),
+                              style: ZunoTextStyles.labelMono(
+                                allDone ? colors.positive : colors.accentText,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              allDone
+                                  ? 'Great work! Tap Finish Workout below to save.'
+                                  : nextEx.exerciseNameSnapshot,
+                              style: ZunoTextStyles.headingLarge(colors.text),
+                            ),
+                            if (!allDone) ...<Widget>[
+                              const SizedBox(height: 2),
+                              Text(
+                                '$nextWorking of ${nextEx.targetSets} sets done  •  Target ${nextEx.targetRepMin}-${nextEx.targetRepMax} reps',
+                                style: ZunoTextStyles.bodyMedium(
+                                  colors.textSecondary,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: ZunoSpacing.s12),
+                            ZunoButton(
+                              label: allDone
+                                  ? 'Finish Workout'
+                                  : (nextWorking > 0
+                                        ? 'Continue Exercise'
+                                        : 'Start Exercise'),
+                              icon: allDone
+                                  ? Icons.check_circle_rounded
+                                  : Icons.play_arrow_rounded,
+                              onPressed: () async {
+                                if (allDone) {
+                                  await ref
+                                      .read(restTimerProvider.notifier)
+                                      .skip();
+                                  await ref
+                                      .read(sessionRepositoryProvider)
+                                      .finishSession(
+                                        sessionId: widget.sessionId,
+                                      );
+                                  if (context.mounted) {
+                                    context.go(
+                                      '/workout/${widget.sessionId}/summary',
+                                    );
+                                  }
+                                } else {
+                                  await context.push(
+                                    '/workout/${widget.sessionId}/exercise/${nextEx.id}',
+                                  );
+                                  await _load();
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: ZunoSpacing.s12),
+                ],
+                // Compact optional warm-up toggle (never pushes exercises off-screen)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ZunoPillChip(
+                    label: _showWarmup
+                        ? 'Hide Warm-up Tips'
+                        : 'Show Quick Warm-up Tips',
+                    icon: Icons.local_fire_department_rounded,
+                    selected: _showWarmup,
+                    onTap: () => setState(() => _showWarmup = !_showWarmup),
+                  ),
+                ),
+                const SizedBox(height: ZunoSpacing.s8),
                 if (_showWarmup) ...<Widget>[
                   ZunoCard(
                     elevatedTone: true,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: <Widget>[
-                            Row(
-                              children: <Widget>[
-                                Icon(
-                                  Icons.local_fire_department_rounded,
-                                  color: colors.accent,
-                                  size: 18,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'Quick Warm-up',
-                                  style: ZunoTextStyles.headingMedium(
-                                    colors.text,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            GestureDetector(
-                              onTap: () => setState(() => _showWarmup = false),
-                              child: Text(
-                                'Hide',
-                                style: ZunoTextStyles.bodyMedium(
-                                  colors.accentText,
-                                ).copyWith(fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: ZunoSpacing.s8),
                         for (final tip in _warmupTipsFor(
                           _session?.sessionType ?? 'full',
                         ))
@@ -468,9 +539,10 @@ final class _SessionChecklistScreenState
                       ],
                     ),
                   ),
-                for (final item in ordered) ...<Widget>[
+                for (var idx = 0; idx < ordered.length; idx++) ...<Widget>[
                   Builder(
                     builder: (context) {
+                      final item = ordered[idx];
                       final logged =
                           _setsByExercise[item.id] ?? const <SetsTableData>[];
                       final workingCount = logged
@@ -503,30 +575,41 @@ final class _SessionChecklistScreenState
                                           _catalogBySlug[item.exerciseSlug]
                                               ?.equipment ??
                                           'barbell',
-                                      size: 42,
+                                      size: 54,
                                     ),
-                                    if (isDone)
-                                      Positioned(
-                                        right: -4,
-                                        bottom: -4,
-                                        child: Container(
-                                          width: 18,
-                                          height: 18,
-                                          decoration: BoxDecoration(
-                                            color: colors.positive,
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: colors.surface1,
-                                              width: 1.5,
-                                            ),
-                                          ),
-                                          child: const Icon(
-                                            Icons.check_rounded,
-                                            size: 11,
-                                            color: ZunoPalette.pureWhite,
+                                    Positioned(
+                                      left: -5,
+                                      top: -5,
+                                      child: Container(
+                                        width: 20,
+                                        height: 20,
+                                        decoration: BoxDecoration(
+                                          color: isDone
+                                              ? colors.positive
+                                              : colors.accent,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: colors.surface1,
+                                            width: 1.5,
                                           ),
                                         ),
+                                        alignment: Alignment.center,
+                                        child: isDone
+                                            ? const Icon(
+                                                Icons.check_rounded,
+                                                size: 12,
+                                                color: ZunoPalette.pureWhite,
+                                              )
+                                            : Text(
+                                                '${idx + 1}',
+                                                style: const TextStyle(
+                                                  fontSize: 10.5,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: ZunoPalette.pureWhite,
+                                                ),
+                                              ),
                                       ),
+                                    ),
                                   ],
                                 ),
                                 const SizedBox(width: ZunoSpacing.s12),
@@ -541,8 +624,11 @@ final class _SessionChecklistScreenState
                                           colors.text,
                                         ),
                                       ),
+                                      const SizedBox(height: 2),
                                       Text(
-                                        '$workingCount of ${item.targetSets} sets done  •  ${item.targetRepMin}-${item.targetRepMax} reps',
+                                        isDone
+                                            ? 'Done! $workingCount sets logged'
+                                            : '$workingCount of ${item.targetSets} sets  •  ${item.targetRepMin}-${item.targetRepMax} reps',
                                         style: ZunoTextStyles.bodyMedium(
                                           isDone
                                               ? colors.positive
@@ -552,50 +638,51 @@ final class _SessionChecklistScreenState
                                     ],
                                   ),
                                 ),
-                                Icon(
-                                  Icons.chevron_right_rounded,
-                                  color: colors.textSecondary,
+                                PopupMenuButton<String>(
+                                  icon: Icon(
+                                    Icons.more_vert_rounded,
+                                    color: colors.textSecondary,
+                                  ),
+                                  onSelected: (val) {
+                                    if (val == 'targets') {
+                                      unawaited(_editTargets(item));
+                                    } else if (val == 'swap') {
+                                      unawaited(_swapEquipment(item));
+                                    }
+                                  },
+                                  itemBuilder: (_) => const <PopupMenuEntry<String>>[
+                                    PopupMenuItem<String>(
+                                      value: 'targets',
+                                      child: Text('Edit Sets, Reps & Rest'),
+                                    ),
+                                    PopupMenuItem<String>(
+                                      value: 'swap',
+                                      child: Text('Swap Exercise'),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
                             const SizedBox(height: ZunoSpacing.s12),
-                            Row(
-                              children: <Widget>[
-                                Expanded(
-                                  child: ZunoButton(
-                                    label: workingCount > 0
-                                        ? 'Edit Sets'
-                                        : 'Log Sets',
-                                    icon: Icons.edit_note_rounded,
-                                    compact: true,
-                                    variant: workingCount > 0
-                                        ? ZunoButtonVariant.secondary
-                                        : ZunoButtonVariant.primary,
-                                    onPressed: () async {
-                                      await context.push(
-                                        '/workout/${widget.sessionId}/exercise/${item.id}',
-                                      );
-                                      await _load();
-                                    },
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                ZunoButton(
-                                  label: 'Targets',
-                                  compact: true,
-                                  fullWidth: false,
-                                  variant: ZunoButtonVariant.secondary,
-                                  onPressed: () => _editTargets(item),
-                                ),
-                                const SizedBox(width: 6),
-                                ZunoButton(
-                                  label: 'Swap',
-                                  compact: true,
-                                  fullWidth: false,
-                                  variant: ZunoButtonVariant.secondary,
-                                  onPressed: () => _swapEquipment(item),
-                                ),
-                              ],
+                            ZunoButton(
+                              label: isDone
+                                  ? 'View or Edit Sets'
+                                  : (workingCount > 0
+                                        ? 'Log Next Set'
+                                        : 'Log Sets'),
+                              icon: isDone
+                                  ? Icons.edit_rounded
+                                  : Icons.check_circle_outline_rounded,
+                              compact: true,
+                              variant: isDone
+                                  ? ZunoButtonVariant.secondary
+                                  : ZunoButtonVariant.primary,
+                              onPressed: () async {
+                                await context.push(
+                                  '/workout/${widget.sessionId}/exercise/${item.id}',
+                                );
+                                await _load();
+                              },
                             ),
                           ],
                         ),
