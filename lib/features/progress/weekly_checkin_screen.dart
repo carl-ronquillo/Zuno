@@ -133,13 +133,23 @@ final class _WeeklyCheckinScreenState
       backgroundColor: colors.background,
       appBar: AppBar(
         title: Text(
-          'WEEKLY CHECK-IN',
+          'Weekly Check-In',
           style: ZunoTextStyles.headingLarge(colors.text),
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(ZunoSpacing.s16),
+        padding: const EdgeInsets.fromLTRB(
+          ZunoSpacing.s16,
+          ZunoSpacing.s16,
+          ZunoSpacing.s16,
+          96,
+        ),
         children: <Widget>[
+          Text(
+            'Log your weekly numbers to get plain-English tips for your workouts and food.',
+            style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+          ),
+          const SizedBox(height: ZunoSpacing.s12),
           Row(
             children: <Widget>[
               Expanded(
@@ -148,7 +158,7 @@ final class _WeeklyCheckinScreenState
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(labelText: 'WEIGHT (KG)'),
+                  decoration: const InputDecoration(labelText: 'Body Weight (kg)'),
                 ),
               ),
               const SizedBox(width: ZunoSpacing.s12),
@@ -158,7 +168,7 @@ final class _WeeklyCheckinScreenState
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(labelText: 'WAIST (CM)'),
+                  decoration: const InputDecoration(labelText: 'Waist (cm)'),
                 ),
               ),
             ],
@@ -170,7 +180,10 @@ final class _WeeklyCheckinScreenState
                 child: TextField(
                   controller: _adherenceCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'ADHERENCE %'),
+                  decoration: const InputDecoration(
+                    labelText: 'Plan Consistency (%)',
+                    helperText: '0 to 100%',
+                  ),
                 ),
               ),
               const SizedBox(width: ZunoSpacing.s12),
@@ -178,66 +191,78 @@ final class _WeeklyCheckinScreenState
                 child: TextField(
                   controller: _caloriesCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'AVG KCAL/DAY'),
+                  decoration: const InputDecoration(
+                    labelText: 'Avg Calories / Day',
+                    helperText: 'Daily average',
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: ZunoSpacing.s16),
           _ScorePicker(
-            label: 'SLEEP (1-5)',
+            label: 'Sleep Quality',
             value: _sleep,
             onChanged: (v) => setState(() => _sleep = v),
           ),
           _ScorePicker(
-            label: 'ENERGY (1-5)',
+            label: 'Daily Energy',
             value: _energy,
             onChanged: (v) => setState(() => _energy = v),
           ),
           _ScorePicker(
-            label: 'SORENESS (1-5)',
+            label: 'Muscle Soreness',
             value: _soreness,
             onChanged: (v) => setState(() => _soreness = v),
           ),
           _ScorePicker(
-            label: 'STRESS (1-5)',
+            label: 'Stress Level',
             value: _stress,
             onChanged: (v) => setState(() => _stress = v),
           ),
           const SizedBox(height: ZunoSpacing.s16),
           ZunoButton(
-            label: 'SAVE CHECK-IN & GET ADJUSTMENTS',
+            label: 'Save Check-In & Get Tips',
+            icon: Icons.check_circle_rounded,
             onPressed: _submit,
           ),
           if (_generatedTips.isNotEmpty) ...<Widget>[
             const SizedBox(height: ZunoSpacing.s16),
-            ZunoCard(
-              elevatedTone: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    'RULE-BASED FEEDBACK',
-                    style: ZunoTextStyles.labelMono(colors.positive),
-                  ),
-                  const SizedBox(height: ZunoSpacing.s8),
-                  for (final t in _generatedTips)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: ZunoSpacing.s8),
-                      child: Text(
-                        '+ $t',
-                        style: ZunoTextStyles.bodyMedium(colors.text),
-                      ),
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0.94, end: 1.0),
+              duration: const Duration(milliseconds: 280),
+              curve: Curves.easeOutBack,
+              builder: (context, scale, child) =>
+                  Transform.scale(scale: scale, child: child),
+              child: ZunoCard(
+                elevatedTone: true,
+                borderColor: colors.positive.withValues(alpha: 0.5),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'Your Weekly Tips',
+                      style: ZunoTextStyles.headingMedium(colors.positive),
                     ),
-                ],
+                    const SizedBox(height: ZunoSpacing.s8),
+                    for (final t in _generatedTips)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: ZunoSpacing.s8),
+                        child: Text(
+                          '• $t',
+                          style: ZunoTextStyles.bodyMedium(colors.text),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ],
           if (_history.isNotEmpty) ...<Widget>[
             const SizedBox(height: ZunoSpacing.s24),
             Text(
-              'PAST CHECK-INS',
-              style: ZunoTextStyles.labelMono(colors.textSecondary),
+              'Past Check-Ins',
+              style: ZunoTextStyles.headingMedium(colors.text),
             ),
             const SizedBox(height: ZunoSpacing.s8),
             for (final h in _history.take(8))
@@ -246,8 +271,8 @@ final class _WeeklyCheckinScreenState
                 child: ZunoCard(
                   padding: const EdgeInsets.all(ZunoSpacing.s12),
                   child: Text(
-                    '${h.weekStart}  /  ${h.weightKg?.toStringAsFixed(1) ?? "-"} kg  /  ${h.adherencePct ?? 0}% adh  /  ${h.avgCaloriesKcal ?? 0} kcal',
-                    style: ZunoTextStyles.labelMono(colors.text),
+                    '${h.weekStart}  •  ${h.weightKg?.toStringAsFixed(1) ?? "-"} kg  •  ${h.adherencePct ?? 0}% consistent  •  ${h.avgCaloriesKcal ?? 0} cal',
+                    style: ZunoTextStyles.bodyMedium(colors.text),
                   ),
                 ),
               ),

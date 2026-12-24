@@ -152,7 +152,7 @@ final class _NutritionTargetsScreenState
                   controller: _weightCtrl,
                   onChanged: (_) => setState(() {}),
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'WEIGHT KG'),
+                  decoration: const InputDecoration(labelText: 'Weight (kg)'),
                 ),
               ),
               const SizedBox(width: ZunoSpacing.s8),
@@ -161,7 +161,7 @@ final class _NutritionTargetsScreenState
                   controller: _heightCtrl,
                   onChanged: (_) => setState(() {}),
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'HEIGHT CM'),
+                  decoration: const InputDecoration(labelText: 'Height (cm)'),
                 ),
               ),
               const SizedBox(width: ZunoSpacing.s8),
@@ -170,7 +170,7 @@ final class _NutritionTargetsScreenState
                   controller: _ageCtrl,
                   onChanged: (_) => setState(() {}),
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'AGE'),
+                  decoration: const InputDecoration(labelText: 'Age'),
                 ),
               ),
             ],
@@ -230,7 +230,7 @@ final class _NutritionTargetsScreenState
                   controller: _neckCtrl,
                   onChanged: (_) => setState(() {}),
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'NECK CM'),
+                  decoration: const InputDecoration(labelText: 'Neck (cm)'),
                 ),
               ),
               const SizedBox(width: ZunoSpacing.s8),
@@ -239,7 +239,7 @@ final class _NutritionTargetsScreenState
                   controller: _waistCtrl,
                   onChanged: (_) => setState(() {}),
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'WAIST CM'),
+                  decoration: const InputDecoration(labelText: 'Waist (cm)'),
                 ),
               ),
               if (_sex == BiologicalSex.female) ...<Widget>[
@@ -249,7 +249,7 @@ final class _NutritionTargetsScreenState
                     controller: _hipCtrl,
                     onChanged: (_) => setState(() {}),
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'HIP CM'),
+                    decoration: const InputDecoration(labelText: 'Hip (cm)'),
                   ),
                 ),
               ],
@@ -261,7 +261,7 @@ final class _NutritionTargetsScreenState
             onChanged: (_) => setState(() {}),
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(
-              labelText: 'MANUAL BODY FAT % OVERRIDE (OPTIONAL)',
+              labelText: 'Custom Body Fat % (optional)',
             ),
           ),
           const SizedBox(height: ZunoSpacing.s12),
@@ -302,7 +302,7 @@ final class _NutritionTargetsScreenState
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Body composition entry logged.'),
+                          content: Text('Body measurements saved!'),
                         ),
                       );
                     }

@@ -2,16 +2,20 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuno/core/theme/zuno_theme.dart';
 import 'package:zuno/core/widgets/exercise_3d_assets.dart';
 import 'package:zuno/core/widgets/exercise_demo_painters.dart';
 import 'package:zuno/core/widgets/exercise_equipment_icon.dart';
 import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/session_repository.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
+import 'package:zuno/domain/calorie_calculator.dart';
 import 'package:zuno/domain/planner_rules.dart';
+import 'package:zuno/domain/progression_engine.dart';
+import 'package:zuno/domain/recovery_and_checkin.dart';
 import 'package:zuno/features/coach/side_coach_sheet.dart';
 import 'package:zuno/features/tutorial/uno_tutorial_overlay.dart';
 
@@ -388,9 +392,9 @@ void main() {
         equipment: 'machine',
         primaryMuscle: 'back',
       );
-      expect(frames, hasLength(5));
+      expect(frames, hasLength(7));
       expect(frames.first, 'assets/exercises/chest_supported_tbar_f0.jpg');
-      expect(frames.last, 'assets/exercises/chest_supported_tbar_f4.jpg');
+      expect(frames.last, 'assets/exercises/chest_supported_tbar_f6.jpg');
 
       final raw = File('assets/seed/exercises.json').readAsStringSync();
       final list = (jsonDecode(raw) as List<Object?>).cast<Map<String, Object?>>();
@@ -407,5 +411,87 @@ void main() {
         expect(kAllExerciseSceneKeys, contains(scene));
       }
     });
+
+    test('check-in and progression feedback avoids jargon like adherence or deload', () {
+      final lowCons = RecoveryAndCheckinEngine.evaluateWeeklyCheckin(
+        const WeeklyCheckinInput(
+          goal: TrainingGoal.buildMuscle,
+          weeklyWeightsOldestFirst: <double>[70, 70.2],
+          adherencePct: 50,
+          avgCaloriesKcal: 2600,
+          targetCaloriesKcal: 2600,
+          sleepScore: 4,
+          sorenessScore: 2,
+        ),
+      );
+      expect(lowCons.join(' ').toLowerCase().contains('adherence'), isFalse);
+
+      final flat = <SessionLiftSummary>[
+        SessionLiftSummary(
+          performedAt: DateTime(2026, 12, 1),
+          workingSets: const <LoggedSetSnapshot>[
+            LoggedSetSnapshot(weightKg: 80, reps: 8),
+          ],
+        ),
+        SessionLiftSummary(
+          performedAt: DateTime(2026, 12, 5),
+          workingSets: const <LoggedSetSnapshot>[
+            LoggedSetSnapshot(weightKg: 80, reps: 8),
+          ],
+        ),
+        SessionLiftSummary(
+          performedAt: DateTime(2026, 12, 9),
+          workingSets: const <LoggedSetSnapshot>[
+            LoggedSetSnapshot(weightKg: 80, reps: 8),
+          ],
+        ),
+      ];
+      final stall = ProgressionEngine.detectPlateau(flat);
+      expect(stall, isNotNull);
+      expect(stall!.options.join(' ').toLowerCase().contains('deload'), isFalse);
+    });
+
+    testWidgets(
+      'Uno chatbox clears deleted draft cleanly without prepending previous text on refocus',
+      (tester) async {
+        final db = ZunoDatabase.inMemory();
+        addTearDown(db.close);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [zunoDatabaseProvider.overrideWithValue(db)],
+            child: MaterialApp(
+              theme: ZunoTheme.dark(),
+              home: const Scaffold(body: CoachChatPanel()),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+
+        final fieldFinder = find.byType(TextField);
+        expect(fieldFinder, findsOneWidget);
+
+        // Type "hi" then delete it completely
+        await tester.tap(fieldFinder);
+        await tester.pump();
+        await tester.enterText(fieldFinder, 'hi');
+        await tester.pump();
+        await tester.enterText(fieldFinder, '');
+        await tester.pump();
+
+        // Simulate unfocusing & tapping back into the chatbox, then typing new text
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pump();
+        await tester.tap(fieldFinder);
+        await tester.pump();
+        await tester.enterText(fieldFinder, 'bench press swap');
+        await tester.pump();
+
+        final tf = tester.widget<TextField>(fieldFinder);
+        expect(tf.controller!.text, 'bench press swap');
+        expect(tf.autocorrect, isFalse);
+        expect(tf.enableSuggestions, isFalse);
+      },
+    );
   });
 }

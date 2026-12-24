@@ -15,14 +15,14 @@
     "is_best_pick": true,
     "cues": [
       "Set seat so handles line up with mid-chest",
-      "Keep scapulae pinned to pad and arc elbows together"
+      "Keep shoulder blades pinned to pad and arc elbows together"
     ],
     "common_mistakes": [
       "Rolling shoulders forward at lockout",
       "Bouncing the stack at the stretch"
     ],
-    "evidence_note": "Stable resistance profile through horizontal adduction with high pec tension.",
-    "traditional_note": "Staple pre-exhaust or finisher for clean chest contraction without joint fatigue.",
+    "evidence_note": "Stable resistance profile through bringing your arms across your chest with high pec tension.",
+    "traditional_note": "Staple warm-up or finisher for clean chest contraction without joint fatigue.",
     "swap_alternative_slugs": [
       "cable-fly-mid",
       "dumbbell-fly"
@@ -51,7 +51,7 @@
       "Setting bench too steep so front delts take over",
       "Flaring elbows to 90 degrees"
     ],
-    "evidence_note": "30-degree incline biases clavicular pec fibers while allowing deep humeral stretch.",
+    "evidence_note": "30-degree incline biases upper chest while allowing deep shoulder stretch.",
     "traditional_note": "Go-to upper chest builder that lets wrists track naturally.",
     "swap_alternative_slugs": [
       "incline-barbell-press",
@@ -74,7 +74,7 @@
     "is_most_known": true,
     "is_best_pick": true,
     "cues": [
-      "Retract shoulder blades, drive feet into floor",
+      "squeeze back shoulder blades, drive feet into floor",
       "Touch lower sternum and press slightly back toward rack"
     ],
     "common_mistakes": [
@@ -82,7 +82,7 @@
       "Lifting hips off the bench"
     ],
     "evidence_note": "High mechanical tension and easy micro-loading make it a strong horizontal press benchmark.",
-    "traditional_note": "Classic strength anchor; control the descent for pec hypertrophy.",
+    "traditional_note": "Classic strength anchor; control the descent for pec muscle growth.",
     "swap_alternative_slugs": [
       "flat-dumbbell-press",
       "machine-chest-press"
@@ -171,7 +171,7 @@
       "Flaring elbows hard",
       "Excessive lower-back arch turning it flat"
     ],
-    "evidence_note": "Heavy progressive loading for clavicular head of pectoralis major.",
+    "evidence_note": "Heavy progressive loading for upper-chest head of chest.",
     "traditional_note": "Old-school upper-shelf builder.",
     "swap_alternative_slugs": [
       "incline-dumbbell-press",
@@ -202,7 +202,7 @@
       "Locking out hard every rep"
     ],
     "evidence_note": "Fixed bar path eliminates stabilization demand for maximal pec stimulus.",
-    "traditional_note": "Bodybuilder favorite for pushing hard sets safely to 0-1 RIR.",
+    "traditional_note": "Bodybuilder favorite for pushing hard sets safely to 0-1 reps left.",
     "swap_alternative_slugs": [
       "incline-dumbbell-press",
       "incline-machine-press"
@@ -229,7 +229,7 @@
     ],
     "common_mistakes": [
       "Letting shoulders roll forward",
-      "Rushing eccentric"
+      "Rushing lowering"
     ],
     "evidence_note": "Converging arms match natural pec line of pull.",
     "traditional_note": "Reliable heavy upper chest swap when dumbbells are busy.",
@@ -318,7 +318,7 @@
       "Shrugging traps",
       "Bending wrists backward"
     ],
-    "evidence_note": "Follows upper clavicular fiber orientation in adduction plus flexion.",
+    "evidence_note": "Follows upper upper-chest fiber orientation in inward squeeze plus flexion.",
     "traditional_note": "Strong upper-chest isolation finisher.",
     "swap_alternative_slugs": [
       "incline-dumbbell-press",
@@ -377,7 +377,7 @@
       "Bouncing out of bottom",
       "Excessive decline angle"
     ],
-    "evidence_note": "Strong sternocostal pec leverage with less anterior delt stress.",
+    "evidence_note": "Strong sternocostal pec leverage with less front shoulders stress.",
     "traditional_note": "Good alternative if flat bench irritates shoulders.",
     "swap_alternative_slugs": [
       "chest-dip",
@@ -465,7 +465,7 @@
       "Sagging hips",
       "Flaring elbows straight out"
     ],
-    "evidence_note": "Allows natural scapular upward rotation and deep pec stretch.",
+    "evidence_note": "Allows natural shoulder-blade upward rotation and deep pec stretch.",
     "traditional_note": "Reliable home or travel pressing staple.",
     "swap_alternative_slugs": [
       "flat-dumbbell-press",
@@ -555,7 +555,7 @@
       "Cutting bottom third of rep",
       "Craining chin over bar"
     ],
-    "evidence_note": "High lat and brachialis recruitment across full shoulder flexion.",
+    "evidence_note": "High lat and outer upper arm recruitment across full shoulder flexion.",
     "traditional_note": "Gold-standard measure of relative upper-body pulling strength.",
     "swap_alternative_slugs": [
       "lat-pulldown-wide",
@@ -609,7 +609,7 @@
     "is_best_pick": true,
     "cues": [
       "Plant chest firmly into pad",
-      "Let shoulder blades protract on stretch, then squeeze back hard"
+      "Let shoulder blades reach forward on stretch, then squeeze back hard"
     ],
     "common_mistakes": [
       "Lifting chest off pad to heave weight",
@@ -644,9 +644,9 @@
     ],
     "common_mistakes": [
       "Standing nearly upright and shrugging",
-      "Rounding lumbar spine"
+      "Rounding lower back"
     ],
-    "evidence_note": "Heavy total-back overload building spinal erectors, traps, and lats together.",
+    "evidence_note": "Heavy total-back overload building lower back muscles, traps, and lats together.",
     "traditional_note": "Foundation movement for dense back thickness.",
     "swap_alternative_slugs": [
       "pendlay-row",
@@ -730,7 +730,7 @@
     "is_best_pick": true,
     "cues": [
       "Anchor chest into pad",
-      "Pull handles smoothly with full scapular glide"
+      "Pull handles smoothly with full shoulder-blade glide"
     ],
     "common_mistakes": [
       "Bouncing off bottom stop",
@@ -795,7 +795,7 @@
       "Pulling past hip line"
     ],
     "evidence_note": "Lines up cable vector directly with lower lat fibers.",
-    "traditional_note": "Modern hypertrophy staple for lower-lat detail.",
+    "traditional_note": "Modern muscle growth staple for lower-lat detail.",
     "swap_alternative_slugs": [
       "neutral-lat-pulldown",
       "straight-arm-pulldown"
@@ -883,7 +883,7 @@
       "Rising torso up each rep",
       "Dropping bar uncontrollably"
     ],
-    "evidence_note": "Dead-stop reps remove stretch reflex for pure concentric back power.",
+    "evidence_note": "Dead-stop reps remove stretch reflex for pure lifting back power.",
     "traditional_note": "Great carryover to deadlift lockout and upper-back rigidity.",
     "swap_alternative_slugs": [
       "barbell-row",
@@ -914,7 +914,7 @@
       "Shortening the deep bottom stretch"
     ],
     "evidence_note": "Unique angled resistance arc loads upper back and rear delts heavily.",
-    "traditional_note": "Beloved hypertrophy variation for stubborn upper-back growth.",
+    "traditional_note": "Beloved muscle growth variation for stubborn upper-back growth.",
     "swap_alternative_slugs": [
       "single-arm-dumbbell-row",
       "chest-supported-row"
@@ -944,7 +944,7 @@
       "Hyperextending lower back at top",
       "Hitching bar up thighs"
     ],
-    "evidence_note": "High mechanical overload on spinal erectors and upper traps.",
+    "evidence_note": "High mechanical overload on lower back muscles and upper traps.",
     "traditional_note": "Classic heavy back-density movement.",
     "swap_alternative_slugs": [
       "barbell-deadlift",
@@ -973,7 +973,7 @@
       "Rolling shoulders in circles",
       "Bending elbows to lift bar"
     ],
-    "evidence_note": "Direct upper-trapezius elevation loading.",
+    "evidence_note": "Direct upper-traps elevation loading.",
     "traditional_note": "Use straps so grip never cuts trap sets short.",
     "swap_alternative_slugs": [
       "dumbbell-shrug",
@@ -1000,7 +1000,7 @@
     ],
     "common_mistakes": [
       "Bouncing hips",
-      "Rushing eccentric"
+      "Rushing lowering"
     ],
     "evidence_note": "Hands at sides match upper-trap fiber angle nicely.",
     "traditional_note": "Simple, effective trap isolation.",
@@ -1025,13 +1025,13 @@
     "is_best_pick": true,
     "cues": [
       "Keep arms straight on a chest-supported row",
-      "Retract shoulder blades hard together and pause"
+      "squeeze back shoulder blades hard together and pause"
     ],
     "common_mistakes": [
       "Bending elbows",
       "Shrugging upward instead of backward"
     ],
-    "evidence_note": "Directly isolates middle trapezius and rhomboids without arm fatigue.",
+    "evidence_note": "Directly isolates middle traps and rhomboids without arm fatigue.",
     "traditional_note": "High-return drill for mid-back thickness.",
     "swap_alternative_slugs": [
       "chest-supported-row",
@@ -1058,10 +1058,10 @@
       "Hinge cleanly and extend to neutral spine without overarching"
     ],
     "common_mistakes": [
-      "Hyperextending lumbar spine at top",
+      "Hyperextending lower back at top",
       "Bouncing at bottom"
     ],
-    "evidence_note": "Safe progressive loading for spinal erectors and posterior chain.",
+    "evidence_note": "Safe progressive loading for lower back muscles and backside muscles (glutes, hamstrings, and lower back).",
     "traditional_note": "Keep lower back resilient for heavy squats and rows.",
     "swap_alternative_slugs": [
       "romanian-deadlift",
@@ -1118,7 +1118,7 @@
       "Flaring ribs and overarching back",
       "Stopping halfway down"
     ],
-    "evidence_note": "External stability lets anterior and lateral delts push close to failure.",
+    "evidence_note": "External stability lets front and lateral delts push close to failure.",
     "traditional_note": "Joint-friendly heavy overhead press.",
     "swap_alternative_slugs": [
       "seated-dumbbell-shoulder-press",
@@ -1138,14 +1138,14 @@
     "is_most_known": true,
     "is_best_pick": true,
     "cues": [
-      "Raise arms in scapular plane 20 to 30 degrees forward",
+      "Raise arms in shoulder-blade plane 20 to 30 degrees forward",
       "Lead with elbows and control the negative"
     ],
     "common_mistakes": [
       "Swinging hips to launch heavy bells",
       "Shrugging upper traps"
     ],
-    "evidence_note": "Peak tension at top of shoulder abduction; pair with cable variation for full curve.",
+    "evidence_note": "Peak tension at top of lifting your arms out to the sides; pair with cable variation for full curve.",
     "traditional_note": "Timeless side-delt builder.",
     "swap_alternative_slugs": [
       "lateral-raise-machine",
@@ -1166,7 +1166,7 @@
     "is_best_pick": true,
     "cues": [
       "Set pulley around wrist or hip height",
-      "Sweep arm across body into full abduction cleanly"
+      "Sweep arm across body into full outward lift cleanly"
     ],
     "common_mistakes": [
       "Leaning away excessively",
@@ -1201,7 +1201,7 @@
       "Arching lower back off pad",
       "Clanking bells together"
     ],
-    "evidence_note": "Strong anterior delt and tricep stimulus with natural scapular-plane path.",
+    "evidence_note": "Strong front shoulders and tricep stimulus with natural shoulder-blade-plane path.",
     "traditional_note": "Classic mass builder for shoulders.",
     "swap_alternative_slugs": [
       "machine-shoulder-press",
@@ -1228,7 +1228,7 @@
       "Move head back slightly to clear bar, then lock overhead"
     ],
     "common_mistakes": [
-      "Excessive lumbar lean",
+      "Excessive lower back lean",
       "Bouncing knees like a push press"
     ],
     "evidence_note": "Full-body braced vertical press for raw overhead strength.",
@@ -1260,7 +1260,7 @@
       "Rushing the rotation",
       "Going too heavy and losing shoulder control"
     ],
-    "evidence_note": "Long time under tension through anterior and medial delts.",
+    "evidence_note": "Long time under tension through front and side shoulders.",
     "traditional_note": "Classic golden-era shoulder variation.",
     "swap_alternative_slugs": [
       "seated-dumbbell-shoulder-press",
@@ -1315,10 +1315,10 @@
       "Sweep handles back focusing on rear delts, not just squeezing blades"
     ],
     "common_mistakes": [
-      "Over-retracting scapulae so traps do all the work",
+      "Over-squeeze back shoulder blades so traps do all the work",
       "Dropping elbows low"
     ],
-    "evidence_note": "Direct horizontal abduction isolation for posterior deltoid.",
+    "evidence_note": "Direct horizontal outward lift isolation for rear deltoid.",
     "traditional_note": "Cleanest machine option for rear delts.",
     "swap_alternative_slugs": [
       "cable-rear-delt-fly",
@@ -1347,7 +1347,7 @@
       "Pulling to chest like a row",
       "Leaning back and using body weight"
     ],
-    "evidence_note": "Combines horizontal abduction and external rotation for rear delts and cuff health.",
+    "evidence_note": "Combines horizontal outward lift and external rotation for rear delts and cuff health.",
     "traditional_note": "Keeps pressing shoulders feeling solid.",
     "swap_alternative_slugs": [
       "reverse-pec-deck",
@@ -1376,7 +1376,7 @@
       "Shrugging shoulders",
       "Bending elbows heavily"
     ],
-    "evidence_note": "Matches posterior deltoid fiber angle with continuous cable resistance.",
+    "evidence_note": "Matches rear deltoid fiber angle with continuous cable resistance.",
     "traditional_note": "High-tension rear delt builder.",
     "swap_alternative_slugs": [
       "reverse-pec-deck",
@@ -1490,8 +1490,8 @@
       "Swinging hips",
       "Locking elbows stiff"
     ],
-    "evidence_note": "Targeted anterior delt isolation when pressing volume is low.",
-    "traditional_note": "Optional finisher; skip if pressing volume already hits front delts hard.",
+    "evidence_note": "Targeted front shoulders isolation when pressing weekly sets is low.",
+    "traditional_note": "Optional finisher; skip if pressing weekly sets already hits front delts hard.",
     "swap_alternative_slugs": [
       "machine-shoulder-press",
       "seated-dumbbell-shoulder-press"
@@ -1607,7 +1607,7 @@
       "Swinging elbows forward on every rep",
       "Turning wrists half-way"
     ],
-    "evidence_note": "Places long head of biceps in a lengthened shoulder-extended position.",
+    "evidence_note": "Places upper muscle belly of biceps in a lengthened shoulder-extended position.",
     "traditional_note": "High-value stretch curl for bicep peak and fullness.",
     "swap_alternative_slugs": [
       "bayesian-cable-curl",
@@ -1723,7 +1723,7 @@
       "Turning wrists supinated",
       "Using body english"
     ],
-    "evidence_note": "Strong brachialis and brachioradialis activation alongside biceps.",
+    "evidence_note": "Strong outer upper arm and upper forearm activation alongside biceps.",
     "traditional_note": "Builds thick upper arms and sturdy forearms.",
     "swap_alternative_slugs": [
       "rope-hammer-curl",
@@ -1752,7 +1752,7 @@
       "Flaring elbows wide",
       "Leaning back"
     ],
-    "evidence_note": "Constant cable tension across brachioradialis and brachialis.",
+    "evidence_note": "Constant cable tension across upper forearm and outer upper arm.",
     "traditional_note": "Smooth alternative when dumbbells are tied up.",
     "swap_alternative_slugs": [
       "hammer-curl",
@@ -1779,7 +1779,7 @@
     ],
     "common_mistakes": [
       "Leaning sideways to heave bell",
-      "Rushing eccentric"
+      "Rushing lowering"
     ],
     "evidence_note": "Trains both elbow flexion and forearm supination.",
     "traditional_note": "Simple, effective, needs zero setup.",
@@ -1893,7 +1893,7 @@
       "Curling wrists down",
       "Swinging torso"
     ],
-    "evidence_note": "Biases brachioradialis and forearm extensors heavily.",
+    "evidence_note": "Biases upper forearm and forearm extensors heavily.",
     "traditional_note": "Useful for forearm size and elbow resilience.",
     "swap_alternative_slugs": [
       "hammer-curl",
@@ -1977,7 +1977,7 @@
       "Flaring elbows wildly",
       "Overarching lower back"
     ],
-    "evidence_note": "Shoulder flexion stretches the biarticular long head of the triceps for superior hypertrophy.",
+    "evidence_note": "Shoulder flexion stretches the biarticular back of your upper arm for superior muscle growth.",
     "traditional_note": "Must-have pairing with pushdowns for full three-head arm thickness.",
     "swap_alternative_slugs": [
       "ez-bar-skullcrusher",
@@ -2032,7 +2032,7 @@
       "Dropping bar to nose with vertical arms"
     ],
     "evidence_note": "Heavy progressive loading through deep elbow flexion.",
-    "traditional_note": "Classic mass builder for the long head.",
+    "traditional_note": "Classic mass builder for the upper muscle belly.",
     "swap_alternative_slugs": [
       "tricep-extension",
       "incline-skullcrusher"
@@ -2085,7 +2085,7 @@
       "Flaring ribs",
       "Cutting bottom stretch"
     ],
-    "evidence_note": "Loads long head in deep stretch using simple free weights.",
+    "evidence_note": "Loads upper muscle belly in deep stretch using simple free weights.",
     "traditional_note": "Reliable overhead option in dumbbell-only gyms.",
     "swap_alternative_slugs": [
       "tricep-extension",
@@ -2343,7 +2343,7 @@
       "Caving knees hard inward",
       "Rising hips faster than chest"
     ],
-    "evidence_note": "Deep knee flexion under heavy axial load yields strong quad and glute hypertrophy.",
+    "evidence_note": "Deep knee flexion under heavy axial load yields strong quad and glute muscle growth.",
     "traditional_note": "Cornerstone lower-body lift.",
     "swap_alternative_slugs": [
       "hack-squat",
@@ -2373,7 +2373,7 @@
       "Cutting depth to load extra plates"
     ],
     "evidence_note": "Eliminates spinal stability limiters so quads hit extreme knee flexion safely.",
-    "traditional_note": "Premier hypertrophy machine for quad sweep.",
+    "traditional_note": "Premier muscle growth machine for quad sweep.",
     "swap_alternative_slugs": [
       "pendulum-squat",
       "leg-press"
@@ -2402,7 +2402,7 @@
       "Slamming knees into hyperextended lockout"
     ],
     "evidence_note": "High stable quad overload with low systemic fatigue.",
-    "traditional_note": "Workhorse movement for adding safe leg volume.",
+    "traditional_note": "Workhorse movement for adding safe leg weekly sets.",
     "swap_alternative_slugs": [
       "hack-squat",
       "barbell-back-squat"
@@ -2488,7 +2488,7 @@
       "Dropping elbows and pitching forward",
       "Cutting depth"
     ],
-    "evidence_note": "Upright torso maximizes knee-extensor moment arm.",
+    "evidence_note": "Upright torso maximizes knee-extensor leverage.",
     "traditional_note": "Great quad builder if mobility permits.",
     "swap_alternative_slugs": [
       "hack-squat",
@@ -2510,12 +2510,12 @@
     "is_most_known": false,
     "is_best_pick": true,
     "cues": [
-      "Feet low on sled, full ankle dorsiflexion",
+      "Feet low on sled, full ankle pulling toes up",
       "Descend smoothly into deep pause and drive up"
     ],
     "common_mistakes": [
       "Heels lifting",
-      "Rushing eccentric"
+      "Rushing lowering"
     ],
     "evidence_note": "Arced resistance curve matches quad strength across deep knee flexion.",
     "traditional_note": "Elite quad machine if your gym has one.",
@@ -2576,7 +2576,7 @@
       "Narrow tightrope balance stance"
     ],
     "evidence_note": "Dynamic unilateral knee and hip extension.",
-    "traditional_note": "High conditioning and hypertrophy finisher.",
+    "traditional_note": "High conditioning and muscle growth finisher.",
     "swap_alternative_slugs": [
       "bulgarian-split-squat",
       "reverse-lunge"
@@ -2688,7 +2688,7 @@
     ],
     "common_mistakes": [
       "Standing too close to bench",
-      "Rushing eccentric"
+      "Rushing lowering"
     ],
     "evidence_note": "Removes balance wobble so single-leg quad output peaks.",
     "traditional_note": "Easier to push heavy than free-weight split squats.",
@@ -2746,7 +2746,7 @@
     ],
     "common_mistakes": [
       "Bouncing off back calf",
-      "Box too high causing lumbar rounding"
+      "Box too high causing lower back rounding"
     ],
     "evidence_note": "Clean single-leg knee and hip extension.",
     "traditional_note": "Good unilateral option for limited gyms.",
@@ -2805,10 +2805,10 @@
     ],
     "common_mistakes": [
       "Bending knees into a squat",
-      "Rounding lumbar spine to chase floor depth"
+      "Rounding lower back to chase floor depth"
     ],
-    "evidence_note": "Loaded hip hinge produces massive eccentric hamstring tension.",
-    "traditional_note": "Primary posterior-chain builder.",
+    "evidence_note": "Loaded hip hinge produces massive lowering hamstring tension.",
+    "traditional_note": "Primary rear-chain builder.",
     "swap_alternative_slugs": [
       "dumbbell-rdl",
       "stiff-leg-deadlift"
@@ -2835,7 +2835,7 @@
       "Cutting top or bottom range"
     ],
     "evidence_note": "Hip-flexed seated position puts hamstrings at longer muscle length, shown to outperform lying curls.",
-    "traditional_note": "Priority hamstring isolation in modern hypertrophy programming.",
+    "traditional_note": "Priority hamstring isolation in modern muscle growth programming.",
     "swap_alternative_slugs": [
       "lying-leg-curl",
       "single-leg-curl"
@@ -2924,8 +2924,8 @@
       "Jerking slack off ground",
       "Hips shooting up first"
     ],
-    "evidence_note": "Maximum total posterior-chain force output; high systemic fatigue.",
-    "traditional_note": "Ultimate strength test; program carefully alongside hypertrophy volume.",
+    "evidence_note": "Maximum total rear-chain force output; high systemic fatigue.",
+    "traditional_note": "Ultimate strength test; program carefully alongside muscle growth weekly sets.",
     "swap_alternative_slugs": [
       "romanian-deadlift",
       "stiff-leg-deadlift"
@@ -2955,7 +2955,7 @@
       "Bouncing plates"
     ],
     "evidence_note": "Extreme lengthened hamstring load from a dead stop.",
-    "traditional_note": "Pure posterior-chain mass builder.",
+    "traditional_note": "Pure rear-chain mass builder.",
     "swap_alternative_slugs": [
       "romanian-deadlift",
       "dumbbell-rdl"
@@ -3039,7 +3039,7 @@
       "Folding sharply at hips",
       "Dropping immediately"
     ],
-    "evidence_note": "Supramaximal eccentric knee-flexor loading backed by hamstring injury-prevention data.",
+    "evidence_note": "Supramaximal lowering knee-flexor loading backed by hamstring injury-prevention data.",
     "traditional_note": "Tough bodyweight finisher.",
     "swap_alternative_slugs": [
       "lying-leg-curl",
@@ -3069,7 +3069,7 @@
       "Going too heavy and losing spinal alignment",
       "Turning into a half squat"
     ],
-    "evidence_note": "Long lever arm builds erectors and hamstrings together.",
+    "evidence_note": "Long lever arm builds lower back muscles and hamstrings together.",
     "traditional_note": "Strength accessory that carries directly into heavy squats.",
     "swap_alternative_slugs": [
       "romanian-deadlift",
@@ -3100,7 +3100,7 @@
       "Using momentum off bottom"
     ],
     "evidence_note": "Trains hip extension and knee flexion simultaneously.",
-    "traditional_note": "Gold-standard posterior-chain bodyweight station.",
+    "traditional_note": "Gold-standard rear-chain bodyweight station.",
     "swap_alternative_slugs": [
       "lying-leg-curl",
       "nordic-hamstring-curl"
@@ -3152,13 +3152,13 @@
     "is_best_pick": true,
     "cues": [
       "Upper back resting across bench edge, shins vertical at top",
-      "Drive hips to full lockout with posterior pelvic tilt, pause 1 second"
+      "Drive hips to full lockout with rear pelvic tilt, pause 1 second"
     ],
     "common_mistakes": [
       "Hyperextending lower back instead of tucking pelvis",
       "Feet too close or far"
     ],
-    "evidence_note": "Peak gluteus maximus tension in the shortened hip-extension position.",
+    "evidence_note": "Peak main glutes tension in the shortened hip-extension position.",
     "traditional_note": "Heavy direct glute staple.",
     "swap_alternative_slugs": [
       "machine-hip-thrust",
@@ -3214,7 +3214,7 @@
       "Slamming stack together",
       "Using jerky body heave"
     ],
-    "evidence_note": "Directly loads gluteus medius and upper glute fibers.",
+    "evidence_note": "Directly loads outer glutes and upper glute fibers.",
     "traditional_note": "Clean upper-glute isolation.",
     "swap_alternative_slugs": [
       "cable-hip-abduction",
@@ -3303,7 +3303,7 @@
       "Hips shooting up early",
       "Knees collapsing inward"
     ],
-    "evidence_note": "Strong glute and adductor demand with reduced lumbar shear.",
+    "evidence_note": "Strong glute and adductor demand with reduced lower back shear.",
     "traditional_note": "Great alternative to conventional pulls for hip-dominant lifters.",
     "swap_alternative_slugs": [
       "barbell-deadlift",
@@ -3386,8 +3386,8 @@
       "Tilting torso away",
       "Swinging momentum"
     ],
-    "evidence_note": "Unilateral gluteus medius isolation.",
-    "traditional_note": "Great swap when seated abduction machine is absent.",
+    "evidence_note": "Unilateral outer glutes isolation.",
+    "traditional_note": "Great swap when seated outward lift machine is absent.",
     "swap_alternative_slugs": [
       "hip-abduction-machine",
       "cable-kickback-glute"
@@ -3442,7 +3442,7 @@
       "Bouncing off Achilles stretch reflex",
       "Half-repping top inches"
     ],
-    "evidence_note": "Straight-knee position stretches gastrocnemius maximally, driving superior calf growth.",
+    "evidence_note": "Straight-knee position stretches upper calf maximally, driving superior calf growth.",
     "traditional_note": "Pause at the bottom on every rep or calves barely grow.",
     "swap_alternative_slugs": [
       "leg-press-calf-raise",
@@ -3462,14 +3462,14 @@
     "is_most_known": true,
     "is_best_pick": false,
     "cues": [
-      "Control full ankle dorsiflexion at bottom",
+      "Control full ankle pulling toes up at bottom",
       "Pause at bottom stretch, press cleanly through ball of foot"
     ],
     "common_mistakes": [
       "Bouncing fast",
       "Rolling onto pinky toes"
     ],
-    "evidence_note": "Bent knee biases deeper soleus muscle.",
+    "evidence_note": "Bent knee biases deeper lower calf muscle.",
     "traditional_note": "Pair with straight-leg calf work if you want full lower-leg thickness.",
     "swap_alternative_slugs": [
       "standing-calf-raise",
@@ -3523,7 +3523,7 @@
       "Using unstable block",
       "Bouncing"
     ],
-    "evidence_note": "Heavy straight-leg gastrocnemius stretch when no calf machine exists.",
+    "evidence_note": "Heavy straight-leg upper calf stretch when no calf machine exists.",
     "traditional_note": "Reliable gym fallback.",
     "swap_alternative_slugs": [
       "standing-calf-raise",
@@ -3550,7 +3550,7 @@
       "Bending knees",
       "Rushing tempo"
     ],
-    "evidence_note": "Straight knee + flexed hip stretches gastrocnemius cleanly.",
+    "evidence_note": "Straight knee + flexed hip stretches upper calf cleanly.",
     "traditional_note": "Golden-era calf builder.",
     "swap_alternative_slugs": [
       "standing-calf-raise",
@@ -3602,9 +3602,9 @@
     ],
     "common_mistakes": [
       "Bending knees",
-      "Rushing eccentric"
+      "Rushing lowering"
     ],
-    "evidence_note": "Strengthens anterior shin muscles for ankle stability and knee resilience.",
+    "evidence_note": "Strengthens front shin muscles for ankle stability and knee resilience.",
     "traditional_note": "Quick finisher for runners and squatters.",
     "swap_alternative_slugs": [
       "standing-calf-raise",
@@ -3631,7 +3631,7 @@
       "Bouncing",
       "Cutting bottom"
     ],
-    "evidence_note": "Home-gym soleus option.",
+    "evidence_note": "Home-gym lower calf option.",
     "traditional_note": "Simple seated alternative.",
     "swap_alternative_slugs": [
       "seated-calf-raise",
@@ -3658,7 +3658,7 @@
       "Sitting back onto heels and hip-hinging instead of crunching",
       "Pulling rope with arms"
     ],
-    "evidence_note": "Easily progressively overloaded spinal flexion for rectus abdominis hypertrophy.",
+    "evidence_note": "Easily progressively overloaded spinal flexion for front abs muscle growth.",
     "traditional_note": "Top weighted ab exercise in any gym.",
     "swap_alternative_slugs": [
       "machine-crunch",
@@ -3687,7 +3687,7 @@
       "Swinging legs using hip flexors without curling pelvis",
       "Letting momentum carry reps"
     ],
-    "evidence_note": "Strong lower-ab and anterior-core loading when posterior pelvic tilt is achieved.",
+    "evidence_note": "Strong lower-ab and front-core loading when rear pelvic tilt is achieved.",
     "traditional_note": "Use straps if grip gives out before abs.",
     "swap_alternative_slugs": [
       "captains-chair-leg-raise",
@@ -3707,7 +3707,7 @@
     "is_most_known": true,
     "is_best_pick": true,
     "cues": [
-      "Focus on curling thoracic spine rather than pulling handles with arms",
+      "Focus on curling upper back rather than pulling handles with arms",
       "Control stretch at top"
     ],
     "common_mistakes": [
@@ -3743,7 +3743,7 @@
       "Arching lower back at full extension",
       "Sitting hips back first"
     ],
-    "evidence_note": "Massive eccentric anti-extension demand on rectus abdominis.",
+    "evidence_note": "Massive lowering anti-extension demand on front abs.",
     "traditional_note": "Cheap tool that delivers brutal core strength.",
     "swap_alternative_slugs": [
       "hanging-leg-raise",
@@ -3851,7 +3851,7 @@
     ],
     "common_mistakes": [
       "Pulling purely with arms",
-      "Jerking lumbar spine"
+      "Jerking lower back"
     ],
     "evidence_note": "Dynamic rotational loading for internal and external obliques.",
     "traditional_note": "Athletic oblique builder.",
@@ -3882,7 +3882,7 @@
       "Sagging hips",
       "Holding breath"
     ],
-    "evidence_note": "High isometric anti-extension tension when actively braced.",
+    "evidence_note": "High steady hold anti-extension tension when actively braced.",
     "traditional_note": "Hard 30-second RKC planks beat sloppy 3-minute holds.",
     "swap_alternative_slugs": [
       "ab-wheel-rollout",
@@ -3992,10 +3992,10 @@
       "Extend opposite arm and leg slowly while exhaling"
     ],
     "common_mistakes": [
-      "Letting lumbar arch off floor",
+      "Letting lower back arch off floor",
       "Moving too fast"
     ],
-    "evidence_note": "Teaches braced lumbar control under limb movement.",
+    "evidence_note": "Teaches braced lower back control under limb movement.",
     "traditional_note": "Useful warmup or rehab core drill.",
     "swap_alternative_slugs": [
       "plank-weighted",
@@ -4024,7 +4024,7 @@
       "Piking at hips",
       "Resting weight on neck"
     ],
-    "evidence_note": "Extreme eccentric anterior-core demand.",
+    "evidence_note": "Extreme lowering front-core demand.",
     "traditional_note": "Advanced bodyweight milestone.",
     "swap_alternative_slugs": [
       "ab-wheel-rollout",
@@ -4162,7 +4162,7 @@
       "Hunching forward",
       "Letting weights bang knees"
     ],
-    "evidence_note": "High isometric crushing grip + upper trap and core stimulus.",
+    "evidence_note": "High steady hold crushing grip + upper trap and core stimulus.",
     "traditional_note": "Real-world grip strength builder.",
     "swap_alternative_slugs": [
       "dead-hang",
@@ -4191,7 +4191,7 @@
       "Shrugging loosely if shoulder feels unstable",
       "Dropping early"
     ],
-    "evidence_note": "Strong isometric finger-flexor endurance plus shoulder decompression.",
+    "evidence_note": "Strong steady hold finger-flexor endurance plus shoulder decompression.",
     "traditional_note": "Zero-equipment grip staple.",
     "swap_alternative_slugs": [
       "farmers-walk",
@@ -4306,7 +4306,7 @@
       "Rotating too quickly",
       "Swinging bells up"
     ],
-    "evidence_note": "Overloads eccentric brachioradialis and forearm extensors alongside biceps.",
+    "evidence_note": "Overloads lowering upper forearm and forearm extensors alongside biceps.",
     "traditional_note": "Efficient combo when short on time.",
     "swap_alternative_slugs": [
       "hammer-curl",

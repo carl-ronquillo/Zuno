@@ -154,24 +154,24 @@ abstract final class RecoveryAndCheckinEngine {
     if (input.goal == TrainingGoal.loseFat &&
         input.avgCaloriesKcal > input.targetCaloriesKcal + 150) {
       tips.add(
-        'Average intake (${input.avgCaloriesKcal} kcal) ran above target (${input.targetCaloriesKcal} kcal). Tighten dinner and snack portions.',
+        'Your daily calories (${input.avgCaloriesKcal}) ran above your goal (${input.targetCaloriesKcal}). Try slightly smaller dinner or snack portions.',
       );
     }
 
     if (input.sleepScore <= 2 || input.sorenessScore >= 4) {
       tips.add(
-        'Recovery markers look stretched (sleep ${input.sleepScore}/5, soreness ${input.sorenessScore}/5). Hold loads steady or trim 1 accessory set per lift this week.',
+        'Your body looks a bit worn down (sleep ${input.sleepScore}/5, soreness ${input.sorenessScore}/5). Keep weights steady or trim 1 set on smaller lifts this week.',
       );
     }
 
     if (input.adherencePct < 75) {
       tips.add(
-        'Plan adherence was ${input.adherencePct}%. Before changing macros or volume, tighten session consistency.',
+        'You hit ${input.adherencePct}% of your plan this week. Before changing your food goals or workout sets, focus on staying more consistent.',
       );
     }
 
     if (tips.isEmpty) {
-      tips.add('Metrics and adherence are on track. Keep up the good work.');
+      tips.add('Your progress and consistency are right on track. Keep up the great work.');
     }
     return tips;
   }

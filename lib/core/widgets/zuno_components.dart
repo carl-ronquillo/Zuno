@@ -218,8 +218,9 @@ final class _ZunoCardState extends State<ZunoCard> {
   }
 }
 
-/// Clean pill filter chip for muscle groups, equipment, effort, and quick choices.
-final class ZunoPillChip extends StatelessWidget {
+/// Clean pill filter chip for muscle groups, equipment, effort, and quick choices
+/// with tactile press squash & spring follow-through.
+final class ZunoPillChip extends StatefulWidget {
   const ZunoPillChip({
     super.key,
     required this.label,
@@ -234,41 +235,62 @@ final class ZunoPillChip extends StatelessWidget {
   final IconData? icon;
 
   @override
+  State<ZunoPillChip> createState() => _ZunoPillChipState();
+}
+
+final class _ZunoPillChipState extends State<ZunoPillChip> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
     final colors = ZunoColors.of(context);
-    final fg = selected ? colors.onAccent : colors.text;
+    final reduce = ZunoMotion.reduceMotionOf(context);
+    final fg = widget.selected ? colors.onAccent : colors.text;
     return Semantics(
       button: true,
-      selected: selected,
-      label: label,
+      selected: widget.selected,
+      label: widget.label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: ZunoMotion.fast,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          decoration: BoxDecoration(
-            color: selected ? colors.accent : colors.surface1,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: selected ? colors.accent : colors.line,
-              width: 1,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (icon != null) ...<Widget>[
-                Icon(icon, size: 15, color: fg),
-                const SizedBox(width: 6),
-              ],
-              Text(
-                label,
-                style: ZunoTextStyles.bodyMedium(
-                  fg,
-                ).copyWith(fontWeight: selected ? FontWeight.w700 : FontWeight.w500),
+        onTap: () {
+          unawaited(HapticFeedback.selectionClick());
+          widget.onTap();
+        },
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
+        child: AnimatedScale(
+          scale: (_pressed && !reduce) ? 0.94 : 1.0,
+          duration: ZunoMotion.instant,
+          curve: Curves.easeOutBack,
+          child: AnimatedContainer(
+            duration: ZunoMotion.fast,
+            curve: Curves.easeOutCubic,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            decoration: BoxDecoration(
+              color: widget.selected ? colors.accent : colors.surface1,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: widget.selected ? colors.accent : colors.line,
+                width: 1,
               ),
-            ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (widget.icon != null) ...<Widget>[
+                  Icon(widget.icon, size: 15, color: fg),
+                  const SizedBox(width: 6),
+                ],
+                Text(
+                  widget.label,
+                  style: ZunoTextStyles.bodyMedium(fg).copyWith(
+                    fontWeight:
+                        widget.selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -1048,7 +1048,9 @@ final class _ExerciseLoggingScreenState
         ? colors.positive.withValues(alpha: 0.10)
         : colors.surface2;
 
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
       decoration: BoxDecoration(
         color: rowBg,
@@ -1056,7 +1058,7 @@ final class _ExerciseLoggingScreenState
         border: Border.all(
           color: row.dirty
               ? colors.accent
-              : (isDone ? colors.positive.withValues(alpha: 0.4) : colors.line),
+              : (isDone ? colors.positive.withValues(alpha: 0.45) : colors.line),
         ),
       ),
       child: Row(
@@ -1165,31 +1167,38 @@ final class _ExerciseLoggingScreenState
             ),
           ),
           const SizedBox(width: 5),
-          // Checkmark (Log or Save Edit)
+          // Checkmark (Log or Save Edit) with spring pop feedback & comfy tap area
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => _saveOrLogRow(index),
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: row.dirty
-                    ? colors.accent
-                    : (isDone ? colors.positive : colors.surface1),
-                borderRadius: BorderRadius.circular(9),
-                border: Border.all(
+            child: AnimatedScale(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutBack,
+              scale: isDone ? 1.04 : 1.0,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                width: 40,
+                height: 38,
+                decoration: BoxDecoration(
                   color: row.dirty
                       ? colors.accent
-                      : (isDone ? colors.positive : colors.line),
+                      : (isDone ? colors.positive : colors.surface1),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: row.dirty
+                        ? colors.accent
+                        : (isDone ? colors.positive : colors.line),
+                  ),
                 ),
-              ),
-              alignment: Alignment.center,
-              child: Icon(
-                row.dirty ? Icons.save_rounded : Icons.check_rounded,
-                size: 19,
-                color: (row.dirty || isDone)
-                    ? ZunoPalette.pureWhite
-                    : colors.textSecondary,
+                alignment: Alignment.center,
+                child: Icon(
+                  row.dirty ? Icons.save_rounded : Icons.check_rounded,
+                  size: 20,
+                  color: (row.dirty || isDone)
+                      ? ZunoPalette.pureWhite
+                      : colors.textSecondary,
+                ),
               ),
             ),
           ),

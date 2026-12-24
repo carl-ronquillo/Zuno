@@ -73,26 +73,37 @@ final class _SessionSummaryScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Center(
-                child: UnoTvMascot(
-                  pose: UnoPose.happy,
-                  size: 138,
-                  semanticLabel: 'Uno cheering',
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0.84, end: 1.0),
+                duration: const Duration(milliseconds: 420),
+                curve: Curves.easeOutBack,
+                builder: (context, scale, child) =>
+                    Transform.scale(scale: scale, child: child),
+                child: Column(
+                  children: <Widget>[
+                    Center(
+                      child: UnoTvMascot(
+                        pose: UnoPose.happy,
+                        size: 138,
+                        semanticLabel: 'Uno cheering',
+                      ),
+                    ),
+                    const SizedBox(height: ZunoSpacing.s12),
+                    Text(
+                      prCount > 0
+                          ? 'Great job! New Personal Best!'
+                          : 'Workout Complete!',
+                      textAlign: TextAlign.center,
+                      style: ZunoTextStyles.headingLarge(colors.positive),
+                    ),
+                    const SizedBox(height: ZunoSpacing.s4),
+                    Text(
+                      s?.title ?? 'Workout',
+                      textAlign: TextAlign.center,
+                      style: ZunoTextStyles.headingMedium(colors.text),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: ZunoSpacing.s12),
-              Text(
-                prCount > 0
-                    ? 'Great job! New Personal Best!'
-                    : 'Workout Complete!',
-                textAlign: TextAlign.center,
-                style: ZunoTextStyles.headingLarge(colors.positive),
-              ),
-              const SizedBox(height: ZunoSpacing.s4),
-              Text(
-                s?.title ?? 'Workout',
-                textAlign: TextAlign.center,
-                style: ZunoTextStyles.headingMedium(colors.text),
               ),
               const SizedBox(height: ZunoSpacing.s24),
               ZunoCard(

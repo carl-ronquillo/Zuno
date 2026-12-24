@@ -145,9 +145,9 @@ abstract final class ProgressionEngine {
       return 'Below target $repMin reps. Trim weight slightly to stay in working range.';
     }
     if (reps == repMax) {
-      return 'Top of the range hit cleanly. Match it next session to earn a load bump.';
+      return 'Top rep target hit cleanly. Match this next workout to move up in weight.';
     }
-    return 'Solid working set. Stay tight and aim for one more rep next time.';
+    return 'Strong set. Stay controlled and aim for one more rep next time.';
   }
 
   /// Plateau detection: Epley e1RM flat (within +0.5%) or falling across
@@ -172,10 +172,10 @@ abstract final class ProgressionEngine {
       latestE1rmKg: latest,
       baselineE1rmKg: baseline,
       options: const <String>[
-        'Deload for 1 week (cut load 15% and drop sets by a third)',
-        'Shift rep range (for example 8-12 to 5-8 or 12-15)',
-        'Swap to an equivalent variation for 4 to 6 weeks',
-        'Check sleep, protein intake, and daily calories',
+        'Take a lighter recovery week (use 15% less weight and 1 fewer set per lift)',
+        'Change your rep target (for example 8-12 reps to 5-8 or 12-15)',
+        'Swap to a similar exercise for 4 to 6 weeks',
+        'Check your sleep, daily protein, and total calories',
       ],
     );
   }

@@ -328,7 +328,7 @@ final class _SessionChecklistScreenState
                 ),
                 Expanded(
                   child: _LiveStat(
-                    label: 'Volume',
+                    label: 'Total Lifted',
                     value: '${totalVolumeKg.round()} kg',
                   ),
                 ),
