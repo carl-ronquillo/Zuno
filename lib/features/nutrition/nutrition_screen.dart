@@ -58,6 +58,13 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
     return '${months[d.month - 1]} ${d.day}, ${d.year}';
   }
 
+  (IconData, Color) _mealVisual(String meal, ZunoColors colors) => switch (meal) {
+    'breakfast' => (Icons.wb_sunny_rounded, colors.caution),
+    'lunch' => (Icons.lunch_dining_rounded, colors.positive),
+    'dinner' => (Icons.dinner_dining_rounded, colors.accent),
+    _ => (Icons.local_cafe_rounded, const Color(0xFF4C9AFF)),
+  };
+
   String _mealTitle(String meal) => switch (meal) {
     'breakfast' => 'Breakfast',
     'lunch' => 'Lunch',
@@ -341,6 +348,8 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
             builder: (context) {
               final items = t.itemsByMeal[meal] ?? <MealItemsTableData>[];
               final mealKcal = items.fold<double>(0, (s, i) => s + i.kcal);
+              final mealProt = items.fold<double>(0, (s, i) => s + i.proteinG);
+              final (mealIcon, mealColor) = _mealVisual(meal, colors);
               return ZunoCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -348,20 +357,39 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        Row(
                           children: <Widget>[
-                            Text(
-                              _mealTitle(meal),
-                              style: ZunoTextStyles.headingMedium(colors.text),
-                            ),
-                            if (items.isNotEmpty)
-                              Text(
-                                '${mealKcal.round()} cal',
-                                style: ZunoTextStyles.bodyMedium(
-                                  colors.textSecondary,
-                                ).copyWith(fontSize: 12.5),
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: mealColor.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: mealColor.withValues(alpha: 0.3),
+                                ),
                               ),
+                              child: Icon(mealIcon, color: mealColor, size: 19),
+                            ),
+                            const SizedBox(width: 10),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  _mealTitle(meal),
+                                  style: ZunoTextStyles.headingMedium(
+                                    colors.text,
+                                  ),
+                                ),
+                                if (items.isNotEmpty)
+                                  Text(
+                                    '${mealKcal.round()} cal  •  ${mealProt.round()}g protein',
+                                    style: ZunoTextStyles.bodyMedium(
+                                      colors.textSecondary,
+                                    ).copyWith(fontSize: 12),
+                                  ),
+                              ],
+                            ),
                           ],
                         ),
                         Row(

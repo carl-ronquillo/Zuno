@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/motion/zuno_motion.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
@@ -74,11 +77,11 @@ final class _ZunoButtonState extends State<ZunoButton> {
           ? ZunoMotion.pressedScale
           : 1.0,
       duration: ZunoMotion.instant,
-      curve: ZunoMotion.curveOut,
+      curve: Curves.easeOutBack,
       child: AnimatedContainer(
         duration: ZunoMotion.instant,
         constraints: BoxConstraints(
-          minHeight: widget.compact ? 40 : ZunoSpacing.minTapTarget,
+          minHeight: widget.compact ? 42 : ZunoSpacing.minTapTarget,
         ),
         width: widget.fullWidth ? double.infinity : null,
         padding: EdgeInsets.symmetric(
@@ -88,6 +91,15 @@ final class _ZunoButtonState extends State<ZunoButton> {
         decoration: BoxDecoration(
           color: enabled ? bg : bg.withValues(alpha: 0.45),
           borderRadius: ZunoRadius.smBorder,
+          boxShadow: widget.variant == ZunoButtonVariant.primary && enabled && !_pressed
+              ? <BoxShadow>[
+                  BoxShadow(
+                    color: colors.accent.withValues(alpha: 0.28),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
           border: borderColor == Colors.transparent
               ? null
               : Border.all(
@@ -123,7 +135,12 @@ final class _ZunoButtonState extends State<ZunoButton> {
       label: widget.label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: widget.onPressed,
+        onTap: enabled
+            ? () {
+                unawaited(HapticFeedback.selectionClick());
+                widget.onPressed?.call();
+              }
+            : null,
         onTapDown: enabled ? (_) => _setPressed(true) : null,
         onTapUp: enabled ? (_) => _setPressed(false) : null,
         onTapCancel: enabled ? () => _setPressed(false) : null,
@@ -133,8 +150,8 @@ final class _ZunoButtonState extends State<ZunoButton> {
   }
 }
 
-/// Clean tonal surface card with hairline 1dp border and optional tap action.
-final class ZunoCard extends StatelessWidget {
+/// Clean tonal surface card with hairline 1dp border and tactile press scale.
+final class ZunoCard extends StatefulWidget {
   const ZunoCard({
     super.key,
     required this.child,
@@ -151,25 +168,47 @@ final class ZunoCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  State<ZunoCard> createState() => _ZunoCardState();
+}
+
+final class _ZunoCardState extends State<ZunoCard> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
     final colors = ZunoColors.of(context);
-    final box = Container(
-      padding: padding,
+    final reduce = ZunoMotion.reduceMotionOf(context);
+    final box = AnimatedContainer(
+      duration: ZunoMotion.instant,
+      padding: widget.padding,
       decoration: BoxDecoration(
-        color: elevatedTone ? colors.surface2 : colors.surface1,
+        color: widget.elevatedTone ? colors.surface2 : colors.surface1,
         borderRadius: ZunoRadius.mdBorder,
         border: Border.all(
-          color: borderColor ?? colors.line,
+          color: _pressed
+              ? colors.accent.withValues(alpha: 0.65)
+              : (widget.borderColor ?? colors.line),
           width: ZunoSpacing.borderHairline,
         ),
       ),
-      child: child,
+      child: widget.child,
     );
-    if (onTap == null) return box;
+    if (widget.onTap == null) return box;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: box,
+      onTap: () {
+        unawaited(HapticFeedback.selectionClick());
+        widget.onTap?.call();
+      },
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: (_pressed && !reduce) ? 0.982 : 1.0,
+        duration: ZunoMotion.instant,
+        curve: Curves.easeOutCubic,
+        child: box,
+      ),
     );
   }
 }
@@ -380,27 +419,32 @@ final class _BottomBarTile extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              AnimatedContainer(
+              AnimatedScale(
+                scale: active ? 1.08 : 1.0,
                 duration: ZunoMotion.fast,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                decoration: BoxDecoration(
-                  color: active
-                      ? colors.accent.withValues(alpha: 0.14)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(16),
+                curve: Curves.easeOutBack,
+                child: AnimatedContainer(
+                  duration: ZunoMotion.fast,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: active
+                        ? colors.accent.withValues(alpha: 0.16)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: item.icon != null
+                      ? Icon(
+                          active ? (item.activeIcon ?? item.icon) : item.icon,
+                          size: 23,
+                          color: iconColor,
+                        )
+                      : ZunoDotIcon(
+                          glyph: item.glyph ?? ZunoIconGlyph.home,
+                          size: 21,
+                          color: active ? colors.text : colors.textSecondary,
+                          accentColor: active ? colors.accent : colors.textSecondary,
+                        ),
                 ),
-                child: item.icon != null
-                    ? Icon(
-                        active ? (item.activeIcon ?? item.icon) : item.icon,
-                        size: 23,
-                        color: iconColor,
-                      )
-                    : ZunoDotIcon(
-                        glyph: item.glyph ?? ZunoIconGlyph.home,
-                        size: 21,
-                        color: active ? colors.text : colors.textSecondary,
-                        accentColor: active ? colors.accent : colors.textSecondary,
-                      ),
               ),
               const SizedBox(height: 3),
               Text(

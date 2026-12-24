@@ -177,107 +177,183 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
         const SizedBox(height: 2),
         Text(greeting, style: ZunoTextStyles.headingLarge(colors.text)),
         const SizedBox(height: ZunoSpacing.s16),
-        // Action-first Today's Workout Hero Card
-        ZunoCard(
-          elevatedTone: true,
-          borderColor: colors.accent.withValues(alpha: 0.35),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        // Lively Athletic Hero Card with bespoke Olympic Plate watermark backdrop
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: ZunoRadius.mdBorder,
+            border: Border.all(color: colors.accent.withValues(alpha: 0.45)),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: colors.isDark
+                  ? <Color>[
+                      const Color(0xFF1D1F28),
+                      const Color(0xFF15171E),
+                    ]
+                  : <Color>[
+                      ZunoPalette.pureWhite,
+                      const Color(0xFFF6F2F3),
+                    ],
+            ),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: colors.accent.withValues(alpha: colors.isDark ? 0.14 : 0.08),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: CustomPaint(
+            painter: _AthleticHeroBackdropPainter(
+              accent: colors.accent,
+              isDark: colors.isDark,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(ZunoSpacing.s16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
-                    "Today's Workout",
-                    style: ZunoTextStyles.bodyMedium(
-                      colors.accentText,
-                    ).copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  if (_todayDay != null)
-                    GestureDetector(
-                      onTap: () async {
-                        await context.push('/plan/day/${_todayDay!.id}');
-                        await _load();
-                      },
-                      child: Row(
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Row(
                         children: <Widget>[
-                          Icon(
-                            Icons.edit_rounded,
-                            size: 14,
-                            color: colors.textSecondary,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.accent.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Icon(
+                                  Icons.bolt_rounded,
+                                  size: 13,
+                                  color: colors.accent,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  "TODAY'S WORKOUT",
+                                  style: ZunoTextStyles.labelMono(
+                                    colors.accentText,
+                                  ).copyWith(fontWeight: FontWeight.w800),
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Edit',
-                            style: ZunoTextStyles.bodyMedium(
-                              colors.textSecondary,
-                            ).copyWith(fontWeight: FontWeight.w600),
-                          ),
+                          if (_todayExercises.isNotEmpty) ...<Widget>[
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.surface2,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                '${_todayExercises.length} lifts',
+                                style: ZunoTextStyles.labelMono(
+                                  colors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                _todayDay?.name ?? 'Rest Day',
-                style: ZunoTextStyles.headingLarge(colors.text),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                previewLine,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: ZunoTextStyles.bodyMedium(colors.textSecondary),
-              ),
-              const SizedBox(height: ZunoSpacing.s16),
-              if (_todayDay != null)
-                ZunoButton(
-                  label: 'Start ${_todayDay!.name}',
-                  icon: Icons.play_arrow_rounded,
-                  onPressed: () async {
-                    final sessionId = await ref
-                        .read(sessionRepositoryProvider)
-                        .startSessionFromPlanDay(_todayDay!);
-                    if (context.mounted) {
-                      await context.push('/workout/$sessionId');
-                      await _load();
-                    }
-                  },
-                ),
-              const SizedBox(height: ZunoSpacing.s8),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: ZunoButton(
-                      label: 'Empty Workout',
-                      icon: Icons.add_rounded,
-                      compact: true,
-                      variant: ZunoButtonVariant.secondary,
+                      if (_todayDay != null)
+                        GestureDetector(
+                          onTap: () async {
+                            await context.push('/plan/day/${_todayDay!.id}');
+                            await _load();
+                          },
+                          child: Row(
+                            children: <Widget>[
+                              Icon(
+                                Icons.edit_rounded,
+                                size: 14,
+                                color: colors.textSecondary,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Edit',
+                                style: ZunoTextStyles.bodyMedium(
+                                  colors.textSecondary,
+                                ).copyWith(fontWeight: FontWeight.w600),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    _todayDay?.name ?? 'Rest Day',
+                    style: ZunoTextStyles.displayMedium(colors.text),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    previewLine,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+                  ),
+                  const SizedBox(height: ZunoSpacing.s16),
+                  if (_todayDay != null)
+                    ZunoButton(
+                      label: 'Start ${_todayDay!.name}',
+                      icon: Icons.play_arrow_rounded,
                       onPressed: () async {
                         final sessionId = await ref
                             .read(sessionRepositoryProvider)
-                            .startEmptySession();
+                            .startSessionFromPlanDay(_todayDay!);
                         if (context.mounted) {
                           await context.push('/workout/$sessionId');
                           await _load();
                         }
                       },
                     ),
-                  ),
-                  const SizedBox(width: ZunoSpacing.s8),
-                  Expanded(
-                    child: ZunoButton(
-                      label: 'All Routines',
-                      icon: Icons.list_alt_rounded,
-                      compact: true,
-                      variant: ZunoButtonVariant.secondary,
-                      onPressed: () => context.go('/plan'),
-                    ),
+                  const SizedBox(height: ZunoSpacing.s8),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: ZunoButton(
+                          label: 'Empty Workout',
+                          icon: Icons.add_rounded,
+                          compact: true,
+                          variant: ZunoButtonVariant.secondary,
+                          onPressed: () async {
+                            final sessionId = await ref
+                                .read(sessionRepositoryProvider)
+                                .startEmptySession();
+                            if (context.mounted) {
+                              await context.push('/workout/$sessionId');
+                              await _load();
+                            }
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: ZunoSpacing.s8),
+                      Expanded(
+                        child: ZunoButton(
+                          label: 'All Routines',
+                          icon: Icons.list_alt_rounded,
+                          compact: true,
+                          variant: ZunoButtonVariant.secondary,
+                          onPressed: () => context.go('/plan'),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
         const SizedBox(height: ZunoSpacing.s16),
@@ -362,18 +438,29 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
               ),
               const SizedBox(height: ZunoSpacing.s12),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Text(
-                    'Protein ${(_todayNutrition?.proteinG ?? 0).round()}g  •  Carbs ${(_todayNutrition?.carbsG ?? 0).round()}g  •  Fat ${(_todayNutrition?.fatG ?? 0).round()}g',
-                    style: ZunoTextStyles.bodyMedium(
-                      colors.textSecondary,
-                    ).copyWith(fontSize: 13),
+                  Expanded(
+                    child: _MacroChip(
+                      label: 'Protein',
+                      value: '${(_todayNutrition?.proteinG ?? 0).round()}g',
+                      color: colors.accent,
+                    ),
                   ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 18,
-                    color: colors.textSecondary,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _MacroChip(
+                      label: 'Carbs',
+                      value: '${(_todayNutrition?.carbsG ?? 0).round()}g',
+                      color: colors.positive,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _MacroChip(
+                      label: 'Fat',
+                      value: '${(_todayNutrition?.fatG ?? 0).round()}g',
+                      color: colors.caution,
+                    ),
                   ),
                 ],
               ),
@@ -474,4 +561,85 @@ final class _WeekDayPill extends StatelessWidget {
       ],
     );
   }
+}
+
+final class _MacroChip extends StatelessWidget {
+  const _MacroChip({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZunoColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.11),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.28)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            label,
+            style: ZunoTextStyles.labelMono(color).copyWith(fontSize: 10),
+          ),
+          const SizedBox(height: 1),
+          Text(
+            value,
+            style: ZunoTextStyles.headingMedium(colors.text).copyWith(
+              fontSize: 14,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bespoke geometric Olympic weight-plate arcs & subtle top-right studio glow
+/// for the Home hero card (100% original procedural art, crisp at all DPIs).
+final class _AthleticHeroBackdropPainter extends CustomPainter {
+  const _AthleticHeroBackdropPainter({
+    required this.accent,
+    required this.isDark,
+  });
+
+  final Color accent;
+  final bool isDark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width * 0.92, size.height * 0.18);
+    canvas.drawCircle(
+      center,
+      size.width * 0.52,
+      Paint()
+        ..shader = RadialGradient(
+          colors: <Color>[
+            accent.withValues(alpha: isDark ? 0.16 : 0.10),
+            accent.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromCircle(center: center, radius: size.width * 0.52)),
+    );
+    final ringPaint = Paint()
+      ..color = (isDark ? Colors.white : accent).withValues(
+        alpha: isDark ? 0.045 : 0.055,
+      )
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6.0;
+    canvas.drawCircle(center, 58, ringPaint);
+    canvas.drawCircle(center, 92, ringPaint..strokeWidth = 2.0);
+  }
+
+  @override
+  bool shouldRepaint(covariant _AthleticHeroBackdropPainter oldDelegate) =>
+      oldDelegate.accent != accent || oldDelegate.isDark != isDark;
 }

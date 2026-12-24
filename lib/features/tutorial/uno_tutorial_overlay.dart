@@ -244,59 +244,69 @@ final class _UnoLiveTutorialOverlayState
       _checkedPermForStep = false;
     }
 
-    final screen = MediaQuery.sizeOf(context);
     final bottomPad = MediaQuery.paddingOf(context).bottom;
     final topPad = MediaQuery.paddingOf(context).top;
 
-    return Positioned.fill(
-      child: Material(
-        color: Colors.transparent,
-        child: Stack(
-          children: <Widget>[
-            // Semi-transparent framing scrim that keeps the real app visible!
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {}, // prevents stray taps underneath while touring
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: step.cardAtTop
-                          ? Alignment.topCenter
-                          : Alignment.bottomCenter,
-                      end: step.cardAtTop
-                          ? Alignment.bottomCenter
-                          : Alignment.topCenter,
-                      colors: <Color>[
-                        Colors.black.withValues(alpha: 0.78),
-                        Colors.black.withValues(alpha: 0.42),
-                        Colors.black.withValues(alpha: 0.16),
-                      ],
-                      stops: const <double>[0.0, 0.55, 1.0],
+    return Material(
+      color: Colors.transparent,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final viewW = constraints.maxWidth;
+          final viewH = constraints.maxHeight;
+          return Stack(
+            children: <Widget>[
+              // Semi-transparent framing scrim that keeps the real app visible!
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {}, // prevents stray taps underneath while touring
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: step.cardAtTop
+                            ? Alignment.topCenter
+                            : Alignment.bottomCenter,
+                        end: step.cardAtTop
+                            ? Alignment.bottomCenter
+                            : Alignment.topCenter,
+                        colors: <Color>[
+                          Colors.black.withValues(alpha: 0.78),
+                          Colors.black.withValues(alpha: 0.42),
+                          Colors.black.withValues(alpha: 0.16),
+                        ],
+                        stops: const <double>[0.0, 0.55, 1.0],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
 
-            // Pulsing highlight marker above the currently active bottom tab!
-            if (step.highlightTabIndex != null && !step.showFloatingTimerDemo)
-              _BottomTabSpotlight(
-                tabIndex: step.highlightTabIndex!,
-                screenWidth: screen.width,
-                bottomInset: bottomPad,
-              ),
-
-            // Live coach card positioned so the real screen stays visible!
-            Positioned(
-              left: 14,
-              right: 14,
-              top: step.cardAtTop ? (topPad + 16) : null,
-              bottom: step.cardAtTop ? null : (bottomPad + 86),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: screen.height * (step.showFloatingTimerDemo ? 0.84 : 0.62),
+              // Pulsing highlight marker above the currently active bottom tab!
+              if (step.highlightTabIndex != null &&
+                  !step.showFloatingTimerDemo &&
+                  viewW > 80)
+                Positioned(
+                  left: (((viewW / 5.0) * step.highlightTabIndex!) +
+                          (viewW / 10.0) -
+                          30)
+                      .clamp(8.0, math.max(8.0, viewW - 68)),
+                  bottom: bottomPad + 56,
+                  child: const _BottomTabSpotlight(),
                 ),
+
+              // Live coach card positioned so the real screen stays visible!
+              Positioned(
+                left: 14,
+                right: 14,
+                top: step.cardAtTop ? (topPad + 16) : null,
+                bottom: step.cardAtTop ? null : (bottomPad + 86),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: math.max(
+                      260.0,
+                      viewH * (step.showFloatingTimerDemo ? 0.84 : 0.72),
+                    ),
+                  ),
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 220),
                   child: SingleChildScrollView(
@@ -513,8 +523,9 @@ final class _UnoLiveTutorialOverlayState
                 ),
               ),
             ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -522,15 +533,7 @@ final class _UnoLiveTutorialOverlayState
 
 /// Pulsing spotlight arrow pointing right at the active bottom navigation tab.
 final class _BottomTabSpotlight extends StatefulWidget {
-  const _BottomTabSpotlight({
-    required this.tabIndex,
-    required this.screenWidth,
-    required this.bottomInset,
-  });
-
-  final int tabIndex;
-  final double screenWidth;
-  final double bottomInset;
+  const _BottomTabSpotlight();
 
   @override
   State<_BottomTabSpotlight> createState() => _BottomTabSpotlightState();
@@ -546,7 +549,18 @@ final class _BottomTabSpotlightState extends State<_BottomTabSpotlight>
     _pulse = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1100),
-    )..repeat(reverse: true);
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!ZunoMotion.reduceMotionOf(context)) {
+      if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
+    } else {
+      _pulse.stop();
+      _pulse.value = 0.0;
+    }
   }
 
   @override
@@ -557,55 +571,49 @@ final class _BottomTabSpotlightState extends State<_BottomTabSpotlight>
 
   @override
   Widget build(BuildContext context) {
-    final tabW = widget.screenWidth / 5.0;
-    final centerX = tabW * widget.tabIndex + tabW * 0.5;
     final colors = ZunoColors.of(context);
-
-    return AnimatedBuilder(
-      animation: _pulse,
-      builder: (context, _) {
-        final bob = math.sin(_pulse.value * math.pi) * 6;
-        return Positioned(
-          left: (centerX - 30).clamp(8.0, widget.screenWidth - 68),
-          bottom: widget.bottomInset + 56 + bob,
-          child: IgnorePointer(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Container(
-                  width: 60,
-                  height: 24,
-                  decoration: BoxDecoration(
-                    color: colors.accent,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: colors.accent.withValues(alpha: 0.5),
-                        blurRadius: 12,
-                      ),
-                    ],
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _pulse,
+        builder: (context, child) {
+          final bob = math.sin(_pulse.value * math.pi) * 6;
+          return Transform.translate(offset: Offset(0, -bob), child: child);
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Container(
+              width: 60,
+              height: 24,
+              decoration: BoxDecoration(
+                color: colors.accent,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: colors.accent.withValues(alpha: 0.5),
+                    blurRadius: 12,
                   ),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    'HERE',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
+                ],
+              ),
+              alignment: Alignment.center,
+              child: const Text(
+                'HERE',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.0,
                 ),
-                Icon(
-                  Icons.arrow_drop_down_rounded,
-                  color: colors.accent,
-                  size: 24,
-                ),
-              ],
+              ),
             ),
-          ),
-        );
-      },
+            Icon(
+              Icons.arrow_drop_down_rounded,
+              color: colors.accent,
+              size: 24,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

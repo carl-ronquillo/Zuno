@@ -152,7 +152,10 @@ final class _RouteAwareCoachHostState extends ConsumerState<_RouteAwareCoachHost
           currentRoute: tourActive ? '/' : _currentPath,
           child: widget.child,
         ),
-        UnoLiveTutorialOverlay(router: widget.router),
+        if (tourActive)
+          Positioned.fill(
+            child: UnoLiveTutorialOverlay(router: widget.router),
+          ),
       ],
     );
   }

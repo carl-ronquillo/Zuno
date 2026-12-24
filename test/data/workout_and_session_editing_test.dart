@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuno/core/widgets/exercise_demo_painters.dart';
@@ -6,7 +7,9 @@ import 'package:zuno/core/widgets/exercise_equipment_icon.dart';
 import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/session_repository.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
+import 'package:zuno/domain/planner_rules.dart';
 import 'package:zuno/features/coach/side_coach_sheet.dart';
+import 'package:zuno/features/tutorial/uno_tutorial_overlay.dart';
 
 void main() {
   group('Editable plans, live sets, 3D gender default, and Coach Uno overlay', () {
@@ -213,6 +216,132 @@ void main() {
       expect(biomechanicalProgress(0.0), closeTo(1.0, 0.01));
       expect(biomechanicalProgress(0.5), closeTo(0.0, 0.01));
       expect(biomechanicalProgress(0.95), closeTo(1.0, 0.01));
+      // Verify T-Bar Row Machine uses dedicated plate-loaded machine, NOT cables!
+      expect(
+        resolveEquipmentGlyph(slug: 'chest-supported-row', equipment: 'machine'),
+        EquipmentGlyph.chestSupportedTbar,
+      );
+      expect(
+        resolveExerciseMotion(
+          slug: 'chest-supported-row',
+          equipment: 'machine',
+          primaryMuscle: 'back',
+        ),
+        ExerciseMotionPattern.chestSupportedTbarMachine,
+      );
+      expect(
+        resolveExerciseMotion(
+          slug: 'machine-seated-row',
+          equipment: 'machine',
+          primaryMuscle: 'back',
+        ),
+        ExerciseMotionPattern.plateLoadedSeatedRow,
+      );
+      expect(
+        resolveEquipmentGlyph(slug: 'pec-deck', equipment: 'machine'),
+        EquipmentGlyph.pecDeckMachine,
+      );
+      expect(
+        resolveExerciseMotion(
+          slug: 'hack-squat',
+          equipment: 'machine',
+          primaryMuscle: 'quads',
+        ),
+        ExerciseMotionPattern.hackSquatSled,
+      );
+    });
+
+    test('saveSettings persists full remote payload including onboarding_completed', () async {
+      final db = ZunoDatabase.inMemory();
+      addTearDown(db.close);
+      final repo = WorkoutRepository(db: db, userId: 'sync-user');
+
+      await repo.saveSettings(
+        const UserSettingsTableCompanion(
+          preferredName: Value('Carl'),
+          trainingDaysPerWeek: Value(4),
+          trainingWeekdaysJson: Value('[1,2,4,5]'),
+          onboardingCompleted: Value(true),
+        ),
+      );
+      final saved = await repo.getSettings();
+      expect(saved, isNotNull);
+      expect(saved!.onboardingCompleted, isTrue);
+
+      final payload = WorkoutRepository.userSettingsToRemotePayload(saved);
+      expect(payload.containsKey('id'), isFalse);
+      expect(payload['user_id'], 'sync-user');
+      expect(payload['onboarding_completed'], isTrue);
+      expect(payload['training_days_per_week'], 4);
+      expect(payload['training_weekdays'], <int>[1, 2, 4, 5]);
+    });
+
+    test('days-per-week split recommendations provide Upper/Lower and Anterior/Posterior for 4 days', () {
+      final fourDay = PlannerRules.recommendedSplitsForDays(4);
+      final ids = fourDay.map((s) => s.id).toList();
+      expect(ids, containsAll(<String>['upper_lower', 'anterior_posterior']));
+      for (final opt in fourDay) {
+        expect(opt.reason, isNotEmpty);
+        expect(opt.dayPreview, isNotEmpty);
+      }
+      expect(PlannerRules.recommendedSplitsForDays(5).first.id, 'ppl_ul_5');
+      expect(PlannerRules.recommendedSplitsForDays(6).map((s) => s.id), contains('arnold_6'));
+    });
+
+    test('Uno free-drag edge snapping and dizzy trigger rules', () {
+      const screen = Size(400, 800);
+      expect(
+        UnoSideCoachOverlay.nearestEdge(center: const Offset(370, 420), screen: screen),
+        UnoDockEdge.right,
+      );
+      expect(
+        UnoSideCoachOverlay.nearestEdge(center: const Offset(30, 420), screen: screen),
+        UnoDockEdge.left,
+      );
+      expect(
+        UnoSideCoachOverlay.nearestEdge(center: const Offset(200, 80), screen: screen),
+        UnoDockEdge.top,
+      );
+      expect(
+        UnoSideCoachOverlay.nearestEdge(center: const Offset(200, 710), screen: screen),
+        UnoDockEdge.bottom,
+      );
+      expect(
+        UnoSideCoachOverlay.shouldTriggerDizzy(
+          totalDragDistance: 120,
+          shakeReversals: 1,
+          flingSpeed: 300,
+        ),
+        isFalse,
+      );
+      expect(
+        UnoSideCoachOverlay.shouldTriggerDizzy(
+          totalDragDistance: 200,
+          shakeReversals: 5,
+          flingSpeed: 400,
+        ),
+        isTrue,
+      );
+      expect(
+        UnoSideCoachOverlay.shouldTriggerDizzy(
+          totalDragDistance: 600,
+          shakeReversals: 0,
+          flingSpeed: 200,
+        ),
+        isTrue,
+      );
+    });
+
+    test('Uno live app tutorial navigates across all 5 tabs and includes floating timer guide', () {
+      final routes = UnoTutorialController.steps.map((s) => s.route).toSet();
+      expect(
+        routes,
+        containsAll(<String>['/today', '/plan', '/exercises-tab', '/food', '/progress']),
+      );
+      expect(
+        UnoTutorialController.steps.any((s) => s.showFloatingTimerDemo),
+        isTrue,
+      );
     });
   });
 }
