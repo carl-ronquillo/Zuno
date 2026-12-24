@@ -53,7 +53,94 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   String _equipment = 'full_gym';
   String _unit = 'kg';
   int _sessionMinutes = 60;
+  bool _customTimeOpen = false;
+  bool _alreadyOnboarded = false;
   bool _saving = false;
+
+  static const List<(int, String)> _presetDurations = <(int, String)>[
+    (30, '30 min'),
+    (60, '1 hr'),
+    (90, '1 hr 30 min'),
+    (120, '2 hrs or more'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadExistingProfile());
+  }
+
+  Future<void> _loadExistingProfile() async {
+    final repo = ref.read(workoutRepositoryProvider);
+    final existing = await repo.getSettings();
+    final metrics = await repo.listBodyMetrics();
+    if (!mounted || existing == null) return;
+
+    final savedMin = existing.sessionLengthMin ?? 60;
+    final isPreset = _presetDurations.any((e) => e.$1 == savedMin);
+    List<int> parsedWeekdays = const <int>[];
+    try {
+      final raw = jsonDecode(existing.trainingWeekdaysJson);
+      if (raw is List<Object?>) {
+        parsedWeekdays = raw.whereType<num>().map((n) => n.toInt()).toList();
+      }
+    } catch (_) {}
+
+    setState(() {
+      _alreadyOnboarded = existing.onboardingCompleted;
+      if (existing.preferredName != null &&
+          existing.preferredName!.trim().isNotEmpty) {
+        _nameCtrl.text = existing.preferredName!.trim();
+      }
+      _injuriesCtrl.text = existing.injuriesNotes;
+      _sex = existing.sex == 'female'
+          ? BiologicalSex.female
+          : BiologicalSex.male;
+      if (existing.birthYear != null) {
+        _age = (DateTime.now().year - existing.birthYear!).clamp(14, 80);
+      }
+      if (existing.heightCm != null) {
+        _heightCm = existing.heightCm!.round().clamp(135, 220);
+      }
+      if (metrics.isNotEmpty && metrics.last.weightKg != null) {
+        _weightKg = metrics.last.weightKg!.round().clamp(35, 200);
+      }
+      _goal = switch (existing.goal) {
+        'lose_fat' => TrainingGoal.loseFat,
+        'maintain' => TrainingGoal.maintain,
+        'strength' => TrainingGoal.strength,
+        _ => TrainingGoal.buildMuscle,
+      };
+      _activity = switch (existing.activityLevel) {
+        'sedentary' => ActivityLevel.sedentary,
+        'light' => ActivityLevel.light,
+        'active' => ActivityLevel.active,
+        'very_active' => ActivityLevel.veryActive,
+        _ => ActivityLevel.moderate,
+      };
+      _daysPerWeek = (existing.trainingDaysPerWeek ?? 4).clamp(2, 6);
+      if (parsedWeekdays.isNotEmpty) {
+        _weekdays = parsedWeekdays.toSet();
+      }
+      final recs = PlannerRules.recommendedSplitsForDays(_daysPerWeek);
+      if (!recs.any((r) => r.id == _selectedSplitId)) {
+        _selectedSplitId = recs.first.id;
+      }
+      _equipment = existing.equipmentAccess ?? 'full_gym';
+      _unit = existing.unitSystem;
+      _sessionMinutes = savedMin.clamp(15, 240);
+      _customTimeOpen = !isPreset;
+    });
+  }
+
+  static String formatDurationLabel(int minutes) {
+    if (minutes < 60) return '$minutes min';
+    final hrs = minutes ~/ 60;
+    final rem = minutes % 60;
+    final hrWord = hrs == 1 ? 'hr' : 'hrs';
+    if (rem == 0) return '$hrs $hrWord';
+    return '$hrs $hrWord $rem min';
+  }
 
   @override
   void dispose() {
@@ -125,7 +212,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         proteinTargetG: Value(plan.proteinG),
         fatTargetG: Value(plan.fatG),
         carbsTargetG: Value(plan.carbsG),
-        onboardingCompleted: Value(complete),
+        onboardingCompleted: Value(complete || _alreadyOnboarded),
       ),
     );
 
@@ -555,20 +642,119 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         'Typical workout time',
         style: ZunoTextStyles.headingMedium(colors.text),
       ),
+      const SizedBox(height: 4),
+      Text(
+        'Pick how long you usually spend at the gym, or set your own custom time.',
+        style: ZunoTextStyles.bodyMedium(
+          colors.textSecondary,
+        ).copyWith(fontSize: 12.5),
+      ),
       const SizedBox(height: ZunoSpacing.s8),
       Wrap(
         spacing: ZunoSpacing.s8,
+        runSpacing: ZunoSpacing.s8,
         children: <Widget>[
-          for (final m in const <int>[30, 45, 60, 75])
+          for (final entry in _presetDurations)
             ZunoPillChip(
-              label: '$m min',
-              selected: _sessionMinutes == m,
+              label: entry.$2,
+              selected: !_customTimeOpen && _sessionMinutes == entry.$1,
               onTap: () {
                 unawaited(HapticFeedback.selectionClick());
-                setState(() => _sessionMinutes = m);
+                setState(() {
+                  _sessionMinutes = entry.$1;
+                  _customTimeOpen = false;
+                });
               },
             ),
+          ZunoPillChip(
+            label: _customTimeOpen
+                ? 'Custom (${formatDurationLabel(_sessionMinutes)})'
+                : 'Custom',
+            icon: Icons.tune_rounded,
+            selected: _customTimeOpen,
+            onTap: () {
+              unawaited(HapticFeedback.selectionClick());
+              setState(() => _customTimeOpen = true);
+            },
+          ),
         ],
+      ),
+      AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        child: _customTimeOpen
+            ? Padding(
+                padding: const EdgeInsets.only(top: ZunoSpacing.s12),
+                child: ZunoCard(
+                  padding: const EdgeInsets.all(ZunoSpacing.s12),
+                  elevatedTone: true,
+                  borderColor: colors.accent.withValues(alpha: 0.55),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Text(
+                            'Custom Workout Length',
+                            style: ZunoTextStyles.bodyMedium(
+                              colors.textSecondary,
+                            ).copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          Text(
+                            formatDurationLabel(_sessionMinutes),
+                            style: ZunoTextStyles.headingMedium(
+                              colors.accentText,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: <Widget>[
+                          _TimeStepBtn(
+                            label: '-15m',
+                            onTap: () {
+                              unawaited(HapticFeedback.selectionClick());
+                              setState(() {
+                                _sessionMinutes = (_sessionMinutes - 15).clamp(
+                                  15,
+                                  240,
+                                );
+                              });
+                            },
+                          ),
+                          Expanded(
+                            child: Slider(
+                              value: _sessionMinutes.toDouble().clamp(15, 240),
+                              min: 15,
+                              max: 240,
+                              divisions: 45,
+                              activeColor: colors.accent,
+                              onChanged: (v) => setState(
+                                () => _sessionMinutes = (v / 5).round() * 5,
+                              ),
+                            ),
+                          ),
+                          _TimeStepBtn(
+                            label: '+15m',
+                            onTap: () {
+                              unawaited(HapticFeedback.selectionClick());
+                              setState(() {
+                                _sessionMinutes = (_sessionMinutes + 15).clamp(
+                                  15,
+                                  240,
+                                );
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : const SizedBox.shrink(),
       ),
     ];
   }
@@ -753,7 +939,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
             const SizedBox(height: 2),
             Text(
-              splitInfo.title,
+              '${splitInfo.title}  •  ${formatDurationLabel(_sessionMinutes)}',
               style: ZunoTextStyles.headingLarge(colors.text),
             ),
             const SizedBox(height: 8),
@@ -1127,6 +1313,38 @@ final class _RichChoiceCard extends StatelessWidget {
           if (selected)
             Icon(Icons.check_circle_rounded, color: colors.accent, size: 22),
         ],
+      ),
+    );
+  }
+}
+
+final class _TimeStepBtn extends StatelessWidget {
+  const _TimeStepBtn({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZunoColors.of(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: colors.surface1,
+          borderRadius: ZunoRadius.smBorder,
+          border: Border.all(color: colors.line),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: ZunoTextStyles.bodyMedium(
+            colors.text,
+          ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+        ),
       ),
     );
   }
