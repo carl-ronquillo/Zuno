@@ -134,35 +134,63 @@ final class CoachRepository {
     } else {
       try {
         final client = Supabase.instance.client;
-        FunctionResponse resp;
-        try {
-          resp = await client.functions.invoke(
-            'coach-chat',
-            body: <String, Object>{'thread_id': threadId, 'message': capped},
-          );
-        } on FunctionException catch (e) {
-          if (e.status == 401) {
-            await client.auth.refreshSession();
+        final uid = client.auth.currentUser?.id;
+        if (uid == null) {
+          replyText = 'Sign in to chat live with Uno.';
+        } else {
+          // Ensure the thread exists on Supabase before calling coach-chat.
+          try {
+            await client.from('chat_threads').upsert(<String, Object>{
+              'id': threadId,
+              'user_id': uid,
+              'title': 'Uno',
+            }, onConflict: 'id');
+          } catch (_) {}
+
+          FunctionResponse resp;
+          try {
             resp = await client.functions.invoke(
               'coach-chat',
               body: <String, Object>{'thread_id': threadId, 'message': capped},
             );
+          } on FunctionException catch (e) {
+            if (e.status == 401) {
+              await client.auth.refreshSession();
+              resp = await client.functions.invoke(
+                'coach-chat',
+                body: <String, Object>{'thread_id': threadId, 'message': capped},
+              );
+            } else {
+              rethrow;
+            }
+          }
+          final data = resp.data;
+          if (data is Map<Object?, Object?> && data['reply'] != null) {
+            replyText = data['reply'].toString();
+            provider = data['provider']?.toString();
+            modelId = data['model_id']?.toString();
           } else {
-            rethrow;
+            replyText =
+                'Uno had trouble answering right now. Try sending your question again.';
           }
         }
-        final data = resp.data;
-        if (data is Map<Object?, Object?> && data['reply'] != null) {
-          replyText = data['reply'].toString();
-          provider = data['provider']?.toString();
-          modelId = data['model_id']?.toString();
+      } on FunctionException catch (e) {
+        if (e.status == 429) {
+          replyText =
+              'You hit today\'s message limit for Uno. Try again tomorrow.';
+        } else if (e.status == 503) {
+          replyText =
+              'Uno is temporarily busy. Wait a few seconds and try again.';
+        } else if (e.status == 401 || e.status == 403) {
+          replyText =
+              'Your session needs a quick refresh. Sign out and back in if this continues.';
         } else {
           replyText =
-              'Uno could not reach the gym server right now. Check your internet and try again.';
+              'Uno ran into a server hiccup (code ${e.status}). Try again in a moment.';
         }
       } catch (_) {
         replyText =
-            'Uno needs an internet connection to answer live. Your workouts and logs still work offline.';
+            'Uno could not reach the server. Check your Wi-Fi or mobile data and try again.';
       }
     }
 

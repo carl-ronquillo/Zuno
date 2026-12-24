@@ -21,6 +21,9 @@ final class FloatingOverlayTimerApp extends StatefulWidget {
 }
 
 final class _FloatingOverlayTimerAppState extends State<FloatingOverlayTimerApp> {
+  static const MethodChannel _launcherChannel = MethodChannel(
+    'com.zuno.zuno/launcher',
+  );
   StreamSubscription<Object?>? _sub;
   Timer? _ticker;
   Timer? _blinkTicker;
@@ -29,7 +32,7 @@ final class _FloatingOverlayTimerAppState extends State<FloatingOverlayTimerApp>
   bool _vibrateOnZero = true;
   bool _vibrated = false;
   bool _flashOn = false;
-  bool _closing = false;
+  DateTime? _lastActionAt;
 
   @override
   void initState() {
@@ -139,25 +142,42 @@ final class _FloatingOverlayTimerAppState extends State<FloatingOverlayTimerApp>
     return (diffMs / (_totalDurationSec * 1000)).clamp(0.0, 1.0);
   }
 
+  bool _isDebounced() {
+    final now = DateTime.now();
+    if (_lastActionAt != null &&
+        now.difference(_lastActionAt!) < const Duration(milliseconds: 450)) {
+      return true;
+    }
+    _lastActionAt = now;
+    return false;
+  }
+
   Future<void> _returnToApp() async {
-    if (_closing) return;
-    _closing = true;
+    if (_isDebounced()) return;
+    // Invoke native launcher directly from the active overlay engine so tapping
+    // ALWAYS opens Zuno immediately whether counting down or flashing at 00:00!
+    try {
+      await _launcherChannel.invokeMethod<bool>('bringToForeground');
+    } catch (_) {}
     try {
       await FlutterOverlayWindow.shareData('return_to_app');
-      await Future<void>.delayed(const Duration(milliseconds: 140));
+      await Future<void>.delayed(const Duration(milliseconds: 90));
     } catch (_) {}
-    await FlutterOverlayWindow.closeOverlay();
+    try {
+      await FlutterOverlayWindow.closeOverlay();
+    } catch (_) {}
   }
 
   Future<void> _skipRest() async {
-    if (_closing) return;
-    _closing = true;
+    if (_isDebounced()) return;
     await HapticFeedback.mediumImpact();
     try {
       await FlutterOverlayWindow.shareData('skip_rest');
-      await Future<void>.delayed(const Duration(milliseconds: 120));
+      await Future<void>.delayed(const Duration(milliseconds: 90));
     } catch (_) {}
-    await FlutterOverlayWindow.closeOverlay();
+    try {
+      await FlutterOverlayWindow.closeOverlay();
+    } catch (_) {}
   }
 
   @override
@@ -239,7 +259,7 @@ final class _FloatingOverlayTimerAppState extends State<FloatingOverlayTimerApp>
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          isZero ? 'LIFT! TAP TO OPEN' : 'ZUNO REST',
+                          isZero ? 'TIME UP • TAP' : 'REST TIMER',
                           maxLines: 1,
                           style: TextStyle(
                             fontSize: 10,

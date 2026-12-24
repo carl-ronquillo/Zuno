@@ -109,7 +109,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
     .maybeSingle();
 
   if (!thread) {
-    return errorResponse(req, "not_found", "Chat thread not found.", 404);
+    const { error: createErr } = await service.from("chat_threads").upsert(
+      {
+        id: parsed.data.thread_id,
+        user_id: uid,
+        title: "Uno",
+      },
+      { onConflict: "id" },
+    );
+    if (createErr) {
+      return errorResponse(req, "thread_create_failed", "Could not open chat thread.", 500);
+    }
   }
 
   const quota = await checkAiQuota(service, uid, "coach_chat");

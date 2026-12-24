@@ -170,7 +170,7 @@ final class RestTimerController extends Notifier<RestTimerState> {
           width: 460,
           alignment: OverlayAlignment.topRight,
           enableDrag: true,
-          overlayTitle: 'Zuno Rest Timer',
+          overlayTitle: 'Rest Timer',
           overlayContent: 'Tap to return to Zuno. Long press to skip.',
           flag: OverlayFlag.defaultFlag,
           positionGravity: PositionGravity.auto,

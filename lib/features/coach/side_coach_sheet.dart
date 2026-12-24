@@ -28,8 +28,9 @@ final class CoachChatPanel extends ConsumerStatefulWidget {
 }
 
 final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
-  final _inputCtrl = TextEditingController();
+  TextEditingController _inputCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
+  int _inputGen = 0;
   String? _threadId;
   List<ChatMessagesTableData> _messages = const <ChatMessagesTableData>[];
   bool _sending = false;
@@ -98,11 +99,19 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
     });
   }
 
+  void _resetInputController() {
+    final old = _inputCtrl;
+    _inputCtrl = TextEditingController();
+    _inputGen++;
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+  }
+
   Future<void> _send(String rawText) async {
     final text = rawText.trim();
     if (text.isEmpty || _sending || _threadId == null) return;
-    _inputCtrl.clear();
+    FocusScope.of(context).unfocus();
     setState(() {
+      _resetInputController();
       _sending = true;
       _justReplied = false;
     });
@@ -317,8 +326,11 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
                 children: <Widget>[
                   Expanded(
                     child: TextField(
+                      key: ValueKey<int>(_inputGen),
                       controller: _inputCtrl,
                       maxLength: 4000,
+                      autocorrect: true,
+                      enableSuggestions: true,
                       textInputAction: TextInputAction.send,
                       onSubmitted: _send,
                       decoration: const InputDecoration(
