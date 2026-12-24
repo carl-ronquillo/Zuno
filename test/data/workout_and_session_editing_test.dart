@@ -1,7 +1,11 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zuno/core/widgets/exercise_3d_assets.dart';
 import 'package:zuno/core/widgets/exercise_demo_painters.dart';
 import 'package:zuno/core/widgets/exercise_equipment_icon.dart';
 import 'package:zuno/data/database/zuno_database.dart';
@@ -332,7 +336,7 @@ void main() {
       );
     });
 
-    test('Uno live app tutorial navigates across all 5 tabs and includes floating timer guide', () {
+    test('Uno live app tutorial navigates across all 5 tabs, teaches workout flow, and hides Easter eggs', () {
       final routes = UnoTutorialController.steps.map((s) => s.route).toSet();
       expect(
         routes,
@@ -342,6 +346,66 @@ void main() {
         UnoTutorialController.steps.any((s) => s.showFloatingTimerDemo),
         isTrue,
       );
+      expect(
+        UnoTutorialController.steps.any(
+          (s) => s.visualMode == TutorialVisualMode.startWorkout,
+        ),
+        isTrue,
+      );
+      expect(
+        UnoTutorialController.steps.any(
+          (s) => s.visualMode == TutorialVisualMode.logSets,
+        ),
+        isTrue,
+      );
+      for (final step in UnoTutorialController.steps) {
+        final combined = '${step.title} ${step.summary} ${step.tip}'.toLowerCase();
+        expect(combined.contains('dizzy'), isFalse);
+        expect(combined.contains('shake'), isFalse);
+        expect(combined.contains('tickle'), isFalse);
+      }
+    });
+
+    test('all 150 exercises resolve to valid realistic 3D scenes and Nano Banana icons', () {
+      expect(
+        resolveExerciseIconAsset(
+          slug: 'chest-supported-row',
+          equipment: 'machine',
+          primaryMuscle: 'back',
+        ),
+        'assets/exercises/chest_supported_tbar_icon.jpg',
+      );
+      expect(
+        resolveExerciseIconAsset(
+          slug: 'seated-cable-row',
+          equipment: 'cable',
+          primaryMuscle: 'back',
+        ),
+        'assets/exercises/seated_cable_row_icon.jpg',
+      );
+      final frames = resolveExerciseDemoFrames(
+        slug: 'chest-supported-row',
+        equipment: 'machine',
+        primaryMuscle: 'back',
+      );
+      expect(frames, hasLength(5));
+      expect(frames.first, 'assets/exercises/chest_supported_tbar_f0.jpg');
+      expect(frames.last, 'assets/exercises/chest_supported_tbar_f4.jpg');
+
+      final raw = File('assets/seed/exercises.json').readAsStringSync();
+      final list = (jsonDecode(raw) as List<Object?>).cast<Map<String, Object?>>();
+      expect(list.length, greaterThanOrEqualTo(150));
+      for (final item in list) {
+        final slug = item['slug']! as String;
+        final eq = item['equipment']! as String;
+        final muscle = item['primary_muscle']! as String;
+        final scene = resolveExerciseSceneKey(
+          slug: slug,
+          equipment: eq,
+          primaryMuscle: muscle,
+        );
+        expect(kAllExerciseSceneKeys, contains(scene));
+      }
     });
   });
 }

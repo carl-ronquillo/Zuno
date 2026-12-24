@@ -14,6 +14,13 @@ import 'package:zuno/features/workout/rest_timer_controller.dart';
 
 const String kUnoTutorialSeenKey = 'zuno_uno_tutorial_seen_v1';
 
+enum TutorialVisualMode {
+  none,
+  startWorkout,
+  logSets,
+  floatingTimer,
+}
+
 @immutable
 final class UnoTutorialStep {
   const UnoTutorialStep({
@@ -24,8 +31,9 @@ final class UnoTutorialStep {
     required this.tip,
     required this.pose,
     this.highlightTabIndex,
+    this.tabSpotlightLabel,
     this.cardAtTop = false,
-    this.showFloatingTimerDemo = false,
+    this.visualMode = TutorialVisualMode.none,
   });
 
   final String route;
@@ -35,8 +43,12 @@ final class UnoTutorialStep {
   final String tip;
   final UnoPose pose;
   final int? highlightTabIndex; // 0..4 bottom nav tab
+  final String? tabSpotlightLabel;
   final bool cardAtTop;
-  final bool showFloatingTimerDemo;
+  final TutorialVisualMode visualMode;
+
+  bool get showFloatingTimerDemo =>
+      visualMode == TutorialVisualMode.floatingTimer;
 }
 
 @immutable
@@ -60,7 +72,7 @@ final unoTutorialControllerProvider =
       UnoTutorialController.new,
     );
 
-/// Global controller driving Uno's real, live app-navigating tour.
+/// Global controller driving Uno's live app-navigating tour.
 final class UnoTutorialController extends Notifier<UnoTutorialState> {
   static const List<UnoTutorialStep> steps = <UnoTutorialStep>[
     UnoTutorialStep(
@@ -68,43 +80,61 @@ final class UnoTutorialController extends Notifier<UnoTutorialState> {
       bubble: "Hi! I'm Uno!",
       title: 'Welcome to Zuno',
       summary:
-          'I live right on your screen while you train. Drag me to any edge, shake me to make me dizzy, long-press to tickle me, or tap me anytime to ask gym or meal questions.',
-      tip: 'Let me walk you live through every tab so you know where everything is.',
+          'I stay right on your screen while you train. Drag me anywhere out of the way, or tap me anytime to ask workout, form, or meal questions.',
+      tip: 'This quick live tour moves through the real tabs so you know where everything lives.',
       pose: UnoPose.idle,
       highlightTabIndex: 0,
+      tabSpotlightLabel: 'HOME',
       cardAtTop: false,
     ),
     UnoTutorialStep(
       route: '/today',
       bubble: 'Start in 1 tap!',
-      title: 'Home & Today\'s Lift',
+      title: 'How to Start a Workout',
       summary:
-          'Today\'s workout always sits right at the top. Tap Start to begin, check your weekly streak circles, or tap the calendar icon above to view past sessions.',
-      tip: 'Your daily calories and protein bar update live right below your workout.',
+          'Your next scheduled workout is always ready right on Home. Tap the red Start button to open your checklist, then tap Exercise 1 to begin.',
+      tip: 'Want a different day? Open Workouts below and tap Start Workout on any day.',
       pose: UnoPose.pointing,
       highlightTabIndex: 0,
+      tabSpotlightLabel: 'HOME',
       cardAtTop: false,
+      visualMode: TutorialVisualMode.startWorkout,
+    ),
+    UnoTutorialStep(
+      route: '/plan',
+      bubble: 'Super easy logging!',
+      title: 'How to Log Sets & Finish',
+      summary:
+          'Inside an exercise, type your weight and reps, then tap the checkmark on the right. Your rest timer starts automatically, and tap Finish at the top when done.',
+      tip: 'Tap kg, lbs, or plt on any set row to mix plates and weights freely.',
+      pose: UnoPose.happy,
+      highlightTabIndex: 1,
+      tabSpotlightLabel: 'WORKOUTS',
+      cardAtTop: false,
+      visualMode: TutorialVisualMode.logSets,
     ),
     UnoTutorialStep(
       route: '/plan',
       bubble: 'Edit anything!',
       title: 'Workouts & Splits',
       summary:
-          'We just jumped to your Workouts tab! Tap Edit on any day to adjust sets, reps, rest time, or swap lifts. You can also switch splits anytime.',
-      tip: 'Short on time? Tap Quick on any day for a fast 30-minute workout.',
+          'Here is your Workouts tab. Tap Edit Routine on any day to adjust sets, reps, rest time, or swap lifts. You can switch splits anytime.',
+      tip: 'Short on time? Tap Quick 30-Min on any day for a fast session.',
       pose: UnoPose.pointing,
       highlightTabIndex: 1,
+      tabSpotlightLabel: 'WORKOUTS',
       cardAtTop: false,
     ),
     UnoTutorialStep(
       route: '/exercises-tab',
       bubble: 'Tap any muscle!',
-      title: '3D Body & Form Demos',
+      title: '3D Body & Form Guides',
       summary:
-          'Here is your Exercises tab! Tap directly on the 3D Male or Female model to filter lifts, then open any move to see our 3D-shaded realistic machine demos.',
-      tip: 'During a workout, tap kg / lbs / plt on any set row to mix weights freely.',
+          'Here is your Exercises tab. Tap directly on the 3D Male or Female model to filter lifts, then open any exercise to watch realistic 3D equipment form demos.',
+      tip: 'Every form guide includes plain-English cues and busy-machine swaps.',
       pose: UnoPose.happy,
       highlightTabIndex: 2,
+      tabSpotlightLabel: 'EXERCISES',
       cardAtTop: false,
     ),
     UnoTutorialStep(
@@ -112,10 +142,11 @@ final class UnoTutorialController extends Notifier<UnoTutorialState> {
       bubble: 'Fuel your gains!',
       title: 'Food & Protein Log',
       summary:
-          'Welcome to your Food tab! Search Filipino dishes and everyday staples, scan barcodes, snap a meal photo, or copy yesterday in one tap.',
-      tip: 'Your protein target stays front and center so recovery never lags.',
+          'Welcome to your Food tab. Search Filipino dishes and everyday staples, scan barcodes, snap a meal photo, or copy yesterday in one tap.',
+      tip: 'Your daily protein goal stays front and center so recovery never lags.',
       pose: UnoPose.pointing,
       highlightTabIndex: 3,
+      tabSpotlightLabel: 'FOOD',
       cardAtTop: false,
     ),
     UnoTutorialStep(
@@ -123,10 +154,11 @@ final class UnoTutorialController extends Notifier<UnoTutorialState> {
       bubble: 'Watch lifts grow!',
       title: 'Progress & Recovery',
       summary:
-          'Your Progress tab tracks strength gains, body weight trends, and shows which muscles are fresh or still recovering on your 3D body.',
-      tip: 'Weekly check-ins give clear, plain-English tips when a lift stalls.',
+          'Your Progress tab tracks strength gains, body weight trends, and highlights which muscles are fresh or still recovering on your 3D body.',
+      tip: 'Weekly check-ins give clear, plain-English suggestions if a lift slows down.',
       pose: UnoPose.thinking,
       highlightTabIndex: 4,
+      tabSpotlightLabel: 'PROGRESS',
       cardAtTop: false,
     ),
     UnoTutorialStep(
@@ -134,12 +166,13 @@ final class UnoTutorialController extends Notifier<UnoTutorialState> {
       bubble: 'Never miss a set!',
       title: 'Floating Rest Timer',
       summary:
-          'Turn on "Display over other apps" so your Zuno rest timer floats cleanly even when you switch to music or press Home. When it hits 00:00 it flashes bright red: tap it to jump straight back to Zuno!',
+          'Turn on "Display over other apps" so your Rest Timer floats cleanly while you switch to music or press Home. Tap the floating timer anytime (counting down or flashing red at 00:00) to jump straight back to Zuno.',
       tip: 'Tap the button below to turn it on now, or anytime later in Settings.',
       pose: UnoPose.happy,
       highlightTabIndex: 0,
+      tabSpotlightLabel: 'HOME',
       cardAtTop: true,
-      showFloatingTimerDemo: true,
+      visualMode: TutorialVisualMode.floatingTimer,
     ),
   ];
 
@@ -157,6 +190,13 @@ final class UnoTutorialController extends Notifier<UnoTutorialState> {
   void start(GoRouter router) {
     state = const UnoTutorialState(isActive: true, stepIndex: 0);
     _navigateToStep(router, 0);
+  }
+
+  void jumpTo(GoRouter router, int idx) {
+    final target = idx.clamp(0, steps.length - 1);
+    unawaited(HapticFeedback.selectionClick());
+    state = UnoTutorialState(isActive: true, stepIndex: target);
+    _navigateToStep(router, target);
   }
 
   void next(GoRouter router) {
@@ -192,7 +232,7 @@ final class UnoTutorialController extends Notifier<UnoTutorialState> {
 }
 
 /// Global live interactive tour overlay mounted above the app shell so Uno can
-/// navigate across real tabs while highlighting each area cleanly.
+/// navigate across real tabs while clearly spotlighting each step.
 final class UnoLiveTutorialOverlay extends ConsumerStatefulWidget {
   const UnoLiveTutorialOverlay({super.key, required this.router});
 
@@ -246,6 +286,7 @@ final class _UnoLiveTutorialOverlayState
 
     final bottomPad = MediaQuery.paddingOf(context).bottom;
     final topPad = MediaQuery.paddingOf(context).top;
+    final progressRatio = (tour.stepIndex + 1) / total;
 
     return Material(
       color: Colors.transparent,
@@ -255,11 +296,11 @@ final class _UnoLiveTutorialOverlayState
           final viewH = constraints.maxHeight;
           return Stack(
             children: <Widget>[
-              // Semi-transparent framing scrim that keeps the real app visible!
+              // Soft directional framing scrim that keeps the live app visible
               Positioned.fill(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () {}, // prevents stray taps underneath while touring
+                  onTap: () {},
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -270,259 +311,340 @@ final class _UnoLiveTutorialOverlayState
                             ? Alignment.bottomCenter
                             : Alignment.topCenter,
                         colors: <Color>[
-                          Colors.black.withValues(alpha: 0.78),
-                          Colors.black.withValues(alpha: 0.42),
-                          Colors.black.withValues(alpha: 0.16),
+                          Colors.black.withValues(alpha: 0.80),
+                          Colors.black.withValues(alpha: 0.44),
+                          Colors.black.withValues(alpha: 0.14),
                         ],
-                        stops: const <double>[0.0, 0.55, 1.0],
+                        stops: const <double>[0.0, 0.54, 1.0],
                       ),
                     ),
                   ),
                 ),
               ),
 
-              // Pulsing highlight marker above the currently active bottom tab!
+              // Named pulsing spotlight indicator above the active bottom tab
               if (step.highlightTabIndex != null &&
                   !step.showFloatingTimerDemo &&
                   viewW > 80)
                 Positioned(
                   left: (((viewW / 5.0) * step.highlightTabIndex!) +
                           (viewW / 10.0) -
-                          30)
-                      .clamp(8.0, math.max(8.0, viewW - 68)),
-                  bottom: bottomPad + 56,
-                  child: const _BottomTabSpotlight(),
+                          46)
+                      .clamp(8.0, math.max(8.0, viewW - 100)),
+                  bottom: bottomPad + 58,
+                  child: _BottomTabSpotlight(
+                    label: step.tabSpotlightLabel ?? 'HERE',
+                  ),
                 ),
 
-              // Live coach card positioned so the real screen stays visible!
+              // Sleek floating Uno Guide Card
               Positioned(
                 left: 14,
                 right: 14,
-                top: step.cardAtTop ? (topPad + 16) : null,
-                bottom: step.cardAtTop ? null : (bottomPad + 86),
+                top: step.cardAtTop ? (topPad + 14) : null,
+                bottom: step.cardAtTop ? null : (bottomPad + 98),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxHeight: math.max(
-                      260.0,
-                      viewH * (step.showFloatingTimerDemo ? 0.84 : 0.72),
+                      270.0,
+                      viewH * (step.showFloatingTimerDemo ? 0.85 : 0.74),
                     ),
                   ),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
-                  child: SingleChildScrollView(
-                    key: ValueKey<int>(tour.stepIndex),
-                    child: Container(
-                      padding: const EdgeInsets.all(ZunoSpacing.s16),
-                      decoration: BoxDecoration(
-                        color: colors.surface1,
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(
-                          color: colors.accent.withValues(alpha: 0.65),
-                          width: 1.5,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    child: SingleChildScrollView(
+                      key: ValueKey<int>(tour.stepIndex),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: colors.surface1,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: colors.accent.withValues(alpha: 0.60),
+                            width: 1.5,
+                          ),
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.52),
+                              blurRadius: 28,
+                              offset: const Offset(0, 12),
+                            ),
+                          ],
                         ),
-                        boxShadow: <BoxShadow>[
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.48),
-                            blurRadius: 24,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          // Top row: Live Tour badge + Skip
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: colors.accent.withValues(alpha: 0.16),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  'Live Tour  •  ${tour.stepIndex + 1} of $total',
-                                  style: ZunoTextStyles.labelMono(
-                                    colors.accentText,
-                                  ),
-                                ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            // Top smooth linear progress bar
+                            Container(
+                              height: 4,
+                              color: colors.surface2,
+                              alignment: Alignment.centerLeft,
+                              child: FractionallySizedBox(
+                                widthFactor: progressRatio,
+                                child: Container(color: colors.accent),
                               ),
-                              if (!isLast)
-                                GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () => ctrl.finish(widget.router),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
+                            ),
+
+                            Padding(
+                              padding: const EdgeInsets.all(ZunoSpacing.s16),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: <Widget>[
+                                  // Top header: Step pill + Skip
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: <Widget>[
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: colors.accent.withValues(
+                                            alpha: 0.16,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'STEP ${tour.stepIndex + 1} OF $total',
+                                          style: ZunoTextStyles.labelMono(
+                                            colors.accentText,
+                                          ),
+                                        ),
+                                      ),
+                                      if (!isLast)
+                                        GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () =>
+                                              ctrl.finish(widget.router),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 5,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: colors.surface2,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              border: Border.all(
+                                                color: colors.line,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              'Skip',
+                                              style: ZunoTextStyles.bodyMedium(
+                                                colors.textSecondary,
+                                              ).copyWith(
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: ZunoSpacing.s12),
+
+                                  // Uno + Speech Bubble + Title
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: <Widget>[
+                                      UnoTvMascot(pose: step.pose, size: 74),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: <Widget>[
+                                            UnoSpeechBubble(
+                                              text: step.bubble,
+                                              tailDirection:
+                                                  UnoBubbleTail.bottomLeft,
+                                            ),
+                                            const SizedBox(height: 6),
+                                            Text(
+                                              step.title,
+                                              style:
+                                                  ZunoTextStyles.headingLarge(
+                                                    colors.text,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: ZunoSpacing.s12),
+
+                                  // Visual walkthrough widgets for key workflows
+                                  if (step.visualMode ==
+                                      TutorialVisualMode.startWorkout) ...<
+                                    Widget
+                                  >[
+                                    const _StartWorkoutPreviewCard(),
+                                    const SizedBox(height: ZunoSpacing.s12),
+                                  ] else if (step.visualMode ==
+                                      TutorialVisualMode.logSets) ...<Widget>[
+                                    const _LogSetWalkthroughAnim(),
+                                    const SizedBox(height: ZunoSpacing.s12),
+                                  ] else if (step.visualMode ==
+                                      TutorialVisualMode.floatingTimer) ...<
+                                    Widget
+                                  >[
+                                    const _FloatingTimerWalkthroughAnim(),
+                                    const SizedBox(height: ZunoSpacing.s12),
+                                  ],
+
+                                  // Plain-English explanation
+                                  Text(
+                                    step.summary,
+                                    style: ZunoTextStyles.bodyMedium(
+                                      colors.text,
+                                    ).copyWith(height: 1.44),
+                                  ),
+                                  const SizedBox(height: 10),
+
+                                  // Helpful tip pill
+                                  Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: colors.surface2,
+                                      borderRadius: ZunoRadius.smBorder,
+                                      border: Border.all(color: colors.line),
                                     ),
-                                    child: Text(
-                                      'Skip',
-                                      style: ZunoTextStyles.bodyMedium(
-                                        colors.textSecondary,
-                                      ).copyWith(fontWeight: FontWeight.w700),
+                                    child: Row(
+                                      children: <Widget>[
+                                        Icon(
+                                          Icons.lightbulb_outline_rounded,
+                                          size: 16,
+                                          color: colors.accent,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            step.tip,
+                                            style: ZunoTextStyles.bodyMedium(
+                                              colors.textSecondary,
+                                            ).copyWith(fontSize: 12.5),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: ZunoSpacing.s12),
 
-                          // Uno + Speech Bubble + Title
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: <Widget>[
-                              UnoTvMascot(pose: step.pose, size: 78),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    UnoSpeechBubble(
-                                      text: step.bubble,
-                                      tailDirection: UnoBubbleTail.bottomLeft,
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      step.title,
-                                      style: ZunoTextStyles.headingLarge(
-                                        colors.text,
-                                      ),
+                                  // Live overlay permission action inside final step
+                                  if (step.showFloatingTimerDemo) ...<Widget>[
+                                    const SizedBox(height: ZunoSpacing.s12),
+                                    ZunoButton(
+                                      label: _overlayPermGranted
+                                          ? 'Floating Rest Timer Ready'
+                                          : 'Turn On Floating Rest Timer',
+                                      icon: _overlayPermGranted
+                                          ? Icons.check_circle_rounded
+                                          : Icons.picture_in_picture_alt_rounded,
+                                      compact: true,
+                                      variant: _overlayPermGranted
+                                          ? ZunoButtonVariant.secondary
+                                          : ZunoButtonVariant.primary,
+                                      onPressed: _overlayPermGranted
+                                          ? null
+                                          : _requestFloatingPermission,
                                     ),
                                   ],
-                                ),
+
+                                  const SizedBox(height: ZunoSpacing.s12),
+
+                                  // Tappable progress dots for instant step navigation
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: <Widget>[
+                                      for (var i = 0; i < total; i++)
+                                        GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () =>
+                                              ctrl.jumpTo(widget.router, i),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 3,
+                                              vertical: 4,
+                                            ),
+                                            child: AnimatedContainer(
+                                              duration: const Duration(
+                                                milliseconds: 200,
+                                              ),
+                                              width: i == tour.stepIndex
+                                                  ? 22
+                                                  : 8,
+                                              height: 8,
+                                              decoration: BoxDecoration(
+                                                color: i == tour.stepIndex
+                                                    ? colors.accent
+                                                    : i < tour.stepIndex
+                                                        ? colors.accent
+                                                            .withValues(
+                                                              alpha: 0.42,
+                                                            )
+                                                        : colors.line,
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: ZunoSpacing.s12),
+
+                                  // Navigation controls
+                                  Row(
+                                    children: <Widget>[
+                                      if (tour.stepIndex > 0) ...<Widget>[
+                                        Expanded(
+                                          child: ZunoButton(
+                                            label: 'Back',
+                                            compact: true,
+                                            variant:
+                                                ZunoButtonVariant.secondary,
+                                            onPressed: () =>
+                                                ctrl.back(widget.router),
+                                          ),
+                                        ),
+                                        const SizedBox(width: ZunoSpacing.s8),
+                                      ],
+                                      Expanded(
+                                        flex: 2,
+                                        child: ZunoButton(
+                                          label: isLast
+                                              ? "Let's Lift!"
+                                              : 'Next Step',
+                                          icon: isLast
+                                              ? Icons.rocket_launch_rounded
+                                              : Icons.arrow_forward_rounded,
+                                          compact: true,
+                                          onPressed: () =>
+                                              ctrl.next(widget.router),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: ZunoSpacing.s12),
-
-                          // Interactive Animated Floating Timer Walkthrough!
-                          if (step.showFloatingTimerDemo) ...<Widget>[
-                            const _FloatingTimerWalkthroughAnim(),
-                            const SizedBox(height: ZunoSpacing.s12),
-                          ],
-
-                          // Plain-English explanation
-                          Text(
-                            step.summary,
-                            style: ZunoTextStyles.bodyMedium(
-                              colors.text,
-                            ).copyWith(height: 1.42),
-                          ),
-                          const SizedBox(height: 10),
-
-                          // Tip box
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: colors.surface2,
-                              borderRadius: ZunoRadius.smBorder,
-                              border: Border.all(color: colors.line),
-                            ),
-                            child: Row(
-                              children: <Widget>[
-                                Icon(
-                                  Icons.lightbulb_outline_rounded,
-                                  size: 16,
-                                  color: colors.accent,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    step.tip,
-                                    style: ZunoTextStyles.bodyMedium(
-                                      colors.textSecondary,
-                                    ).copyWith(fontSize: 12.5),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          // Working permission button right inside Step 7!
-                          if (step.showFloatingTimerDemo) ...<Widget>[
-                            const SizedBox(height: ZunoSpacing.s12),
-                            ZunoButton(
-                              label: _overlayPermGranted
-                                  ? 'Floating Rest Timer Ready!'
-                                  : 'Turn On Floating Rest Timer',
-                              icon: _overlayPermGranted
-                                  ? Icons.check_circle_rounded
-                                  : Icons.picture_in_picture_alt_rounded,
-                              compact: true,
-                              variant: _overlayPermGranted
-                                  ? ZunoButtonVariant.secondary
-                                  : ZunoButtonVariant.primary,
-                              onPressed: _overlayPermGranted
-                                  ? null
-                                  : _requestFloatingPermission,
                             ),
                           ],
-
-                          const SizedBox(height: ZunoSpacing.s12),
-
-                          // Progress dots
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              for (var i = 0; i < total; i++)
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 3,
-                                  ),
-                                  width: i == tour.stepIndex ? 22 : 7,
-                                  height: 7,
-                                  decoration: BoxDecoration(
-                                    color: i == tour.stepIndex
-                                        ? colors.accent
-                                        : colors.line,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: ZunoSpacing.s12),
-
-                          // Back / Next buttons
-                          Row(
-                            children: <Widget>[
-                              if (tour.stepIndex > 0) ...<Widget>[
-                                Expanded(
-                                  child: ZunoButton(
-                                    label: 'Back',
-                                    compact: true,
-                                    variant: ZunoButtonVariant.secondary,
-                                    onPressed: () => ctrl.back(widget.router),
-                                  ),
-                                ),
-                                const SizedBox(width: ZunoSpacing.s8),
-                              ],
-                              Expanded(
-                                flex: 2,
-                                child: ZunoButton(
-                                  label: isLast ? "Let's Lift!" : 'Next Stop',
-                                  icon: isLast
-                                      ? Icons.rocket_launch_rounded
-                                      : Icons.arrow_forward_rounded,
-                                  compact: true,
-                                  onPressed: () => ctrl.next(widget.router),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
             ],
           );
         },
@@ -531,9 +653,356 @@ final class _UnoLiveTutorialOverlayState
   }
 }
 
-/// Pulsing spotlight arrow pointing right at the active bottom navigation tab.
+/// Clear 3-step visual flow showing non-tech users how to start a workout.
+final class _StartWorkoutPreviewCard extends StatelessWidget {
+  const _StartWorkoutPreviewCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZunoColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.background,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.line),
+      ),
+      child: Row(
+        children: <Widget>[
+          _FlowPill(
+            step: '1',
+            icon: Icons.play_arrow_rounded,
+            label: 'Tap Start',
+            highlight: true,
+          ),
+          Icon(
+            Icons.chevron_right_rounded,
+            size: 18,
+            color: colors.textSecondary,
+          ),
+          _FlowPill(
+            step: '2',
+            icon: Icons.fitness_center_rounded,
+            label: 'Open Lift 1',
+            highlight: false,
+          ),
+          Icon(
+            Icons.chevron_right_rounded,
+            size: 18,
+            color: colors.textSecondary,
+          ),
+          _FlowPill(
+            step: '3',
+            icon: Icons.check_circle_rounded,
+            label: 'Log Sets',
+            highlight: false,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+final class _FlowPill extends StatelessWidget {
+  const _FlowPill({
+    required this.step,
+    required this.icon,
+    required this.label,
+    required this.highlight,
+  });
+
+  final String step;
+  final IconData icon;
+  final String label;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZunoColors.of(context);
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        decoration: BoxDecoration(
+          color: highlight
+              ? colors.accent.withValues(alpha: 0.16)
+              : colors.surface2,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: highlight ? colors.accent : colors.line,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(
+              icon,
+              size: 18,
+              color: highlight ? colors.accent : colors.text,
+            ),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: ZunoTextStyles.bodyMedium(
+                  highlight ? colors.accentText : colors.text,
+                ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Interactive mini-set-logger walkthrough showing:
+/// 1) Type Weight & Reps (with kg/lbs/plt unit toggle)
+/// 2) Tap the Checkmark -> row turns green & Rest Timer starts
+/// 3) Tap Finish at top when all lifts are done!
+final class _LogSetWalkthroughAnim extends StatefulWidget {
+  const _LogSetWalkthroughAnim();
+
+  @override
+  State<_LogSetWalkthroughAnim> createState() => _LogSetWalkthroughAnimState();
+}
+
+final class _LogSetWalkthroughAnimState extends State<_LogSetWalkthroughAnim>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 6400),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!ZunoMotion.reduceMotionOf(context)) {
+      if (!_ctrl.isAnimating) _ctrl.repeat();
+    } else {
+      _ctrl.stop();
+      _ctrl.value = 0.55;
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZunoColors.of(context);
+    return AnimatedBuilder(
+      animation: _ctrl,
+      builder: (context, _) {
+        final phase = (_ctrl.value * 3).floor().clamp(0, 2);
+        final checked = phase >= 1;
+        final finished = phase == 2;
+        final caption = switch (phase) {
+          0 => '1. Enter your Weight and Reps (or switch kg / lbs / plt)',
+          1 => '2. Tap Checkmark: set logs and Rest Timer starts!',
+          _ => '3. Tap Finish at the top right to save your workout',
+        };
+
+        return Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: colors.background,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: colors.line),
+          ),
+          child: Column(
+            children: <Widget>[
+              // Simulated Set 1 Row
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: checked
+                      ? colors.positive.withValues(alpha: 0.14)
+                      : colors.surface2,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: checked ? colors.positive : colors.line,
+                  ),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Text(
+                      'SET 1',
+                      style: ZunoTextStyles.labelMono(
+                        checked ? colors.positive : colors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _MiniFieldChip(
+                      text: '60 kg',
+                      focused: phase == 0,
+                    ),
+                    const SizedBox(width: 6),
+                    _MiniFieldChip(
+                      text: '10 reps',
+                      focused: phase == 0,
+                    ),
+                    const Spacer(),
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: checked ? colors.positive : colors.accent,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        size: 18,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              // Status bar: Rest timer running OR Finish pill highlighted
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: checked && !finished
+                            ? colors.accent.withValues(alpha: 0.16)
+                            : colors.surface2,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: checked && !finished
+                              ? colors.accent
+                              : colors.line,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          Icon(
+                            Icons.timer_rounded,
+                            size: 13,
+                            color: checked && !finished
+                                ? colors.accent
+                                : colors.textSecondary,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            checked ? 'Rest 01:30' : 'Rest Ready',
+                            style: ZunoTextStyles.bodyMedium(
+                              checked && !finished
+                                  ? colors.accentText
+                                  : colors.textSecondary,
+                            ).copyWith(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: finished ? colors.positive : colors.surface2,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: finished ? colors.positive : colors.line,
+                      ),
+                    ),
+                    child: Text(
+                      'Finish',
+                      style: ZunoTextStyles.bodyMedium(
+                        finished ? Colors.white : colors.textSecondary,
+                      ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  caption,
+                  textAlign: TextAlign.center,
+                  style: ZunoTextStyles.bodyMedium(
+                    colors.accentText,
+                  ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+final class _MiniFieldChip extends StatelessWidget {
+  const _MiniFieldChip({required this.text, required this.focused});
+
+  final String text;
+  final bool focused;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZunoColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: colors.surface1,
+        borderRadius: BorderRadius.circular(7),
+        border: Border.all(
+          color: focused ? colors.accent : colors.line,
+          width: focused ? 1.4 : 1,
+        ),
+      ),
+      child: Text(
+        text,
+        style: ZunoTextStyles.bodyMedium(
+          colors.text,
+        ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}
+
+/// Pulsing spotlight badge naming and pointing right at the active bottom tab.
 final class _BottomTabSpotlight extends StatefulWidget {
-  const _BottomTabSpotlight();
+  const _BottomTabSpotlight({required this.label});
+
+  final String label;
 
   @override
   State<_BottomTabSpotlight> createState() => _BottomTabSpotlightState();
@@ -579,50 +1048,57 @@ final class _BottomTabSpotlightState extends State<_BottomTabSpotlight>
           final bob = math.sin(_pulse.value * math.pi) * 6;
           return Transform.translate(offset: Offset(0, -bob), child: child);
         },
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Container(
-              width: 60,
-              height: 24,
-              decoration: BoxDecoration(
-                color: colors.accent,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: colors.accent.withValues(alpha: 0.5),
-                    blurRadius: 12,
+        child: SizedBox(
+          width: 92,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.accent,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: colors.accent.withValues(alpha: 0.55),
+                      blurRadius: 14,
+                    ),
+                  ],
+                ),
+                alignment: Alignment.center,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    widget.label,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.8,
+                    ),
                   ),
-                ],
-              ),
-              alignment: Alignment.center,
-              child: const Text(
-                'HERE',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.0,
                 ),
               ),
-            ),
-            Icon(
-              Icons.arrow_drop_down_rounded,
-              color: colors.accent,
-              size: 24,
-            ),
-          ],
+              Icon(
+                Icons.arrow_drop_down_rounded,
+                color: colors.accent,
+                size: 24,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Live animated mini-phone walkthrough demonstrating the exact Floating Rest
-/// Timer workflow:
+/// Live animated mini-phone walkthrough demonstrating the Floating Rest Timer:
 /// 1) Turn ON "Display over other apps" in Android Settings
-/// 2) Return to Zuno and tap Home during a rest timer
-/// 3) Floating timer counts down over your home screen
+/// 2) Return to Zuno and press Home during a rest timer
+/// 3) REST TIMER floats cleanly over your other apps (tap anytime to return!)
 /// 4) Flashes bold Racing Red at 00:00 -> tap it to jump back to Zuno!
 final class _FloatingTimerWalkthroughAnim extends StatefulWidget {
   const _FloatingTimerWalkthroughAnim();
@@ -669,15 +1145,15 @@ final class _FloatingTimerWalkthroughAnimState
     return AnimatedBuilder(
       animation: _ctrl,
       builder: (context, _) {
-        final t = _ctrl.value; // 0..1 across 4 phases (0.25 each)
+        final t = _ctrl.value;
         final phase = (t * 4).floor().clamp(0, 3);
         final localT = (t * 4) - phase;
 
         final stepCaption = switch (phase) {
           0 => '1. Switch "Display over other apps" ON',
           1 => '2. Start rest in Zuno, then press phone Home',
-          2 => '3. Timer floats cleanly over your other apps',
-          _ => '4. Flashes red at 00:00: tap it to jump back!',
+          2 => '3. REST TIMER floats over other apps (tap anytime!)',
+          _ => '4. Flashes red at 00:00: tap to jump straight back!',
         };
 
         return Container(
@@ -769,7 +1245,7 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final phoneW = math.min(size.width * 0.74, 210.0);
+    final phoneW = math.min(size.width * 0.76, 216.0);
     final phoneH = size.height - 8;
     final phoneRect = RRect.fromRectAndRadius(
       Rect.fromCenter(
@@ -780,7 +1256,6 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
       const Radius.circular(16),
     );
 
-    // Phone shell
     canvas.drawRRect(phoneRect, Paint()..color = const Color(0xFF141821));
     canvas.drawRRect(
       phoneRect,
@@ -794,7 +1269,6 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
     final cx = inner.center.dx;
 
     if (phase == 0) {
-      // Phase 1: Android "Display over other apps" settings toggle switching ON
       _drawText(
         canvas,
         'Android Settings',
@@ -821,7 +1295,6 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
         weight: FontWeight.w700,
       );
 
-      // Animated toggle switch flipping ON around localT = 0.45
       final toggled = ((localT - 0.35) / 0.25).clamp(0.0, 1.0);
       final trackRect = RRect.fromRectAndRadius(
         Rect.fromCenter(
@@ -839,7 +1312,6 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
         6.2,
         Paint()..color = Colors.white,
       );
-      // Finger tap ripple right on toggle
       if (localT > 0.22 && localT < 0.65) {
         final r = 8 + ((localT - 0.22) / 0.43) * 12;
         canvas.drawCircle(
@@ -852,10 +1324,9 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
         );
       }
     } else if (phase == 1) {
-      // Phase 2: Inside Zuno with rest running -> pressing Home button
       _drawText(
         canvas,
-        'ZUNO WORKOUT',
+        'WORKOUT ACTIVE',
         Offset(cx, inner.top + 14),
         9.5,
         accent,
@@ -876,7 +1347,6 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
         11.5,
         Colors.white,
       );
-      // Bottom Android Home pill being tapped
       final homePill = RRect.fromRectAndRadius(
         Rect.fromCenter(
           center: Offset(cx, inner.bottom - 10),
@@ -904,11 +1374,10 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
         weight: FontWeight.w600,
       );
     } else if (phase == 2) {
-      // Phase 3: Phone Home Screen icons + sleek Floating Zuno Timer counting down!
       for (var row = 0; row < 2; row++) {
         for (var col = 0; col < 4; col++) {
           final ix = inner.left + 24 + col * ((inner.width - 48) / 3);
-          final iy = inner.top + 38 + row * 34;
+          final iy = inner.top + 40 + row * 32;
           canvas.drawRRect(
             RRect.fromRectAndRadius(
               Rect.fromCenter(center: Offset(ix, iy), width: 20, height: 20),
@@ -918,10 +1387,9 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
           );
         }
       }
-      // Floating pill counting 00:03 -> 00:02 -> 00:01
       final sec = (3 - (localT * 3).floor()).clamp(1, 3);
       final pill = RRect.fromRectAndRadius(
-        Rect.fromLTWH(inner.right - 88, inner.top + 8, 82, 36),
+        Rect.fromLTWH(inner.right - 98, inner.top + 6, 92, 42),
         const Radius.circular(11),
       );
       canvas.drawRRect(pill, Paint()..color = const Color(0xFF0E1015));
@@ -934,12 +1402,18 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
       );
       _drawText(
         canvas,
+        'REST TIMER',
+        Offset(pill.center.dx, pill.top + 10),
+        6.8,
+        Colors.white70,
+      );
+      _drawText(
+        canvas,
         '00:0$sec',
-        Offset(pill.center.dx, pill.center.dy - 2),
+        Offset(pill.center.dx, pill.center.dy + 3),
         13,
         Colors.white,
       );
-      // Progress strip
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(
@@ -953,7 +1427,6 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
         Paint()..color = accent,
       );
     } else {
-      // Phase 4: Bold flashing RED 00:00 -> tap -> jumps back into Zuno!
       final returned = localT > 0.68;
       if (returned) {
         canvas.drawRRect(
@@ -980,8 +1453,8 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
         final pill = RRect.fromRectAndRadius(
           Rect.fromCenter(
             center: Offset(cx, inner.center.dy),
-            width: 112,
-            height: 44,
+            width: 118,
+            height: 46,
           ),
           const Radius.circular(13),
         );
@@ -998,16 +1471,23 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
         );
         _drawText(
           canvas,
+          'REST TIMER',
+          Offset(pill.center.dx, pill.top + 10),
+          6.8,
+          flash ? Colors.white : accent,
+        );
+        _drawText(
+          canvas,
           '00:00',
-          Offset(pill.center.dx, pill.center.dy - 5),
+          Offset(pill.center.dx, pill.center.dy + 1),
           15,
           flash ? Colors.white : accent,
         );
         _drawText(
           canvas,
           'TAP TO OPEN',
-          Offset(pill.center.dx, pill.center.dy + 12),
-          7.5,
+          Offset(pill.center.dx, pill.bottom - 7),
+          7,
           flash ? Colors.white : accent,
         );
         if (localT > 0.42) {
