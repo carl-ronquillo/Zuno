@@ -44,8 +44,34 @@ final class _ExerciseDemoAnimatorState
   bool _slowMo = false;
   String? _precachedKey;
 
-  static const Duration _normalDuration = Duration(milliseconds: 2800);
-  static const Duration _slowDuration = Duration(milliseconds: 5200);
+  static const Duration _normalDuration = Duration(milliseconds: 4400);
+  static const Duration _slowDuration = Duration(milliseconds: 7200);
+
+  /// Stable, calm 2-stage movement cue so text stays readable for ~2.2s+
+  /// instead of flashing by too quickly.
+  String _readableCueForScene(double t, String sceneKey) {
+    const pullScenes = <String>{
+      'chest_supported_tbar',
+      'seated_cable_row',
+      'lat_pulldown',
+      'landmine_tbar',
+      'barbell_row',
+      'bicep_curl',
+      'preacher_curl',
+      'leg_curl',
+      'pullup_dip',
+      'core_crunch',
+    };
+    final isPull = pullScenes.contains(sceneKey);
+    if (t < 0.50) {
+      return isPull
+          ? 'Lower slowly to a full stretch'
+          : 'Control the weight down smoothly';
+    }
+    return isPull
+        ? 'Pull smoothly and squeeze at the top'
+        : 'Drive up strong and squeeze at the top';
+  }
 
   @override
   void initState() {
@@ -140,11 +166,6 @@ final class _ExerciseDemoAnimatorState
       primaryMuscle: widget.primaryMuscle,
     );
     final equipmentLabel = exerciseSceneEquipmentLabel(sceneKey);
-    final pattern = resolveExerciseMotion(
-      slug: widget.slug,
-      equipment: widget.equipment,
-      primaryMuscle: widget.primaryMuscle,
-    );
 
     return ClipRRect(
       borderRadius: ZunoRadius.mdBorder,
@@ -261,49 +282,62 @@ final class _ExerciseDemoAnimatorState
                 ),
               ),
 
-            // Bottom-left live tempo phase badge
+            // Bottom-left calm, readable coaching cue badge (smooth crossfade)
             Positioned(
               left: 10,
               bottom: 8,
+              right: widget.compact ? 10 : 76,
               child: AnimatedBuilder(
                 animation: _controller,
                 builder: (context, _) {
                   final label = _paused
                       ? 'Paused (tap to play)'
-                      : phaseLabelForRep(_controller.value, pattern);
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0E1118).withValues(alpha: 0.88),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.16),
+                      : _readableCueForScene(_controller.value, sceneKey);
+                  return Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: _paused ? Colors.white54 : colors.accent,
-                            shape: BoxShape.circle,
-                          ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0E1118).withValues(alpha: 0.90),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.16),
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          label,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: _paused ? Colors.white54 : colors.accent,
+                              shape: BoxShape.circle,
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 260),
+                              child: Text(
+                                label,
+                                key: ValueKey<String>(label),
+                                maxLines: 1,
+                                overflow: TextOverflow.fade,
+                                softWrap: false,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },

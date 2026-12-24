@@ -259,11 +259,11 @@ String resolveExerciseIconAsset({
   );
   final nano = _nanoBananaIconOverrides[key];
   if (nano != null) return nano;
-  // Frame 3 (peak contraction / clearest 3D silhouette) makes the sharpest icon!
-  return 'assets/exercises/${key}_f3.jpg';
+  // Frame 5 (clean contraction angle) makes the sharpest 3D exercise thumbnail!
+  return 'assets/exercises/${key}_f5.jpg';
 }
 
-/// All 5 smooth 3D studio animation frames (`f0..f4`) from full stretch to peak
+/// All 7 smooth 3D studio animation frames (`f0..f6`) from full stretch to peak
 /// squeeze for the realistic 3D exercise demo player.
 List<String> resolveExerciseDemoFrames({
   required String slug,
@@ -276,7 +276,7 @@ List<String> resolveExerciseDemoFrames({
     primaryMuscle: primaryMuscle,
   );
   return List<String>.generate(
-    5,
+    7,
     (i) => 'assets/exercises/${key}_f$i.jpg',
     growable: false,
   );
