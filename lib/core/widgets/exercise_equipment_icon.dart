@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
+import 'package:zuno/core/widgets/exercise_3d_assets.dart';
 
 enum EquipmentGlyph {
   chestSupportedTbar,
@@ -137,47 +138,75 @@ EquipmentGlyph resolveEquipmentGlyph({
   return EquipmentGlyph.bodyweightFloor;
 }
 
-/// Handcrafted gym equipment icon accurately matched to every exercise.
+/// Realistic 3D studio exercise & equipment thumbnail accurately matched to
+/// every one of Zuno's 150 exercises.
 final class ExerciseEquipmentIcon extends StatelessWidget {
   const ExerciseEquipmentIcon({
     super.key,
     required this.slug,
     required this.equipment,
-    this.size = 44,
+    this.primaryMuscle = '',
+    this.size = 48,
     this.showFrame = true,
   });
 
   final String slug;
   final String equipment;
+  final String primaryMuscle;
   final double size;
   final bool showFrame;
 
   @override
   Widget build(BuildContext context) {
     final colors = ZunoColors.of(context);
+    final assetPath = resolveExerciseIconAsset(
+      slug: slug,
+      equipment: equipment,
+      primaryMuscle: primaryMuscle,
+    );
     final glyph = resolveEquipmentGlyph(slug: slug, equipment: equipment);
+    final radius = BorderRadius.circular((size * 0.22).clamp(8.0, 14.0));
 
-    final painter = CustomPaint(
-      size: Size.square(showFrame ? size * 0.64 : size),
-      painter: _EquipmentIconPainter(
-        glyph: glyph,
-        strokeColor: colors.text,
-        accentColor: colors.accent,
-        mutedColor: colors.textSecondary,
+    final img = ClipRRect(
+      borderRadius: radius,
+      child: Image.asset(
+        assetPath,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.medium,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => Center(
+          child: CustomPaint(
+            size: Size.square(size * 0.62),
+            painter: _EquipmentIconPainter(
+              glyph: glyph,
+              strokeColor: colors.text,
+              accentColor: colors.accent,
+              mutedColor: colors.textSecondary,
+            ),
+          ),
+        ),
       ),
     );
 
-    if (!showFrame) return painter;
+    if (!showFrame) return img;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: colors.surface2,
-        borderRadius: ZunoRadius.smBorder,
-        border: Border.all(color: colors.line),
+        color: const Color(0xFF14171F),
+        borderRadius: radius,
+        border: Border.all(color: colors.line.withValues(alpha: 0.9), width: 1),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.22),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
-      alignment: Alignment.center,
-      child: painter,
+      child: img,
     );
   }
 }

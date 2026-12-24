@@ -83,7 +83,8 @@ final class _ExerciseDetailScreenState
                   ExerciseEquipmentIcon(
                     slug: ex.slug,
                     equipment: ex.equipment,
-                    size: 48,
+                    primaryMuscle: ex.primaryMuscle,
+                    size: 56,
                   ),
                   const SizedBox(width: ZunoSpacing.s12),
                   Expanded(
