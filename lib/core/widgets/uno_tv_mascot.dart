@@ -5,12 +5,28 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/motion/zuno_motion.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 
-enum UnoPose { idle, peek, thinking, happy, pointing }
+enum UnoPose {
+  idle,
+  peek,
+  dockedLeft,
+  dockedTop,
+  dockedBottom,
+  dragging,
+  dizzy,
+  giggle,
+  sleepy,
+  thinking,
+  happy,
+  pointing,
+}
+
+enum UnoBubbleTail { bottomRight, bottomLeft, topCenter, bottomCenter }
 
 /// Handcrafted 2D retro TV-head robot mascot ("Uno") styled in Zuno's exact
 /// obsidian, ice-grey, and racing-red palette with organic multi-part motion:
 /// irregular eye blinks, curious eye glances, springy dual antennas, head tilt,
-/// waving/pointing/chin-tap articulated arms, and squash-and-stretch hops.
+/// waving/pointing/chin-tap articulated arms, edge-aware poses, drag physics,
+/// dizzy spirals, giggle, sleepy Zzz, and squash-and-stretch hops.
 final class UnoTvMascot extends StatefulWidget {
   const UnoTvMascot({
     super.key,
@@ -18,6 +34,7 @@ final class UnoTvMascot extends StatefulWidget {
     this.size = 96,
     this.onTap,
     this.animate = true,
+    this.dragTilt = Offset.zero,
     this.semanticLabel = 'Uno',
   });
 
@@ -25,6 +42,7 @@ final class UnoTvMascot extends StatefulWidget {
   final double size;
   final VoidCallback? onTap;
   final bool animate;
+  final Offset dragTilt;
   final String semanticLabel;
 
   @override
@@ -106,6 +124,7 @@ final class _UnoTvMascotState extends State<UnoTvMascot>
             t: _cycleCtrl.value,
             tapT: _tapCtrl.value,
             pose: widget.pose,
+            dragTilt: widget.dragTilt,
             isDark: colors.isDark,
             accent: colors.accent,
           ),
@@ -127,72 +146,97 @@ final class _UnoTvMascotState extends State<UnoTvMascot>
   }
 }
 
-/// Crisp 2D chat speech bubble anchored beside/above Uno's TV head with a
-/// small pointed tail aimed directly at Uno.
+/// Crisp 2D chat speech bubble anchored around Uno's TV head with a
+/// small pointed tail aimed directly at Uno from any edge.
 final class UnoSpeechBubble extends StatelessWidget {
   const UnoSpeechBubble({
     super.key,
     required this.text,
     this.onTap,
     this.tailOnBottomRight = true,
+    this.tailDirection,
   });
 
   final String text;
   final VoidCallback? onTap;
   final bool tailOnBottomRight;
+  final UnoBubbleTail? tailDirection;
 
   @override
   Widget build(BuildContext context) {
     final colors = ZunoColors.of(context);
     final fill = colors.isDark ? ZunoPalette.iceGrey : ZunoPalette.obsidian;
     final fg = colors.isDark ? ZunoPalette.obsidian : ZunoPalette.pureWhite;
+    final effectiveTail =
+        tailDirection ??
+        (tailOnBottomRight
+            ? UnoBubbleTail.bottomRight
+            : UnoBubbleTail.bottomLeft);
+    final borderColor = colors.accent.withValues(alpha: 0.85);
 
-    final bubble = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: tailOnBottomRight
-          ? CrossAxisAlignment.end
-          : CrossAxisAlignment.start,
-      children: <Widget>[
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-          decoration: BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: colors.accent.withValues(alpha: 0.85),
-              width: 1.4,
-            ),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.22),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
+    final box = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor, width: 1.4),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.24),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
           ),
-          child: Text(
-            text,
-            style: ZunoTextStyles.bodyMedium(
-              fg,
-            ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w700, height: 1.15),
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.only(
-            right: tailOnBottomRight ? 12 : 0,
-            left: tailOnBottomRight ? 0 : 14,
-          ),
-          child: CustomPaint(
-            size: const Size(12, 7),
-            painter: _BubbleTailPainter(
-              fill: fill,
-              border: colors.accent.withValues(alpha: 0.85),
-              pointRight: tailOnBottomRight,
-            ),
-          ),
-        ),
-      ],
+        ],
+      ),
+      child: Text(
+        text,
+        style: ZunoTextStyles.bodyMedium(
+          fg,
+        ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w700, height: 1.15),
+      ),
     );
+
+    final tailWidget = CustomPaint(
+      size: const Size(12, 7),
+      painter: _BubbleTailPainter(
+        fill: fill,
+        border: borderColor,
+        direction: effectiveTail,
+      ),
+    );
+
+    final Widget bubble;
+    if (effectiveTail == UnoBubbleTail.topCenter) {
+      bubble = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[tailWidget, box],
+      );
+    } else if (effectiveTail == UnoBubbleTail.bottomCenter) {
+      bubble = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[box, tailWidget],
+      );
+    } else {
+      final isRight = effectiveTail == UnoBubbleTail.bottomRight;
+      bubble = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: isRight
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
+        children: <Widget>[
+          box,
+          Padding(
+            padding: EdgeInsets.only(
+              right: isRight ? 12 : 0,
+              left: isRight ? 0 : 14,
+            ),
+            child: tailWidget,
+          ),
+        ],
+      );
+    }
 
     if (onTap == null) return bubble;
     return GestureDetector(
@@ -207,42 +251,60 @@ final class _BubbleTailPainter extends CustomPainter {
   const _BubbleTailPainter({
     required this.fill,
     required this.border,
-    required this.pointRight,
+    required this.direction,
   });
 
   final Color fill;
   final Color border;
-  final bool pointRight;
+  final UnoBubbleTail direction;
 
   @override
   void paint(Canvas canvas, Size size) {
     final path = Path();
-    if (pointRight) {
-      path
-        ..moveTo(0, 0)
-        ..lineTo(size.width, size.height)
-        ..lineTo(size.width * 0.72, 0)
-        ..close();
-    } else {
-      path
-        ..moveTo(size.width, 0)
-        ..lineTo(0, size.height)
-        ..lineTo(size.width * 0.28, 0)
-        ..close();
+    final edge = Path();
+    switch (direction) {
+      case UnoBubbleTail.bottomRight:
+        path
+          ..moveTo(0, 0)
+          ..lineTo(size.width, size.height)
+          ..lineTo(size.width * 0.72, 0)
+          ..close();
+        edge
+          ..moveTo(0, 0)
+          ..lineTo(size.width, size.height)
+          ..lineTo(size.width * 0.72, 0);
+      case UnoBubbleTail.bottomLeft:
+        path
+          ..moveTo(size.width, 0)
+          ..lineTo(0, size.height)
+          ..lineTo(size.width * 0.28, 0)
+          ..close();
+        edge
+          ..moveTo(size.width, 0)
+          ..lineTo(0, size.height)
+          ..lineTo(size.width * 0.28, 0);
+      case UnoBubbleTail.bottomCenter:
+        path
+          ..moveTo(size.width * 0.12, 0)
+          ..lineTo(size.width * 0.5, size.height)
+          ..lineTo(size.width * 0.88, 0)
+          ..close();
+        edge
+          ..moveTo(size.width * 0.12, 0)
+          ..lineTo(size.width * 0.5, size.height)
+          ..lineTo(size.width * 0.88, 0);
+      case UnoBubbleTail.topCenter:
+        path
+          ..moveTo(size.width * 0.12, size.height)
+          ..lineTo(size.width * 0.5, 0)
+          ..lineTo(size.width * 0.88, size.height)
+          ..close();
+        edge
+          ..moveTo(size.width * 0.12, size.height)
+          ..lineTo(size.width * 0.5, 0)
+          ..lineTo(size.width * 0.88, size.height);
     }
     canvas.drawPath(path, Paint()..color = fill);
-    final edge = Path();
-    if (pointRight) {
-      edge
-        ..moveTo(0, 0)
-        ..lineTo(size.width, size.height)
-        ..lineTo(size.width * 0.72, 0);
-    } else {
-      edge
-        ..moveTo(size.width, 0)
-        ..lineTo(0, size.height)
-        ..lineTo(size.width * 0.28, 0);
-    }
     canvas.drawPath(
       edge,
       Paint()
@@ -257,7 +319,7 @@ final class _BubbleTailPainter extends CustomPainter {
   bool shouldRepaint(covariant _BubbleTailPainter oldDelegate) =>
       oldDelegate.fill != fill ||
       oldDelegate.border != border ||
-      oldDelegate.pointRight != pointRight;
+      oldDelegate.direction != direction;
 }
 
 final class _UnoTvPainter extends CustomPainter {
@@ -265,6 +327,7 @@ final class _UnoTvPainter extends CustomPainter {
     required this.t,
     required this.tapT,
     required this.pose,
+    required this.dragTilt,
     required this.isDark,
     required this.accent,
   });
@@ -272,6 +335,7 @@ final class _UnoTvPainter extends CustomPainter {
   final double t; // 0..1 over 10 seconds
   final double tapT; // 0..1 quick tap reaction
   final UnoPose pose;
+  final Offset dragTilt;
   final bool isDark;
   final Color accent;
 
@@ -284,7 +348,13 @@ final class _UnoTvPainter extends CustomPainter {
 
   /// Natural double-blink & single-blink timings across the 10s cycle.
   double _blinkAmount() {
-    if (pose == UnoPose.happy) return 0.0;
+    if (pose == UnoPose.happy ||
+        pose == UnoPose.giggle ||
+        pose == UnoPose.dizzy ||
+        pose == UnoPose.dragging ||
+        pose == UnoPose.sleepy) {
+      return 0.0;
+    }
     final b1 = _window(0.14, 0.165);
     final b2 = _window(0.49, 0.515);
     final b3 = _window(0.525, 0.548); // cute quick double-blink!
@@ -296,6 +366,22 @@ final class _UnoTvPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final s = size.width;
     final rad = t * 2 * math.pi;
+
+    // Mirror horizontally when docked on left edge; flip upside-down when hanging from top!
+    final mirrorX = pose == UnoPose.dockedLeft;
+    final hangUpsideDown = pose == UnoPose.dockedTop;
+    final isSideDocked =
+        pose == UnoPose.peek || pose == UnoPose.dockedLeft;
+
+    canvas.save();
+    if (mirrorX) {
+      canvas.translate(s, 0);
+      canvas.scale(-1, 1);
+    } else if (hangUpsideDown) {
+      canvas.translate(s * 0.5, s * 0.5);
+      canvas.rotate(math.pi + math.sin(rad * 3) * 0.08);
+      canvas.translate(-s * 0.5, -s * 0.5);
+    }
 
     // Zuno matte 2D palette (editorial cel-shaded, zero glossy AI gradients)
     const ink = Color(0xFF14161D);
@@ -327,11 +413,12 @@ final class _UnoTvPainter extends CustomPainter {
     var leftArmWave = 0.0;
     var rightArmRaise = 0.0;
     var antennaSway = 0.0;
+    var extraSquashX = 1.0;
+    var extraStretchY = 1.0;
 
     switch (pose) {
       case UnoPose.peek:
-        // Peeks out curiously, glances at user's screen, waves left hand,
-        // occasionally leans further in & wiggles antennas!
+      case UnoPose.dockedLeft:
         final peekOut = _window(0.08, 0.42) * 0.8 + _window(0.62, 0.90);
         leanX = -s * 0.06 * peekOut - tapPop * s * 0.05;
         headTilt = -0.10 - 0.09 * peekOut + math.sin(rad * 2) * 0.03;
@@ -339,9 +426,58 @@ final class _UnoTvPainter extends CustomPainter {
         eyeLookX = -0.35 - 0.25 * _window(0.12, 0.44);
         eyeLookY = math.sin(rad * 3) * 0.12;
         antennaSway = math.sin(rad * 5) * 0.10 + peekOut * 0.16;
+      case UnoPose.dockedTop:
+        // Hanging playfully from top bezel waving both hands
+        hop = math.sin(rad * 4) * s * 0.025;
+        headTilt = math.sin(rad * 3) * 0.06;
+        leftArmWave = 0.75 + 0.25 * math.sin(rad * 6).abs();
+        rightArmRaise = 0.6;
+        eyeLookY = -0.15;
+        antennaSway = math.sin(rad * 5) * 0.18;
+      case UnoPose.dockedBottom:
+        // Perched happily along bottom bar bouncing & kicking sneakers!
+        final sitBounce = _window(0.15, 0.32) + _window(0.60, 0.78);
+        hop = sitBounce * s * 0.055 + tapPop * s * 0.07;
+        headTilt = math.sin(rad * 3) * 0.06;
+        leftArmWave = _window(0.20, 0.42) + tapPop;
+        eyeLookY = -0.22;
+        eyeLookX = math.sin(rad * 2) * 0.35;
+        antennaSway = math.sin(rad * 4) * 0.10 + sitBounce * 0.16;
+      case UnoPose.dragging:
+        // Excited "Wooo!" mid-air carry — leans & stretches into drag velocity!
+        final dxClamp = dragTilt.dx.clamp(-1.0, 1.0);
+        final dyClamp = dragTilt.dy.clamp(-1.0, 1.0);
+        headTilt = (dxClamp * 0.34) + math.sin(rad * 18) * 0.06;
+        extraStretchY = 1.08 + dyClamp.abs() * 0.10;
+        extraSquashX = 0.93;
+        leftArmWave = 1.0;
+        rightArmRaise = 1.0;
+        eyeLookX = dxClamp * 0.45;
+        eyeLookY = dyClamp * 0.35;
+        antennaSway = -dxClamp * 0.42 + math.sin(rad * 16) * 0.14;
+      case UnoPose.dizzy:
+        // Wobbly swaying after being shaken/tossed too much!
+        leanX = math.sin(rad * 10) * s * 0.065;
+        headTilt = math.sin(rad * 10 - 0.6) * 0.24;
+        leftArmWave = 0.45;
+        rightArmRaise = 0.35;
+        antennaSway = math.sin(rad * 12) * 0.34;
+      case UnoPose.giggle:
+        // Squished tickled laugh!
+        final laughShake = math.sin(rad * 26);
+        hop = laughShake.abs() * s * 0.04;
+        headTilt = laughShake * 0.10;
+        extraSquashX = 1.08;
+        extraStretchY = 0.93;
+        leftArmWave = 0.9;
+        rightArmRaise = 0.9;
+        antennaSway = laughShake * 0.22;
+      case UnoPose.sleepy:
+        // Slow dreamy sway with drooping head
+        headTilt = 0.12 + math.sin(rad * 2) * 0.05;
+        eyeLookY = 0.25;
+        antennaSway = 0.18 + math.sin(rad * 2) * 0.04;
       case UnoPose.idle:
-        // Rich multi-beat idle: gentle breath -> curious look & tilt ->
-        // quick friendly wave -> tiny playful hop!
         final curious = _window(0.18, 0.38);
         final waveBeat = _window(0.55, 0.72);
         final miniHop = _window(0.86, 0.94);
@@ -357,14 +493,12 @@ final class _UnoTvPainter extends CustomPainter {
         antennaSway =
             math.sin(rad * 4 - 0.5) * 0.07 + miniHop * 0.22 + curious * 0.12;
       case UnoPose.thinking:
-        // Chin tap + scanning eyes upward + glowing thinking dots
         headTilt = 0.08 + math.sin(rad * 3) * 0.04;
         eyeLookX = math.sin(rad * 4) * 0.45;
         eyeLookY = -0.32;
         rightArmRaise = 1.0;
         antennaSway = math.sin(rad * 6) * 0.12;
       case UnoPose.happy:
-        // Rhythmic cheerful double-hops + both arms cheering!
         final bounce = math.sin(rad * 8).abs();
         hop = bounce * s * 0.085 + tapPop * s * 0.06;
         headTilt = math.sin(rad * 4) * 0.08;
@@ -372,7 +506,6 @@ final class _UnoTvPainter extends CustomPainter {
         rightArmRaise = 1.0;
         antennaSway = math.sin(rad * 8 - 0.6) * 0.20;
       case UnoPose.pointing:
-        // Warm leaning gesture pointing left/outward toward tutorial content
         leanX = -s * 0.03 * math.sin(rad * 3);
         headTilt = -0.06 + math.sin(rad * 2) * 0.03;
         leftArmWave = 0.6 + 0.4 * math.sin(rad * 6).abs();
@@ -380,13 +513,15 @@ final class _UnoTvPainter extends CustomPainter {
         antennaSway = math.sin(rad * 4) * 0.09;
     }
 
-    // Subtle squash & stretch tied to hop velocity
-    final stretchY = 1.0 + (hop / s) * 0.42 - (tapPop > 0.85 ? 0.06 : 0.0);
-    final squashX = 1.0 / math.sqrt(stretchY);
-    final breathY = math.sin(rad * 4) * s * 0.008;
+    // Squash & stretch tied to hop + drag/giggle physics
+    final stretchY =
+        (1.0 + (hop / s) * 0.42 - (tapPop > 0.85 ? 0.06 : 0.0)) *
+        extraStretchY;
+    final squashX = (1.0 / math.sqrt(stretchY)) * extraSquashX;
+    final breathY = math.sin(rad * (pose == UnoPose.sleepy ? 2 : 4)) * s * 0.008;
 
-    // Ground contact shadow (omitted in peek mode so it hugs the bezel cleanly)
-    if (pose != UnoPose.peek) {
+    // Ground contact shadow (omitted in edge-peeks, top hang, and mid-air drag)
+    if (!isSideDocked && !hangUpsideDown && pose != UnoPose.dragging) {
       final shadowScale = (1.0 - (hop / (s * 0.24))).clamp(0.65, 1.0);
       canvas.drawOval(
         Rect.fromCenter(
@@ -399,8 +534,7 @@ final class _UnoTvPainter extends CustomPainter {
     }
 
     canvas.save();
-    // Anchor squash/stretch at feet center (or right edge when peeking)
-    final anchor = pose == UnoPose.peek
+    final anchor = isSideDocked
         ? Offset(s * 0.92, s * 0.60)
         : Offset(s * 0.50, s * 0.92);
     canvas.translate(anchor.dx + leanX, anchor.dy - hop);
@@ -408,12 +542,20 @@ final class _UnoTvPainter extends CustomPainter {
     canvas.translate(-anchor.dx, -anchor.dy);
 
     // --- 1. LEGS & CHUNKY GYM SNEAKERS ---
-    if (pose != UnoPose.peek) {
+    if (!isSideDocked && !hangUpsideDown) {
       final leftFootLift = pose == UnoPose.happy
           ? math.max(0.0, math.sin(rad * 8)) * s * 0.03
+          : pose == UnoPose.dragging
+          ? (math.sin(rad * 22) * 0.5 + 0.5) * s * 0.055
+          : pose == UnoPose.dockedBottom
+          ? (math.sin(rad * 8) * 0.5 + 0.5) * s * 0.038
           : _window(0.72, 0.80) * s * 0.025;
       final rightFootLift = pose == UnoPose.happy
           ? math.max(0.0, -math.sin(rad * 8)) * s * 0.03
+          : pose == UnoPose.dragging
+          ? (-math.sin(rad * 22) * 0.5 + 0.5) * s * 0.055
+          : pose == UnoPose.dockedBottom
+          ? (-math.sin(rad * 8) * 0.5 + 0.5) * s * 0.038
           : 0.0;
 
       void drawLegAndShoe(double cx, double lift, bool flip) {
@@ -648,7 +790,7 @@ final class _UnoTvPainter extends CustomPainter {
     final leftEyeCenter = Offset(s * 0.415 + lookDx, s * 0.425 + lookDy);
     final rightEyeCenter = Offset(s * 0.585 + lookDx, s * 0.425 + lookDy);
 
-    if (pose == UnoPose.happy) {
+    if (pose == UnoPose.happy || pose == UnoPose.giggle) {
       // Joyful curved ^ ^ eyes + big smile + cute red pixel cheeks
       final arcPaint = Paint()
         ..color = eyeGlow
@@ -664,24 +806,22 @@ final class _UnoTvPainter extends CustomPainter {
           arcPaint,
         );
       }
-      // Rosy red cheeks
       canvas.drawOval(
         Rect.fromCenter(
           center: Offset(s * 0.34, s * 0.49),
-          width: s * 0.055,
-          height: s * 0.03,
+          width: s * 0.058,
+          height: s * 0.032,
         ),
-        Paint()..color = red.withValues(alpha: 0.55),
+        Paint()..color = red.withValues(alpha: 0.62),
       );
       canvas.drawOval(
         Rect.fromCenter(
           center: Offset(s * 0.66, s * 0.49),
-          width: s * 0.055,
-          height: s * 0.03,
+          width: s * 0.058,
+          height: s * 0.032,
         ),
-        Paint()..color = red.withValues(alpha: 0.55),
+        Paint()..color = red.withValues(alpha: 0.62),
       );
-      // Big cheerful grin
       final smile = Path()
         ..moveTo(s * 0.44, s * 0.495)
         ..quadraticBezierTo(s * 0.50, s * 0.56, s * 0.56, s * 0.495);
@@ -692,6 +832,103 @@ final class _UnoTvPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = s * 0.026
           ..strokeCap = StrokeCap.round,
+      );
+    } else if (pose == UnoPose.dragging) {
+      // Excited "Wooo!" big shiny O O eyes + open surprised happy mouth!
+      for (final c in <Offset>[leftEyeCenter, rightEyeCenter]) {
+        canvas.drawCircle(c, s * 0.056, Paint()..color = eyeGlow);
+        canvas.drawCircle(
+          Offset(c.dx - s * 0.014, c.dy - s * 0.014),
+          s * 0.017,
+          Paint()..color = screenBg,
+        );
+        canvas.drawCircle(
+          Offset(c.dx + s * 0.014, c.dy - s * 0.018),
+          s * 0.012,
+          Paint()..color = red,
+        );
+      }
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(s * 0.50 + lookDx * 0.4, s * 0.525),
+          width: s * 0.082,
+          height: s * 0.068,
+        ),
+        Paint()..color = red,
+      );
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(s * 0.50 + lookDx * 0.4, s * 0.525),
+          width: s * 0.082,
+          height: s * 0.068,
+        ),
+        Paint()
+          ..color = eyeGlow
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s * 0.018,
+      );
+    } else if (pose == UnoPose.dizzy) {
+      // Spinning spiral @ @ eyes + wavy woozy mouth!
+      final spinAngle = rad * 14;
+      final spiralPaint = Paint()
+        ..color = eyeGlow
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.022
+        ..strokeCap = StrokeCap.round;
+      for (var ei = 0; ei < 2; ei++) {
+        final center = ei == 0 ? leftEyeCenter : rightEyeCenter;
+        final dir = ei == 0 ? 1.0 : -1.0;
+        final spiral = Path();
+        for (var i = 0; i <= 26; i++) {
+          final frac = i / 26.0;
+          final ang = spinAngle * dir + frac * math.pi * 4.5;
+          final r = frac * s * 0.055;
+          final px = center.dx + math.cos(ang) * r;
+          final py = center.dy + math.sin(ang) * r;
+          if (i == 0) {
+            spiral.moveTo(px, py);
+          } else {
+            spiral.lineTo(px, py);
+          }
+        }
+        canvas.drawPath(spiral, spiralPaint);
+      }
+      // Wavy woozy mouth
+      final wavy = Path()..moveTo(s * 0.41, s * 0.525);
+      for (var i = 1; i <= 6; i++) {
+        final u = i / 6.0;
+        final wy = s * 0.525 + math.sin(u * math.pi * 3 + rad * 12) * s * 0.016;
+        wavy.lineTo(s * (0.41 + u * 0.18), wy);
+      }
+      canvas.drawPath(
+        wavy,
+        Paint()
+          ..color = red
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s * 0.022
+          ..strokeCap = StrokeCap.round,
+      );
+    } else if (pose == UnoPose.sleepy) {
+      // Relaxed half-closed crescent sleepy eyes + tiny breathing "o" mouth
+      final sleepyPaint = Paint()
+        ..color = eyeGlow
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.028
+        ..strokeCap = StrokeCap.round;
+      for (final c in <Offset>[leftEyeCenter, rightEyeCenter]) {
+        canvas.drawArc(
+          Rect.fromCenter(center: c, width: s * 0.085, height: s * 0.055),
+          0.12 * math.pi,
+          0.76 * math.pi,
+          false,
+          sleepyPaint,
+        );
+      }
+      final breathR = s * (0.018 + 0.007 * math.sin(rad * 2).abs());
+      canvas.drawCircle(
+        Offset(s * 0.50, s * 0.525),
+        breathR,
+        Paint()..color = eyeGlow.withValues(alpha: 0.75),
       );
     } else if (pose == UnoPose.thinking) {
       // Asymmetric curious eyes + animated loading dots along bottom of screen
@@ -740,7 +977,11 @@ final class _UnoTvPainter extends CustomPainter {
         );
       }
       // Subtle cute smile during wave/peek/tap
-      if (leftArmWave > 0.1 || pose == UnoPose.peek || pose == UnoPose.pointing) {
+      if (leftArmWave > 0.1 ||
+          isSideDocked ||
+          pose == UnoPose.dockedTop ||
+          pose == UnoPose.dockedBottom ||
+          pose == UnoPose.pointing) {
         final mouth = Path()
           ..moveTo(s * 0.455 + lookDx * 0.5, s * 0.515)
           ..quadraticBezierTo(
@@ -798,8 +1039,40 @@ final class _UnoTvPainter extends CustomPainter {
       grillPaint,
     );
 
+    // --- 3h. EXTRA OVERLAY FX (dizzy orbiting stars / sleepy Zzz) ---
+    if (pose == UnoPose.dizzy) {
+      for (var i = 0; i < 3; i++) {
+        final ang = rad * 10 + i * (2 * math.pi / 3);
+        final sx = s * 0.50 + math.cos(ang) * s * 0.30;
+        final sy = s * 0.13 + math.sin(ang) * s * 0.055;
+        canvas.drawCircle(
+          Offset(sx, sy),
+          s * 0.026,
+          Paint()..color = i.isEven ? red : ZunoPalette.iceGrey,
+        );
+        canvas.drawCircle(Offset(sx, sy), s * 0.026, inkStroke);
+      }
+    } else if (pose == UnoPose.sleepy) {
+      final rise = (t * 2) % 1.0;
+      final zPaint = Paint()
+        ..color = red.withValues(alpha: (1.0 - rise) * 0.9)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.02
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+      final zx = s * (0.76 + rise * 0.08);
+      final zy = s * (0.18 - rise * 0.12);
+      final zPath = Path()
+        ..moveTo(zx, zy)
+        ..lineTo(zx + s * 0.06, zy)
+        ..lineTo(zx, zy + s * 0.06)
+        ..lineTo(zx + s * 0.06, zy + s * 0.06);
+      canvas.drawPath(zPath, zPaint);
+    }
+
     canvas.restore(); // end head tilt
     canvas.restore(); // end squash/stretch
+    canvas.restore(); // end edge mirror/flip
   }
 
   void _drawArms({
@@ -900,10 +1173,9 @@ final class _UnoTvPainter extends CustomPainter {
       );
     }
 
-    // RIGHT ARM (viewer's right — grips screen edge in peek, chin-tap in thinking, cheer in happy!)
+    // RIGHT ARM (viewer's right — grips screen edge when docked, chin-tap in thinking, cheer/flail!)
     final rShoulder = Offset(s * 0.83, s * 0.48);
-    if (pose == UnoPose.peek) {
-      // Gripping right screen bezel cleanly
+    if (pose == UnoPose.peek || pose == UnoPose.dockedLeft) {
       drawArticulatedArm(
         shoulder: rShoulder,
         elbow: Offset(s * 0.89, s * 0.56),
@@ -941,6 +1213,7 @@ final class _UnoTvPainter extends CustomPainter {
     return oldDelegate.t != t ||
         oldDelegate.tapT != tapT ||
         oldDelegate.pose != pose ||
+        oldDelegate.dragTilt != dragTilt ||
         oldDelegate.isDark != isDark ||
         oldDelegate.accent != accent;
   }

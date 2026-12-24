@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -355,12 +358,14 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
   }
 }
 
-/// Global overlay that shows 2D TV-head Uno peeking from the right screen edge
-/// with a comic speech bubble right above Uno's head across all user screens.
-///
-/// - Tap Uno or the bubble -> slides open the Uno side chat drawer.
-/// - Drag vertically -> move Uno out of the way of any button.
-/// - Swipe right -> tuck Uno into a tiny pull-tab; tap tab to bring back.
+enum UnoDockEdge { right, left, top, bottom }
+
+/// Global overlay that shows interactive 2D TV-head Uno anywhere across the app:
+/// - Drag freely anywhere on screen -> Uno rides along with "Wooo!" reactions.
+/// - Shake or toss Uno hard -> Uno gets dizzy with spinning spiral eyes!
+/// - Snap to Left, Right, Top, or Bottom edge -> unique edge-aware poses!
+/// - Long-press Uno -> playful giggle reaction.
+/// - Tap Uno or the speech bubble -> opens the Uno side chat drawer.
 final class UnoSideCoachOverlay extends StatefulWidget {
   const UnoSideCoachOverlay({
     super.key,
@@ -393,35 +398,280 @@ final class UnoSideCoachOverlay extends StatefulWidget {
     return true;
   }
 
+  /// Resolves which screen edge is closest to [center] inside [screen].
+  static UnoDockEdge nearestEdge({
+    required Offset center,
+    required Size screen,
+    double topInset = 72,
+    double bottomInset = 92,
+  }) {
+    final distLeft = center.dx;
+    final distRight = screen.width - center.dx;
+    final distTop = (center.dy - topInset).abs();
+    final distBottom = (screen.height - bottomInset - center.dy).abs();
+
+    // Favor side edges slightly unless clearly dragged near top or bottom bar.
+    if (distTop < 110 && distTop <= distLeft && distTop <= distRight) {
+      return UnoDockEdge.top;
+    }
+    if (distBottom < 120 && distBottom <= distLeft && distBottom <= distRight) {
+      return UnoDockEdge.bottom;
+    }
+    return distLeft < distRight ? UnoDockEdge.left : UnoDockEdge.right;
+  }
+
+  /// Returns true when drag travel, direction reversals (shaking), or fling speed
+  /// crosses the playful dizzy threshold.
+  static bool shouldTriggerDizzy({
+    required double totalDragDistance,
+    required int shakeReversals,
+    required double flingSpeed,
+  }) {
+    return shakeReversals >= 4 ||
+        totalDragDistance >= 540 ||
+        flingSpeed >= 1350;
+  }
+
   @override
   State<UnoSideCoachOverlay> createState() => _UnoSideCoachOverlayState();
 }
 
-final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay> {
-  bool _drawerOpen = false;
-  bool _tucked = false;
-  double _verticalFraction = 0.62;
+final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay>
+    with SingleTickerProviderStateMixin {
+  static const double _mascotSize = 84;
 
-  String get _bubblePrompt {
-    if (widget.currentRoute.startsWith('/workout')) {
-      return 'Need help?';
+  late final AnimationController _snapCtrl;
+  Animation<Offset>? _snapAnim;
+
+  bool _drawerOpen = false;
+  bool _initializedPos = false;
+  UnoDockEdge _dockEdge = UnoDockEdge.right;
+  Offset _position = Offset.zero; // top-left of mascot body
+
+  bool _isDragging = false;
+  Offset _dragTilt = Offset.zero;
+  double _dragDistance = 0;
+  int _shakeReversals = 0;
+  double _lastDeltaX = 0;
+  double _lastDeltaY = 0;
+
+  bool _isDizzy = false;
+  bool _isGiggling = false;
+  bool _isSleepy = false;
+  Timer? _moodTimer;
+  Timer? _sleepTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _snapCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 340),
+    )..addListener(() {
+        final anim = _snapAnim;
+        if (anim != null && mounted) {
+          setState(() => _position = anim.value);
+        }
+      });
+    _resetSleepTimer();
+  }
+
+  @override
+  void dispose() {
+    _moodTimer?.cancel();
+    _sleepTimer?.cancel();
+    _snapCtrl.dispose();
+    super.dispose();
+  }
+
+  void _resetSleepTimer() {
+    _sleepTimer?.cancel();
+    if (_isSleepy && mounted) {
+      setState(() => _isSleepy = false);
     }
-    if (widget.currentRoute.startsWith('/food')) {
-      return 'Meal ideas?';
+    _sleepTimer = Timer(const Duration(seconds: 30), () {
+      if (mounted && !_isDragging && !_drawerOpen && !_isDizzy && !_isGiggling) {
+        setState(() => _isSleepy = true);
+      }
+    });
+  }
+
+  UnoPose get _activePose {
+    if (_isDragging) return UnoPose.dragging;
+    if (_isDizzy) return UnoPose.dizzy;
+    if (_isGiggling) return UnoPose.giggle;
+    if (_isSleepy) return UnoPose.sleepy;
+    return switch (_dockEdge) {
+      UnoDockEdge.right => UnoPose.peek,
+      UnoDockEdge.left => UnoPose.dockedLeft,
+      UnoDockEdge.top => UnoPose.dockedTop,
+      UnoDockEdge.bottom => UnoPose.dockedBottom,
+    };
+  }
+
+  String get _bubbleText {
+    if (_isDragging) {
+      if (_shakeReversals >= 3 || _dragDistance > 360) return 'Whoa slow down!';
+      if (_dragTilt.distance > 0.72) return 'Wheeee!!';
+      return 'Wooo!';
     }
+    if (_isDizzy) return 'Whoa... dizzy!';
+    if (_isGiggling) return 'Hehe! Stop!';
+    if (_isSleepy) return 'zZz...';
+    if (_dockEdge == UnoDockEdge.top) return 'Hanging out!';
+    if (_dockEdge == UnoDockEdge.bottom) return 'Ready to lift?';
+    if (widget.currentRoute.startsWith('/workout')) return 'Need help?';
+    if (widget.currentRoute.startsWith('/food')) return 'Meal ideas?';
     return 'Ask Uno!';
   }
 
+  Offset _clampedDockedPosition(UnoDockEdge edge, Offset current, Size screen) {
+    final safeTop = MediaQuery.paddingOf(context).top + 54;
+    final safeBottom =
+        (screen.height - MediaQuery.paddingOf(context).bottom - 90 - _mascotSize)
+            .clamp(safeTop + 40, screen.height - _mascotSize);
+    final maxX = (screen.width - _mascotSize).clamp(0.0, screen.width);
+
+    return switch (edge) {
+      UnoDockEdge.right => Offset(
+        screen.width - _mascotSize + 14,
+        current.dy.clamp(safeTop + 26, safeBottom - 16),
+      ),
+      UnoDockEdge.left => Offset(
+        -14,
+        current.dy.clamp(safeTop + 26, safeBottom - 16),
+      ),
+      UnoDockEdge.top => Offset(
+        current.dx.clamp(24.0, (maxX - 24.0).clamp(24.0, maxX)),
+        safeTop - 16,
+      ),
+      UnoDockEdge.bottom => Offset(
+        current.dx.clamp(24.0, (maxX - 24.0).clamp(24.0, maxX)),
+        safeBottom + 6,
+      ),
+    };
+  }
+
+  void _onPanStart(DragStartDetails details) {
+    _snapCtrl.stop();
+    _moodTimer?.cancel();
+    _resetSleepTimer();
+    unawaited(HapticFeedback.lightImpact());
+    setState(() {
+      _isDragging = true;
+      _isDizzy = false;
+      _isGiggling = false;
+      _dragDistance = 0;
+      _shakeReversals = 0;
+      _lastDeltaX = 0;
+      _lastDeltaY = 0;
+      _dragTilt = Offset.zero;
+    });
+  }
+
+  void _onPanUpdate(DragUpdateDetails details, Size screen) {
+    final dx = details.delta.dx;
+    final dy = details.delta.dy;
+    final stepDist = details.delta.distance;
+
+    if ((dx.abs() > 4 && _lastDeltaX.abs() > 4 && dx.sign != _lastDeltaX.sign) ||
+        (dy.abs() > 4 && _lastDeltaY.abs() > 4 && dy.sign != _lastDeltaY.sign)) {
+      _shakeReversals++;
+    }
+    if (dx.abs() > 3) _lastDeltaX = dx;
+    if (dy.abs() > 3) _lastDeltaY = dy;
+    _dragDistance += stepDist;
+
+    final nextX = (_position.dx + dx).clamp(-18.0, screen.width - _mascotSize + 18);
+    final nextY = (_position.dy + dy).clamp(24.0, screen.height - _mascotSize - 24);
+
+    setState(() {
+      _position = Offset(nextX, nextY);
+      _dragTilt = Offset(
+        (dx / 18.0).clamp(-1.0, 1.0),
+        (dy / 18.0).clamp(-1.0, 1.0),
+      );
+    });
+  }
+
+  void _onPanEnd(DragEndDetails details, Size screen) {
+    final vel = details.velocity.pixelsPerSecond;
+    final flingSpeed = vel.distance;
+    final projectedCenter = Offset(
+      (_position.dx + _mascotSize * 0.5 + vel.dx * 0.12).clamp(0.0, screen.width),
+      (_position.dy + _mascotSize * 0.5 + vel.dy * 0.12).clamp(0.0, screen.height),
+    );
+    final edge = UnoSideCoachOverlay.nearestEdge(
+      center: projectedCenter,
+      screen: screen,
+    );
+    final target = _clampedDockedPosition(
+      edge,
+      Offset(
+        projectedCenter.dx - _mascotSize * 0.5,
+        projectedCenter.dy - _mascotSize * 0.5,
+      ),
+      screen,
+    );
+
+    final triggerDizzy = UnoSideCoachOverlay.shouldTriggerDizzy(
+      totalDragDistance: _dragDistance,
+      shakeReversals: _shakeReversals,
+      flingSpeed: flingSpeed,
+    );
+
+    setState(() {
+      _isDragging = false;
+      _dragTilt = Offset.zero;
+      _dockEdge = edge;
+      _isDizzy = triggerDizzy;
+    });
+
+    if (triggerDizzy) {
+      unawaited(HapticFeedback.heavyImpact());
+      _moodTimer?.cancel();
+      _moodTimer = Timer(const Duration(milliseconds: 3600), () {
+        if (mounted) setState(() => _isDizzy = false);
+      });
+    } else {
+      unawaited(HapticFeedback.selectionClick());
+    }
+
+    _snapAnim = Tween<Offset>(begin: _position, end: target).animate(
+      CurvedAnimation(parent: _snapCtrl, curve: Curves.easeOutBack),
+    );
+    _snapCtrl
+      ..reset()
+      ..forward();
+    _resetSleepTimer();
+  }
+
+  void _onLongPress() {
+    if (_isDragging) return;
+    _resetSleepTimer();
+    unawaited(HapticFeedback.mediumImpact());
+    _moodTimer?.cancel();
+    setState(() {
+      _isDizzy = false;
+      _isGiggling = true;
+    });
+    _moodTimer = Timer(const Duration(milliseconds: 2200), () {
+      if (mounted) setState(() => _isGiggling = false);
+    });
+  }
+
   void _openDrawer() {
-    HapticFeedback.lightImpact();
+    _resetSleepTimer();
+    unawaited(HapticFeedback.lightImpact());
     setState(() {
       _drawerOpen = true;
-      _tucked = false;
+      _isSleepy = false;
     });
   }
 
   void _closeDrawer() {
     setState(() => _drawerOpen = false);
+    _resetSleepTimer();
   }
 
   @override
@@ -434,93 +684,87 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay> {
     final colors = ZunoColors.of(context);
     final screen = MediaQuery.sizeOf(context);
     final drawerWidth = (screen.width * 0.90).clamp(280.0, 420.0);
-    final topPos = (screen.height * _verticalFraction).clamp(
-      110.0,
-      (screen.height - 210.0).clamp(110.0, 800.0),
+
+    if (!_initializedPos && screen.width > 0 && screen.height > 0) {
+      _initializedPos = true;
+      _position = _clampedDockedPosition(
+        UnoDockEdge.right,
+        Offset(screen.width, screen.height * 0.62),
+        screen,
+      );
+    }
+
+    // Adaptive speech bubble positioning around Uno's head so it never clips!
+    final bubbleBelow = !_isDragging && _dockEdge == UnoDockEdge.top;
+    final bubbleTail = _isDragging
+        ? UnoBubbleTail.bottomCenter
+        : switch (_dockEdge) {
+            UnoDockEdge.right => UnoBubbleTail.bottomRight,
+            UnoDockEdge.left => UnoBubbleTail.bottomLeft,
+            UnoDockEdge.top => UnoBubbleTail.topCenter,
+            UnoDockEdge.bottom => UnoBubbleTail.bottomCenter,
+          };
+
+    final bubbleWidget = UnoSpeechBubble(
+      text: _bubbleText,
+      tailDirection: bubbleTail,
+      onTap: _openDrawer,
     );
+
+    final mascotWidget = UnoTvMascot(
+      key: const Key('uno_side_peek_button'),
+      pose: _activePose,
+      dragTilt: _dragTilt,
+      size: _mascotSize,
+      semanticLabel: 'Open Uno chat',
+      onTap: _openDrawer,
+    );
+
+    // Position the bubble relative to Uno's current screen coordinates
+    final double bubbleTop = bubbleBelow
+        ? _position.dy + _mascotSize + 2
+        : math.max(MediaQuery.paddingOf(context).top + 8, _position.dy - 32);
+    final double? bubbleLeft = (!_isDragging && _dockEdge == UnoDockEdge.right)
+        ? null
+        : (!_isDragging && _dockEdge == UnoDockEdge.left)
+        ? 18
+        : (_position.dx - 16).clamp(12.0, (screen.width - 148).clamp(12.0, screen.width));
+    final double? bubbleRight = (!_isDragging && _dockEdge == UnoDockEdge.right)
+        ? 18
+        : null;
 
     return Stack(
       children: <Widget>[
         widget.child,
-        // Peeking 2D TV-head Uno with speech bubble above head
+        // Floating adaptive speech bubble around Uno's head
         if (!_drawerOpen)
           Positioned(
-            right: _tucked ? 0 : -14,
-            top: topPos,
+            top: bubbleTop,
+            left: bubbleLeft,
+            right: bubbleRight,
+            child: IgnorePointer(
+              ignoring: _isDragging,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 160),
+                child: KeyedSubtree(
+                  key: ValueKey<String>(_bubbleText),
+                  child: bubbleWidget,
+                ),
+              ),
+            ),
+          ),
+        // Free-roaming draggable 2D TV-head Uno
+        if (!_drawerOpen)
+          Positioned(
+            left: _position.dx,
+            top: _position.dy,
             child: GestureDetector(
-              onVerticalDragUpdate: (details) {
-                setState(() {
-                  _verticalFraction =
-                      ((topPos + details.delta.dy) / screen.height).clamp(
-                        0.16,
-                        0.74,
-                      );
-                });
-              },
-              onHorizontalDragEnd: (details) {
-                final vx = details.primaryVelocity ?? 0;
-                if (vx > 180) {
-                  setState(() => _tucked = true);
-                } else if (vx < -180) {
-                  setState(() => _tucked = false);
-                }
-              },
-              child: _tucked
-                  ? GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => setState(() => _tucked = false),
-                      child: Container(
-                        width: 24,
-                        height: 60,
-                        decoration: BoxDecoration(
-                          color: colors.surface2,
-                          borderRadius: const BorderRadius.horizontal(
-                            left: Radius.circular(14),
-                          ),
-                          border: Border.all(color: colors.line),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Container(
-                              width: 7,
-                              height: 7,
-                              decoration: BoxDecoration(
-                                color: colors.accent,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Icon(
-                              Icons.chevron_left_rounded,
-                              size: 16,
-                              color: colors.textSecondary,
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: <Widget>[
-                        Padding(
-                          padding: const EdgeInsets.only(right: 22),
-                          child: UnoSpeechBubble(
-                            text: _bubblePrompt,
-                            tailOnBottomRight: true,
-                            onTap: _openDrawer,
-                          ),
-                        ),
-                        UnoTvMascot(
-                          key: const Key('uno_side_peek_button'),
-                          pose: UnoPose.peek,
-                          size: 88,
-                          semanticLabel: 'Open Uno chat',
-                          onTap: _openDrawer,
-                        ),
-                      ],
-                    ),
+              behavior: HitTestBehavior.translucent,
+              onPanStart: _onPanStart,
+              onPanUpdate: (d) => _onPanUpdate(d, screen),
+              onPanEnd: (d) => _onPanEnd(d, screen),
+              onLongPress: _onLongPress,
+              child: mascotWidget,
             ),
           ),
         // Dimmed backdrop scrim when side chat drawer is open
@@ -534,12 +778,13 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay> {
               ),
             ),
           ),
-        // Slide-over Uno drawer from the right side
+        // Slide-over Uno drawer
         if (_drawerOpen)
           Positioned(
             top: 0,
             bottom: 0,
-            right: 0,
+            right: _dockEdge == UnoDockEdge.left ? null : 0,
+            left: _dockEdge == UnoDockEdge.left ? 0 : null,
             width: drawerWidth,
             child: TweenAnimationBuilder<double>(
               tween: Tween<double>(begin: 1.0, end: 0.0),
@@ -547,19 +792,28 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay> {
                   ? Duration.zero
                   : const Duration(milliseconds: 240),
               curve: Curves.easeOutCubic,
-              builder: (context, offset, child) => Transform.translate(
-                offset: Offset(offset * drawerWidth, 0),
-                child: child,
-              ),
+              builder: (context, offset, child) {
+                final dir = _dockEdge == UnoDockEdge.left ? -1.0 : 1.0;
+                return Transform.translate(
+                  offset: Offset(dir * offset * drawerWidth, 0),
+                  child: child,
+                );
+              },
               child: Material(
                 color: colors.background,
-                borderRadius: const BorderRadius.horizontal(
-                  left: Radius.circular(22),
+                borderRadius: BorderRadius.horizontal(
+                  left: _dockEdge == UnoDockEdge.left
+                      ? Radius.zero
+                      : const Radius.circular(22),
+                  right: _dockEdge == UnoDockEdge.left
+                      ? const Radius.circular(22)
+                      : Radius.zero,
                 ),
                 clipBehavior: Clip.antiAlias,
                 elevation: 16,
                 child: SafeArea(
-                  left: false,
+                  left: _dockEdge == UnoDockEdge.left,
+                  right: _dockEdge != UnoDockEdge.left,
                   bottom: false,
                   child: CoachChatPanel(
                     currentRoute: widget.currentRoute,
