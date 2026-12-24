@@ -29,8 +29,10 @@ final class CoachChatPanel extends ConsumerStatefulWidget {
 
 final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
   TextEditingController _inputCtrl = TextEditingController();
+  final FocusNode _inputFocusNode = FocusNode();
   final _scrollCtrl = ScrollController();
   int _inputGen = 0;
+  bool _hasInputText = false;
   String? _threadId;
   List<ChatMessagesTableData> _messages = const <ChatMessagesTableData>[];
   bool _sending = false;
@@ -64,14 +66,53 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
   @override
   void initState() {
     super.initState();
+    _attachInputListeners(_inputCtrl);
+    _inputFocusNode.addListener(_onInputFocusChanged);
     _load();
   }
 
   @override
   void dispose() {
+    _inputFocusNode.removeListener(_onInputFocusChanged);
+    _inputFocusNode.dispose();
+    _inputCtrl.removeListener(_onInputChanged);
     _inputCtrl.dispose();
     _scrollCtrl.dispose();
     super.dispose();
+  }
+
+  void _attachInputListeners(TextEditingController ctrl) {
+    ctrl.addListener(_onInputChanged);
+  }
+
+  void _onInputFocusChanged() {
+    // When tapping back into an empty chatbox on Android, force-clear any
+    // lingering IME composing buffer so previously deleted words like "hi"
+    // can NEVER get prepended onto the next message.
+    if (_inputFocusNode.hasFocus && _inputCtrl.text.isEmpty) {
+      _inputCtrl.value = const TextEditingValue(
+        text: '',
+        selection: TextSelection.collapsed(offset: 0),
+        composing: TextRange.empty,
+      );
+    }
+  }
+
+  void _onInputChanged() {
+    final text = _inputCtrl.text;
+    // If user backspaced everything to empty while Android Gboard still holds
+    // a composing range, clear the composing range immediately.
+    if (text.isEmpty && _inputCtrl.value.composing != TextRange.empty) {
+      _inputCtrl.value = const TextEditingValue(
+        text: '',
+        selection: TextSelection.collapsed(offset: 0),
+        composing: TextRange.empty,
+      );
+    }
+    final nextHasText = text.trim().isNotEmpty;
+    if (nextHasText != _hasInputText && mounted) {
+      setState(() => _hasInputText = nextHasText);
+    }
   }
 
   Future<void> _load() async {
@@ -101,15 +142,28 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
 
   void _resetInputController() {
     final old = _inputCtrl;
+    old.removeListener(_onInputChanged);
     _inputCtrl = TextEditingController();
+    _attachInputListeners(_inputCtrl);
+    _hasInputText = false;
     _inputGen++;
     WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+  }
+
+  void _clearDraft() {
+    unawaited(HapticFeedback.selectionClick());
+    setState(() {
+      _resetInputController();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _inputFocusNode.requestFocus();
+    });
   }
 
   Future<void> _send(String rawText) async {
     final text = rawText.trim();
     if (text.isEmpty || _sending || _threadId == null) return;
-    FocusScope.of(context).unfocus();
+    _inputFocusNode.unfocus();
     setState(() {
       _resetInputController();
       _sending = true;
@@ -304,50 +358,68 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
             },
           ),
         ),
-        // Input bar
-        Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.viewInsetsOf(context).bottom,
+        // Input bar (Gboard composing-replay safe)
+        Container(
+          padding: const EdgeInsets.fromLTRB(
+            ZunoSpacing.s12,
+            ZunoSpacing.s8,
+            ZunoSpacing.s12,
+            ZunoSpacing.s12,
           ),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(
-              ZunoSpacing.s12,
-              ZunoSpacing.s8,
-              ZunoSpacing.s12,
-              ZunoSpacing.s12,
-            ),
-            decoration: BoxDecoration(
-              color: colors.surface1,
-              border: Border(top: BorderSide(color: colors.line)),
-            ),
-            child: SafeArea(
-              top: false,
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: TextField(
-                      key: ValueKey<int>(_inputGen),
-                      controller: _inputCtrl,
-                      maxLength: 4000,
-                      autocorrect: true,
-                      enableSuggestions: true,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: _send,
-                      decoration: const InputDecoration(
-                        hintText: 'Ask Uno anything...',
-                        counterText: '',
-                      ),
+          decoration: BoxDecoration(
+            color: colors.surface1,
+            border: Border(top: BorderSide(color: colors.line)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                Expanded(
+                  child: TextField(
+                    key: ValueKey<int>(_inputGen),
+                    controller: _inputCtrl,
+                    focusNode: _inputFocusNode,
+                    maxLength: 4000,
+                    minLines: 1,
+                    maxLines: 4,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    enableIMEPersonalizedLearning: false,
+                    spellCheckConfiguration:
+                        const SpellCheckConfiguration.disabled(),
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: _send,
+                    decoration: InputDecoration(
+                      hintText: 'Message Uno...',
+                      counterText: '',
+                      suffixIcon: _hasInputText
+                          ? IconButton(
+                              tooltip: 'Clear text',
+                              icon: Icon(
+                                Icons.close_rounded,
+                                size: 18,
+                                color: colors.textSecondary,
+                              ),
+                              onPressed: _clearDraft,
+                            )
+                          : null,
                     ),
                   ),
-                  const SizedBox(width: ZunoSpacing.s8),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _sending ? null : () => _send(_inputCtrl.text),
+                ),
+                const SizedBox(width: ZunoSpacing.s8),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _sending ? null : () => _send(_inputCtrl.text),
+                  child: AnimatedScale(
+                    duration: const Duration(milliseconds: 140),
+                    scale: _hasInputText && !_sending ? 1.0 : 0.94,
                     child: Container(
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        color: _sending
+                        color: (_sending || !_hasInputText)
                             ? colors.accent.withValues(alpha: 0.45)
                             : colors.accent,
                         borderRadius: ZunoRadius.smBorder,
@@ -360,8 +432,8 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -823,13 +895,17 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay>
                 ),
                 clipBehavior: Clip.antiAlias,
                 elevation: 16,
-                child: SafeArea(
-                  left: _dockEdge == UnoDockEdge.left,
-                  right: _dockEdge != UnoDockEdge.left,
-                  bottom: false,
-                  child: CoachChatPanel(
-                    currentRoute: widget.currentRoute,
-                    onClose: _closeDrawer,
+                child: Scaffold(
+                  backgroundColor: colors.background,
+                  resizeToAvoidBottomInset: true,
+                  body: SafeArea(
+                    left: _dockEdge == UnoDockEdge.left,
+                    right: _dockEdge != UnoDockEdge.left,
+                    bottom: false,
+                    child: CoachChatPanel(
+                      currentRoute: widget.currentRoute,
+                      onClose: _closeDrawer,
+                    ),
                   ),
                 ),
               ),
