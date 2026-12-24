@@ -1,26 +1,34 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:zuno/core/widgets/exercise_demo_anatomy.dart';
 
 enum ExerciseMotionPattern {
   benchPressFlat,
   benchPressIncline,
   benchPressDecline,
+  chestSupportedTbarMachine,
   tbarLandmineRow,
-  chestSupportedRow,
+  plateLoadedSeatedRow,
   bentOverRow,
   latPulldown,
   seatedCableRow,
-  cableFlyPecDeck,
+  pecDeckMachine,
+  cableFlyCrossover,
+  dumbbellFly,
   tricepPushdown,
-  overheadTricepSkull,
+  overheadCableTricep,
+  skullcrusherBench,
   bicepCurl,
+  preacherCurl,
   overheadPress,
   lateralRaise,
   squat,
+  hackSquatSled,
   legPress,
   legExtension,
-  legCurl,
+  seatedLegCurl,
+  lyingLegCurl,
   deadliftRdl,
   hipThrust,
   pullUp,
@@ -34,28 +42,37 @@ enum ExerciseMotionPattern {
   shrug,
 }
 
-/// Maps every single one of Zuno's 150 exercise slugs to its exact matching
-/// biomechanical motion pattern so every exercise shows a real animation with
-/// accurate moving gym equipment.
+/// Maps every single one of Zuno's 150 exercises to its exact real-world
+/// movement pattern AND accurate gym machine (zero generic stickman or mismatched
+/// cable machines!).
 ExerciseMotionPattern resolveExerciseMotion({
   required String slug,
   required String equipment,
   required String primaryMuscle,
 }) {
   final s = slug.toLowerCase();
+  final eq = equipment.toLowerCase();
 
-  // Specific compound & isolation matches first
+  // 1. Plate-Loaded Chest-Supported T-Bar Row Machine (NO cables!)
+  if (s == 'chest-supported-row' ||
+      s == 't-bar-row' ||
+      s == 'kelso-shrug' ||
+      (s.contains('chest-supported') && eq == 'machine')) {
+    return ExerciseMotionPattern.chestSupportedTbarMachine;
+  }
+  // 2. Floor Landmine / Meadows T-Bar Row
   if (s.startsWith('t-bar') ||
       s.contains('-t-bar') ||
       s.contains('tbar') ||
       s.contains('meadows')) {
     return ExerciseMotionPattern.tbarLandmineRow;
   }
+  // 3. Plate-Loaded Seated Row Machine (NO cables!)
+  if (s == 'machine-seated-row') {
+    return ExerciseMotionPattern.plateLoadedSeatedRow;
+  }
   if (s.contains('landmine-press')) {
     return ExerciseMotionPattern.overheadPress;
-  }
-  if (s.contains('chest-supported')) {
-    return ExerciseMotionPattern.chestSupportedRow;
   }
   if (s.contains('incline') &&
       (s.contains('press') || s.contains('bench')) &&
@@ -76,30 +93,44 @@ ExerciseMotionPattern resolveExerciseMotion({
   }
   if (s.contains('seated-cable-row') ||
       s.contains('single-arm-cable-row') ||
-      s.contains('machine-seated-row') ||
       s.contains('face-pull')) {
     return ExerciseMotionPattern.seatedCableRow;
   }
   if (s.contains('row')) {
     return ExerciseMotionPattern.bentOverRow;
   }
-  if (s.contains('fly') || s.contains('pec-deck')) {
-    return ExerciseMotionPattern.cableFlyPecDeck;
+  // Distinguish Pec Deck Machine vs Cable Crossover vs Dumbbell Fly!
+  if (s.contains('pec-deck')) {
+    return ExerciseMotionPattern.pecDeckMachine;
   }
-  if (s.contains('pushdown') || s.contains('cable-kickback') && primaryMuscle == 'triceps') {
+  if (s.contains('fly')) {
+    return eq == 'dumbbell'
+        ? ExerciseMotionPattern.dumbbellFly
+        : ExerciseMotionPattern.cableFlyCrossover;
+  }
+  if (s.contains('pushdown') ||
+      (s.contains('cable-kickback') && primaryMuscle == 'triceps')) {
     return ExerciseMotionPattern.tricepPushdown;
   }
-  if (s.contains('skullcrusher') ||
+  if (s.contains('skullcrusher')) {
+    return ExerciseMotionPattern.skullcrusherBench;
+  }
+  if (s.contains('tricep-extension') ||
       s.contains('overhead-extension') ||
-      s.contains('katana') ||
-      s.contains('tricep-extension')) {
-    return ExerciseMotionPattern.overheadTricepSkull;
+      s.contains('katana')) {
+    return ExerciseMotionPattern.overheadCableTricep;
+  }
+  if (s.contains('seated-leg-curl')) {
+    return ExerciseMotionPattern.seatedLegCurl;
   }
   if (s.contains('leg-curl') || s.contains('nordic') || s.contains('glute-ham')) {
-    return ExerciseMotionPattern.legCurl;
+    return ExerciseMotionPattern.lyingLegCurl;
   }
   if (s.contains('leg-extension')) {
     return ExerciseMotionPattern.legExtension;
+  }
+  if (s.contains('preacher-curl') || s.contains('spider-curl')) {
+    return ExerciseMotionPattern.preacherCurl;
   }
   if (s.contains('curl') || s.contains('wrist-roller')) {
     return ExerciseMotionPattern.bicepCurl;
@@ -116,6 +147,9 @@ ExerciseMotionPattern resolveExerciseMotion({
       s.contains('hip-abduction') ||
       s.contains('hip-adduction')) {
     return ExerciseMotionPattern.lateralRaise;
+  }
+  if (s.contains('hack-squat') || s.contains('pendulum-squat')) {
+    return ExerciseMotionPattern.hackSquatSled;
   }
   if (s.contains('leg-press') && !s.contains('calf')) {
     return ExerciseMotionPattern.legPress;
@@ -154,13 +188,19 @@ ExerciseMotionPattern resolveExerciseMotion({
   if (s.contains('leg-raise') || s.contains('dragon-flag')) {
     return ExerciseMotionPattern.hangingLegRaise;
   }
-  if (s.contains('plank') || s.contains('dead-bug') || s.contains('rollout') || s.contains('pallof')) {
+  if (s.contains('plank') ||
+      s.contains('dead-bug') ||
+      s.contains('rollout') ||
+      s.contains('pallof')) {
     return ExerciseMotionPattern.plank;
   }
   if (s.contains('crunch') || s.contains('situp') || s.contains('woodchop')) {
     return ExerciseMotionPattern.coreCrunch;
   }
-  if (s.contains('shrug') || s.contains('farmers') || s.contains('suitcase') || s.contains('plate-pinch')) {
+  if (s.contains('shrug') ||
+      s.contains('farmers') ||
+      s.contains('suitcase') ||
+      s.contains('plate-pinch')) {
     return ExerciseMotionPattern.shrug;
   }
 
@@ -177,56 +217,46 @@ ExerciseMotionPattern resolveExerciseMotion({
   };
 }
 
-/// Returns human-friendly tempo cue for the current phase of [repPhase] (0..1).
 String phaseLabelForRep(double cycleT, ExerciseMotionPattern pattern) {
   final isPull = switch (pattern) {
+    ExerciseMotionPattern.chestSupportedTbarMachine ||
     ExerciseMotionPattern.tbarLandmineRow ||
-    ExerciseMotionPattern.chestSupportedRow ||
+    ExerciseMotionPattern.plateLoadedSeatedRow ||
     ExerciseMotionPattern.bentOverRow ||
     ExerciseMotionPattern.latPulldown ||
     ExerciseMotionPattern.seatedCableRow ||
     ExerciseMotionPattern.pullUp ||
     ExerciseMotionPattern.bicepCurl ||
-    ExerciseMotionPattern.legCurl => true,
+    ExerciseMotionPattern.preacherCurl ||
+    ExerciseMotionPattern.seatedLegCurl ||
+    ExerciseMotionPattern.lyingLegCurl => true,
     _ => false,
   };
   if (cycleT < 0.44) {
     return isPull ? 'Control back slowly' : 'Lower with control';
   }
-  if (cycleT < 0.56) {
-    return 'Full stretch';
-  }
+  if (cycleT < 0.56) return 'Full stretch';
   if (cycleT < 0.88) {
     return isPull ? 'Pull strong & squeeze' : 'Drive up strong';
   }
   return 'Hold & squeeze';
 }
 
-/// Converts normalized loop time [cycleT] (0..1) into smooth biomechanical
-/// contraction value `p` in `0.0` (bottom/stretch) .. `1.0` (top/peak squeeze)
-/// with realistic eccentric pacing and brief pauses at top and bottom.
 double biomechanicalProgress(double cycleT) {
   if (cycleT < 0.44) {
-    // Controlled eccentric lowering: 1.0 -> 0.0
-    final u = cycleT / 0.44;
-    return 1.0 - _smoothStep(u);
+    return 1.0 - _smoothStep(cycleT / 0.44);
   }
-  if (cycleT < 0.56) {
-    // Brief stretch pause at bottom
-    return 0.0;
-  }
+  if (cycleT < 0.56) return 0.0;
   if (cycleT < 0.88) {
-    // Crisp concentric drive: 0.0 -> 1.0
-    final u = (cycleT - 0.56) / 0.32;
-    return _smoothStep(u);
+    return _smoothStep((cycleT - 0.56) / 0.32);
   }
-  // Brief contraction hold at top
   return 1.0;
 }
 
 double _smoothStep(double x) => x * x * (3 - 2 * x);
 
-/// Full articulated 2D athletic figure + moving gym equipment painter.
+/// Full volumetric 3D-shaded anatomical figure + realistic moving gym equipment
+/// demonstration painter (replaces stickman lines completely!).
 final class ExerciseDemoPainter extends CustomPainter {
   const ExerciseDemoPainter({
     required this.pattern,
@@ -242,7 +272,7 @@ final class ExerciseDemoPainter extends CustomPainter {
 
   final ExerciseMotionPattern pattern;
   final String equipment;
-  final double p; // 0 = stretched/bottom, 1 = contracted/top
+  final double p; // 0 = stretch, 1 = peak contraction
   final bool isFemale;
   final bool isDark;
   final Color accent;
@@ -250,140 +280,164 @@ final class ExerciseDemoPainter extends CustomPainter {
   final Color equipmentColor;
   final Color gridColor;
 
-  Offset _lerp(Offset a, Offset b, double t) => Offset(
-    a.dx + (b.dx - a.dx) * t,
-    a.dy + (b.dy - a.dy) * t,
-  );
+  Offset _lerp(Offset a, Offset b, double t) =>
+      Offset(a.dx + (b.dx - a.dx) * t, a.dy + (b.dy - a.dy) * t);
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
+    final floorY = h * 0.87;
 
-    // Subtle studio floor line & minimal vertical reference lines
-    final floorY = h * 0.86;
+    // Subtle studio gym floor shadow & crisp floor line
+    canvas.drawRect(
+      Rect.fromLTWH(0, floorY, w, h - floorY),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            Colors.black.withValues(alpha: isDark ? 0.25 : 0.06),
+            Colors.transparent,
+          ],
+        ).createShader(Rect.fromLTWH(0, floorY, w, h - floorY)),
+    );
     canvas.drawLine(
-      Offset(w * 0.06, floorY),
-      Offset(w * 0.94, floorY),
+      Offset(w * 0.05, floorY),
+      Offset(w * 0.95, floorY),
       Paint()
         ..color = gridColor
-        ..strokeWidth = 1.6
-        ..strokeCap = StrokeCap.round,
+        ..strokeWidth = 1.6,
     );
 
-    final eqPaint = Paint()
-      ..color = equipmentColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
+    final a = SculptedAnatomy3D(
+      canvas: canvas,
+      isFemale: isFemale,
+      isDark: isDark,
+      accent: accent,
+      p: p,
+    );
 
-    final eqFill = Paint()
-      ..color = equipmentColor.withValues(alpha: 0.25)
-      ..style = PaintingStyle.fill;
-
-    final plateFill = Paint()
-      ..color = accent
-      ..style = PaintingStyle.fill;
-
-    final plateRim = Paint()
-      ..color = bodyColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6;
-
-    final cablePaint = Paint()
-      ..color = accent.withValues(alpha: 0.85)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round;
-
-    final limbStroke = Paint()
-      ..color = bodyColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = isFemale ? 6.2 : 7.4
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final backLimbStroke = Paint()
-      ..color = bodyColor.withValues(alpha: 0.45)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = isFemale ? 5.6 : 6.6
-      ..strokeCap = StrokeCap.round;
-
-    final torsoStroke = Paint()
-      ..color = bodyColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = isFemale ? 9.5 : 11.5
-      ..strokeCap = StrokeCap.round;
-
-    final headFill = Paint()..color = bodyColor;
-
-    // Active muscle glow pulse stronger at peak contraction
-    void drawMuscleGlow(Offset center, double radius) {
-      final alpha = 0.22 + 0.45 * p;
-      canvas.drawCircle(
-        center,
-        radius,
-        Paint()
-          ..shader = RadialGradient(
-            colors: <Color>[
-              accent.withValues(alpha: alpha),
-              accent.withValues(alpha: 0),
-            ],
-          ).createShader(Rect.fromCircle(center: center, radius: radius)),
-      );
-    }
-
-    void drawPlate(Offset c, double r) {
-      canvas.drawCircle(c, r, plateFill);
-      canvas.drawCircle(c, r * 0.36, Paint()..color = isDark ? const Color(0xFF181A21) : const Color(0xFFEDF0F4));
-      canvas.drawCircle(c, r, plateRim);
-    }
-
-    void drawDumbbell(Offset hand, double angle) {
-      canvas.save();
-      canvas.translate(hand.dx, hand.dy);
-      canvas.rotate(angle);
-      canvas.drawLine(const Offset(-10, 0), const Offset(10, 0), eqPaint);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(const Rect.fromLTWH(-14, -6, 6, 12), const Radius.circular(2)),
-        plateFill,
-      );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(const Rect.fromLTWH(8, -6, 6, 12), const Radius.circular(2)),
-        plateFill,
-      );
-      canvas.restore();
-    }
-
-    void drawCableTower(double x, double topY, double stackOffset) {
-      // Steel frame & moving weight stack
-      canvas.drawLine(Offset(x, topY), Offset(x, floorY), eqPaint);
-      canvas.drawLine(Offset(x - 14, floorY), Offset(x + 14, floorY), eqPaint);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(x - 10, floorY - 46 - stackOffset, 20, 26),
-          const Radius.circular(3),
-        ),
-        eqFill,
-      );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(x - 10, floorY - 46 - stackOffset, 20, 26),
-          const Radius.circular(3),
-        ),
-        eqPaint..strokeWidth = 2.0,
-      );
-      // Selected pin plate in red
-      canvas.drawRect(
-        Rect.fromLTWH(x - 9, floorY - 38 - stackOffset, 18, 5),
-        plateFill,
-      );
-      eqPaint.strokeWidth = 3.2;
-    }
-
-    // Dispatch exact biomechanical animation & equipment
     switch (pattern) {
+      case ExerciseMotionPattern.chestSupportedTbarMachine:
+        // AUTHENTIC PLATE-LOADED CHEST-SUPPORTED T-BAR ROW MACHINE (ZERO CABLES!)
+        // Heavy A-frame base, rear diamond footplate, 45° padded chest pad,
+        // front pivot hinge, pivoted steel T-Bar lever arm + Olympic plates on front horn!
+        final pivot = Offset(w * 0.20, floorY - 8);
+        // Base rail & support frame
+        a.drawSteelBeam(Offset(w * 0.14, floorY - 3), Offset(w * 0.82, floorY - 3), width: 5.5);
+        // Rear angled diamond footplate
+        a.drawSteelBeam(Offset(w * 0.66, floorY - 4), Offset(w * 0.82, floorY - 24), width: 6.5);
+        // Center pedestal supporting 45° chest pad
+        a.drawSteelBeam(Offset(w * 0.48, floorY - 4), Offset(w * 0.48, floorY - 62), width: 6.0);
+        a.drawLeatherPad(Offset(w * 0.38, floorY - 80), Offset(w * 0.59, floorY - 42), thickness: 10);
+
+        // Lifter lying face-down against 45° chest pad with feet planted on footplate
+        final foot = Offset(w * 0.74, floorY - 16);
+        final knee = Offset(w * 0.65, floorY - 35);
+        final hip = Offset(w * 0.59, floorY - 50);
+        final shoulder = Offset(w * 0.41, floorY - 82);
+        final head = Offset(shoulder.dx - 11, shoulder.dy - 14);
+
+        a.drawMuscleLimb(hip, knee, rStart: 8.5, rMid: 8.0, rEnd: 5.8, backLimb: true);
+        a.drawMuscleLimb(knee, foot, rStart: 5.6, rMid: 5.4, rEnd: 3.6, backLimb: true);
+        a.drawMuscleLimb(hip, knee, rStart: 9.0, rMid: 8.4, rEnd: 6.0);
+        a.drawMuscleLimb(knee, foot, rStart: 5.8, rMid: 5.6, rEnd: 3.8);
+        a.drawFoot(foot, Offset(foot.dx - 7, foot.dy + 6));
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeBack: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+
+        // Pivoted T-bar lever arm swinging in a true circular arc from front pivot!
+        final handLow = Offset(w * 0.34, floorY - 40);
+        final handHigh = Offset(w * 0.48, floorY - 58);
+        final hand = _lerp(handLow, handHigh, p);
+        final elbow = _lerp(
+          Offset(w * 0.37, floorY - 62),
+          Offset(w * 0.56, floorY - 76),
+          p,
+        );
+
+        // Lever shaft extending from front floor pivot through weight horn to handle!
+        final leverDir = hand - pivot;
+        final hornPos = pivot + leverDir * 0.48;
+        a.drawSteelBeam(pivot, hand, width: 5.0);
+        canvas.drawCircle(pivot, 6.5, Paint()..color = const Color(0xFF2B313D));
+        // Stacked Olympic weight plates on the front lever horn
+        a.drawOlympicPlate(Offset(hornPos.dx - 4, hornPos.dy + 4), 14.5);
+        a.drawOlympicPlate(Offset(hornPos.dx + 1, hornPos.dy + 1), 12.0);
+        // Handle bar
+        a.drawSteelBeam(Offset(hand.dx - 4, hand.dy - 6), Offset(hand.dx + 6, hand.dy + 4), width: 4.0);
+
+        // Sculpted pulling arm
+        a.drawShoulderCap(shoulder, active: true);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.8, rMid: 7.4, rEnd: 5.2, active: true);
+        a.drawMuscleLimb(elbow, hand, rStart: 5.0, rMid: 4.8, rEnd: 3.4);
+
+      case ExerciseMotionPattern.tbarLandmineRow:
+        // FLOOR LANDMINE / MEADOWS T-BAR ROW (ZERO CABLES!)
+        final pivot = Offset(w * 0.13, floorY - 7);
+        final foot = Offset(w * 0.65, floorY - 4);
+        final knee = Offset(w * 0.60, floorY - 36);
+        final hip = Offset(w * 0.68, floorY - 66);
+        final shoulder = Offset(w * 0.43, floorY - 88);
+        final head = Offset(shoulder.dx - 14, shoulder.dy - 9);
+
+        a.drawSteelBeam(Offset(w * 0.08, floorY - 3), Offset(w * 0.22, floorY - 3), width: 5.5);
+        canvas.drawCircle(pivot, 6.5, Paint()..color = const Color(0xFF394150));
+
+        a.drawMuscleLimb(hip, knee, rStart: 9.5, rMid: 8.8, rEnd: 6.2);
+        a.drawMuscleLimb(knee, foot, rStart: 6.0, rMid: 6.2, rEnd: 3.8);
+        a.drawFoot(foot, Offset(foot.dx - 11, floorY - 2));
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeBack: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.2);
+
+        final hand = _lerp(Offset(shoulder.dx - 4, floorY - 36), Offset(shoulder.dx + 12, floorY - 66), p);
+        final elbow = _lerp(Offset(shoulder.dx, floorY - 62), Offset(shoulder.dx + 22, floorY - 95), p);
+        final dir = hand - pivot;
+        final barEnd = pivot + dir * 1.15;
+        a.drawSteelBeam(pivot, barEnd, width: 4.5);
+        a.drawOlympicPlate(pivot + dir * 0.90, 14.0);
+        // V-grip attachment
+        a.drawSteelBeam(hand, Offset(hand.dx, hand.dy + 9), width: 3.4);
+
+        a.drawShoulderCap(shoulder, active: true);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.8, rMid: 7.4, rEnd: 5.2, active: true);
+        a.drawMuscleLimb(elbow, hand, rStart: 5.0, rMid: 4.6, rEnd: 3.4);
+
+      case ExerciseMotionPattern.plateLoadedSeatedRow:
+        // PLATE-LOADED SEATED HIGH/LOW ROW MACHINE (NO CABLES!)
+        final hip = Offset(w * 0.62, floorY - 36);
+        final shoulder = Offset(w * 0.56, floorY - 82);
+        final head = Offset(shoulder.dx - 2, shoulder.dy - 16);
+        final knee = Offset(w * 0.44, floorY - 34);
+        final foot = Offset(w * 0.41, floorY - 4);
+
+        // Machine chassis, seat, chest pad & overhead pivoted lever arm
+        a.drawSteelBeam(Offset(w * 0.16, floorY - 3), Offset(w * 0.78, floorY - 3), width: 5.5);
+        a.drawSteelBeam(Offset(w * 0.24, floorY - 4), Offset(w * 0.24, h * 0.16), width: 6.0);
+        a.drawSteelBeam(Offset(w * 0.52, floorY - 4), Offset(w * 0.52, floorY - 76), width: 5.0);
+        a.drawLeatherPad(Offset(w * 0.47, floorY - 78), Offset(w * 0.49, floorY - 48), thickness: 9.0);
+        a.drawLeatherPad(Offset(w * 0.53, floorY - 28), Offset(w * 0.72, floorY - 28), thickness: 9.0);
+        a.drawSteelBeam(Offset(w * 0.62, floorY - 28), Offset(w * 0.62, floorY - 4), width: 5.0);
+
+        a.drawMuscleLimb(hip, knee, rStart: 9.0, rMid: 8.5, rEnd: 6.0);
+        a.drawMuscleLimb(knee, foot, rStart: 5.8, rMid: 5.8, rEnd: 3.8);
+        a.drawFoot(foot, Offset(foot.dx - 9, floorY - 2));
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeBack: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.2);
+
+        final hand = _lerp(Offset(w * 0.30, floorY - 68), Offset(w * 0.54, floorY - 58), p);
+        final elbow = _lerp(Offset(w * 0.42, floorY - 74), Offset(w * 0.68, floorY - 62), p);
+        // Pivoted metal arm + Olympic plates on rear horn
+        final topPivot = Offset(w * 0.24, h * 0.18);
+        a.drawSteelBeam(topPivot, hand, width: 4.8);
+        final plateHorn = _lerp(Offset(w * 0.22, floorY - 58), Offset(w * 0.30, floorY - 46), p);
+        a.drawOlympicPlate(plateHorn, 13.5);
+
+        a.drawShoulderCap(shoulder, active: true);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.8, rMid: 7.4, rEnd: 5.2, active: true);
+        a.drawMuscleLimb(elbow, hand, rStart: 5.0, rMid: 4.8, rEnd: 3.4);
+
       case ExerciseMotionPattern.benchPressFlat:
       case ExerciseMotionPattern.benchPressIncline:
       case ExerciseMotionPattern.benchPressDecline:
@@ -393,7 +447,7 @@ final class ExerciseDemoPainter extends CustomPainter {
           _ => 0.0,
         };
         final rad = inclineDeg * math.pi / 180;
-        final hip = Offset(w * 0.56, floorY - 34);
+        final hip = Offset(w * 0.58, floorY - 36);
         final shoulder = Offset(
           hip.dx - math.cos(rad) * 48,
           hip.dy + math.sin(rad) * 48,
@@ -403,552 +457,611 @@ final class ExerciseDemoPainter extends CustomPainter {
           shoulder.dy + math.sin(rad) * 18 - 4,
         );
         final knee = Offset(hip.dx + 28, hip.dy + 4);
-        final foot = Offset(knee.dx + 4, floorY - 2);
+        final foot = Offset(knee.dx + 4, floorY - 4);
 
-        // Bench pad & support posts + rack
-        canvas.drawLine(
-          Offset(shoulder.dx - 16, shoulder.dy + 9),
-          Offset(hip.dx + 14, hip.dy + 9),
-          eqPaint..strokeWidth = 5,
+        // Commercial bench pad + steel frame + rack/smith uprights
+        a.drawSteelBeam(Offset(shoulder.dx - 4, shoulder.dy + 12), Offset(shoulder.dx - 4, floorY - 2), width: 5.5);
+        a.drawSteelBeam(Offset(hip.dx + 6, hip.dy + 12), Offset(hip.dx + 6, floorY - 2), width: 5.5);
+        a.drawLeatherPad(
+          Offset(shoulder.dx - 16, shoulder.dy + 10),
+          Offset(hip.dx + 14, hip.dy + 10),
+          thickness: 9.5,
         );
-        eqPaint.strokeWidth = 3.2;
-        canvas.drawLine(Offset(shoulder.dx - 4, shoulder.dy + 10), Offset(shoulder.dx - 4, floorY), eqPaint);
-        canvas.drawLine(Offset(hip.dx + 6, hip.dy + 10), Offset(hip.dx + 6, floorY), eqPaint);
-        // Rack upright for barbell/smith
-        if (equipment != 'dumbbell') {
-          canvas.drawLine(Offset(shoulder.dx - 14, floorY), Offset(shoulder.dx - 14, shoulder.dy - 58), eqPaint);
+        if (equipment == 'smith') {
+          a.drawSteelBeam(Offset(shoulder.dx + 2, h * 0.08), Offset(shoulder.dx + 2, floorY - 2), width: 4.5);
+        } else if (equipment != 'dumbbell') {
+          a.drawSteelBeam(Offset(shoulder.dx - 16, floorY - 2), Offset(shoulder.dx - 16, shoulder.dy - 58), width: 5.0);
         }
 
-        // Body
-        canvas.drawLine(hip, knee, limbStroke);
-        canvas.drawLine(knee, foot, limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
+        a.drawMuscleLimb(hip, knee, rStart: 9.0, rMid: 8.4, rEnd: 6.0);
+        a.drawMuscleLimb(knee, foot, rStart: 5.8, rMid: 5.6, rEnd: 3.8);
+        a.drawFoot(foot, Offset(foot.dx + 10, floorY - 2));
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeChest: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
 
-        // Arm pressing straight upward
-        final handLow = Offset(shoulder.dx + 4, shoulder.dy - 14);
-        final handHigh = Offset(shoulder.dx + 2, shoulder.dy - 54);
-        final hand = _lerp(handLow, handHigh, p);
-        final elbow = _lerp(
-          Offset(shoulder.dx + 10, shoulder.dy + 8),
-          Offset(shoulder.dx + 5, shoulder.dy - 27),
+        final hand = _lerp(
+          Offset(shoulder.dx + 5, shoulder.dy - 14),
+          Offset(shoulder.dx + 3, shoulder.dy - 56),
           p,
         );
-        drawMuscleGlow(Offset(shoulder.dx + 6, shoulder.dy - 2), 18);
-        canvas.drawLine(shoulder, elbow, limbStroke);
-        canvas.drawLine(elbow, hand, limbStroke);
+        final elbow = _lerp(
+          Offset(shoulder.dx + 11, shoulder.dy + 10),
+          Offset(shoulder.dx + 6, shoulder.dy - 28),
+          p,
+        );
+        a.drawShoulderCap(shoulder, active: true);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.8, rMid: 7.4, rEnd: 5.2, active: true);
+        a.drawMuscleLimb(elbow, hand, rStart: 5.0, rMid: 4.8, rEnd: 3.4);
 
-        // Equipment in hand
         if (equipment == 'dumbbell') {
-          drawDumbbell(hand, 0);
+          a.drawHexDumbbell(hand, 0);
         } else {
-          drawPlate(hand, 12);
+          a.drawOlympicPlate(hand, 13.5);
         }
-
-      case ExerciseMotionPattern.tbarLandmineRow:
-        // Floor pivot anchor on left + angled T-bar loaded with plates + V-handle!
-        final pivot = Offset(w * 0.14, floorY - 6);
-        final foot = Offset(w * 0.64, floorY - 2);
-        final knee = Offset(w * 0.60, floorY - 34);
-        final hip = Offset(w * 0.68, floorY - 64);
-        final shoulder = Offset(w * 0.44, floorY - 90);
-        final head = Offset(shoulder.dx - 14, shoulder.dy - 10);
-
-        // Anchor sleeve
-        canvas.drawCircle(pivot, 6.5, Paint()..color = equipmentColor);
-        // Body hinged at 45°
-        canvas.drawLine(foot, knee, limbStroke);
-        canvas.drawLine(knee, hip, limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset((hip.dx + shoulder.dx) * 0.5, (hip.dy + shoulder.dy) * 0.5 - 4), 20);
-
-        // Bar end & V-handle moving from hanging stretch -> chest squeeze
-        final handLow = Offset(shoulder.dx - 6, floorY - 36);
-        final handHigh = Offset(shoulder.dx + 10, floorY - 68);
-        final hand = _lerp(handLow, handHigh, p);
-        final elbow = _lerp(
-          Offset(shoulder.dx - 2, floorY - 63),
-          Offset(shoulder.dx + 22, floorY - 96),
-          p,
-        );
-
-        // Angled steel T-bar shaft extending from floor pivot through grip to stacked plates
-        final dir = hand - pivot;
-        final barEnd = pivot + dir * 1.18;
-        canvas.drawLine(pivot, barEnd, eqPaint..strokeWidth = 4.0);
-        eqPaint.strokeWidth = 3.2;
-        // Loaded plates on bar end
-        final plateCenter = pivot + dir * 0.90;
-        drawPlate(plateCenter, 13);
-        // V-grip collar
-        canvas.drawLine(hand, Offset(hand.dx, hand.dy + 10), eqPaint);
-
-        // Pulling arm
-        canvas.drawLine(shoulder, elbow, limbStroke);
-        canvas.drawLine(elbow, hand, limbStroke);
-
-      case ExerciseMotionPattern.chestSupportedRow:
-        // Angled chest pad + seat + machine/DB row
-        final hip = Offset(w * 0.62, floorY - 34);
-        final shoulder = Offset(w * 0.44, floorY - 76);
-        final head = Offset(shoulder.dx - 11, shoulder.dy - 14);
-        // Pad & machine frame
-        canvas.drawLine(Offset(w * 0.36, floorY - 78), Offset(w * 0.54, floorY - 40), eqPaint..strokeWidth = 5);
-        eqPaint.strokeWidth = 3.2;
-        canvas.drawLine(Offset(w * 0.45, floorY - 58), Offset(w * 0.45, floorY), eqPaint);
-        canvas.drawLine(Offset(hip.dx - 8, hip.dy + 6), Offset(hip.dx + 14, hip.dy + 6), eqPaint);
-        canvas.drawLine(Offset(hip.dx + 4, hip.dy + 6), Offset(hip.dx + 4, floorY), eqPaint);
-
-        // Body
-        canvas.drawLine(hip, Offset(hip.dx + 10, floorY - 2), limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset(shoulder.dx + 12, shoulder.dy + 14), 18);
-
-        final hand = _lerp(Offset(w * 0.24, floorY - 54), Offset(w * 0.48, floorY - 54), p);
-        final elbow = _lerp(Offset(w * 0.34, floorY - 62), Offset(w * 0.60, floorY - 68), p);
-        // Machine lever arm
-        canvas.drawLine(Offset(w * 0.22, floorY - 94), hand, eqPaint);
-        drawPlate(Offset(w * 0.22, floorY - 78), 10);
-        canvas.drawLine(shoulder, elbow, limbStroke);
-        canvas.drawLine(elbow, hand, limbStroke);
 
       case ExerciseMotionPattern.bentOverRow:
-        final foot = Offset(w * 0.56, floorY - 2);
-        final knee = Offset(w * 0.52, floorY - 34);
-        final hip = Offset(w * 0.62, floorY - 64);
-        final shoulder = Offset(w * 0.38, floorY - 82);
+        final foot = Offset(w * 0.56, floorY - 4);
+        final knee = Offset(w * 0.52, floorY - 36);
+        final hip = Offset(w * 0.63, floorY - 66);
+        final shoulder = Offset(w * 0.37, floorY - 82);
         final head = Offset(shoulder.dx - 14, shoulder.dy - 6);
 
-        canvas.drawLine(foot, knee, limbStroke);
-        canvas.drawLine(knee, hip, limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset(w * 0.49, floorY - 75), 18);
+        a.drawMuscleLimb(hip, knee, rStart: 9.2, rMid: 8.6, rEnd: 6.0);
+        a.drawMuscleLimb(knee, foot, rStart: 5.8, rMid: 5.8, rEnd: 3.8);
+        a.drawFoot(foot, Offset(foot.dx - 10, floorY - 2));
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeBack: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
 
         final hand = _lerp(Offset(shoulder.dx, floorY - 30), Offset(shoulder.dx + 14, floorY - 64), p);
         final elbow = _lerp(Offset(shoulder.dx + 2, floorY - 56), Offset(shoulder.dx + 24, floorY - 94), p);
-        canvas.drawLine(shoulder, elbow, limbStroke);
-        canvas.drawLine(elbow, hand, limbStroke);
+        a.drawShoulderCap(shoulder, active: true);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.8, rMid: 7.4, rEnd: 5.2, active: true);
+        a.drawMuscleLimb(elbow, hand, rStart: 5.0, rMid: 4.8, rEnd: 3.4);
         if (equipment == 'dumbbell') {
-          drawDumbbell(hand, 0);
+          a.drawHexDumbbell(hand, 0);
         } else {
-          drawPlate(hand, 12);
+          a.drawOlympicPlate(hand, 13.5);
         }
 
       case ExerciseMotionPattern.latPulldown:
-        // Tall overhead cable pulley + moving weight stack + seated lifter!
-        final towerX = w * 0.24;
-        final pulleyPos = Offset(w * 0.54, h * 0.14);
-        drawCableTower(towerX, h * 0.12, p * 26);
-        canvas.drawLine(Offset(towerX, h * 0.14), pulleyPos, eqPaint);
-        canvas.drawCircle(pulleyPos, 5.5, plateFill);
+        final towerX = w * 0.22;
+        final pulley = Offset(w * 0.54, h * 0.14);
+        a.drawCableStackTower(towerX, h * 0.11, floorY, p * 26);
+        a.drawSteelBeam(Offset(towerX, h * 0.13), pulley, width: 5.0);
 
-        // Seat & knee pad
-        final hip = Offset(w * 0.56, floorY - 34);
-        canvas.drawLine(Offset(hip.dx - 16, hip.dy + 6), Offset(hip.dx + 16, hip.dy + 6), eqPaint);
-        canvas.drawLine(Offset(hip.dx, hip.dy + 6), Offset(hip.dx, floorY), eqPaint);
-
+        final hip = Offset(w * 0.56, floorY - 36);
+        final knee = Offset(hip.dx - 24, hip.dy + 2);
+        final foot = Offset(knee.dx - 2, floorY - 4);
         final shoulder = Offset(hip.dx + 4 * p, hip.dy - 46);
         final head = Offset(shoulder.dx, shoulder.dy - 15);
-        final knee = Offset(hip.dx - 24, hip.dy + 2);
-        final foot = Offset(knee.dx - 2, floorY - 2);
-        canvas.drawLine(hip, knee, limbStroke);
-        canvas.drawLine(knee, foot, limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset(shoulder.dx + 4, shoulder.dy + 16), 19);
 
-        final hand = _lerp(Offset(pulleyPos.dx, pulleyPos.dy + 26), Offset(shoulder.dx - 8, shoulder.dy + 2), p);
+        a.drawSteelBeam(Offset(hip.dx, hip.dy + 8), Offset(hip.dx, floorY - 2), width: 5.0);
+        a.drawLeatherPad(Offset(hip.dx - 16, hip.dy + 7), Offset(hip.dx + 16, hip.dy + 7), thickness: 9);
+        // Thigh hold-down foam roller
+        a.drawLeatherPad(Offset(knee.dx - 4, knee.dy - 10), Offset(knee.dx + 12, knee.dy - 10), thickness: 8);
+
+        a.drawMuscleLimb(hip, knee, rStart: 9.0, rMid: 8.4, rEnd: 6.0);
+        a.drawMuscleLimb(knee, foot, rStart: 5.8, rMid: 5.8, rEnd: 3.8);
+        a.drawFoot(foot, Offset(foot.dx - 10, floorY - 2));
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeBack: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+
+        final hand = _lerp(Offset(pulley.dx, pulley.dy + 26), Offset(shoulder.dx - 8, shoulder.dy + 2), p);
         final elbow = _lerp(Offset(shoulder.dx - 6, shoulder.dy - 26), Offset(shoulder.dx + 4, shoulder.dy + 22), p);
-
-        // Cable line & pulldown bar
-        canvas.drawLine(pulleyPos, hand, cablePaint);
-        canvas.drawLine(Offset(hand.dx - 14, hand.dy), Offset(hand.dx + 14, hand.dy), eqPaint);
-        canvas.drawLine(shoulder, elbow, limbStroke);
-        canvas.drawLine(elbow, hand, limbStroke);
+        a.drawCableLine(pulley, hand);
+        a.drawSteelBeam(Offset(hand.dx - 14, hand.dy), Offset(hand.dx + 14, hand.dy), width: 3.8);
+        a.drawShoulderCap(shoulder, active: true);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.8, rMid: 7.4, rEnd: 5.2, active: true);
+        a.drawMuscleLimb(elbow, hand, rStart: 5.0, rMid: 4.6, rEnd: 3.4);
 
       case ExerciseMotionPattern.seatedCableRow:
-        // Horizontal cable pulley tower + weight stack + seated row
-        final towerX = w * 0.18;
-        final pulley = Offset(towerX + 8, floorY - 46);
-        drawCableTower(towerX, h * 0.22, p * 24);
-        canvas.drawCircle(pulley, 5, plateFill);
+        final towerX = w * 0.17;
+        final pulley = Offset(towerX + 14, floorY - 46);
+        a.drawCableStackTower(towerX, h * 0.18, floorY, p * 24);
+        a.drawSteelBeam(Offset(w * 0.34, floorY - 22), Offset(w * 0.80, floorY - 22), width: 5.0);
+        a.drawLeatherPad(Offset(w * 0.52, floorY - 24), Offset(w * 0.78, floorY - 24), thickness: 9.0);
+        a.drawSteelBeam(Offset(w * 0.36, floorY - 40), Offset(w * 0.36, floorY - 2), width: 5.5);
 
-        // Bench & footplate
-        final hip = Offset(w * 0.66, floorY - 28);
-        canvas.drawLine(Offset(w * 0.36, floorY - 22), Offset(w * 0.78, floorY - 22), eqPaint);
-        canvas.drawLine(Offset(w * 0.36, floorY - 38), Offset(w * 0.36, floorY), eqPaint);
-
+        final hip = Offset(w * 0.66, floorY - 30);
         final shoulder = _lerp(Offset(hip.dx - 10, hip.dy - 44), Offset(hip.dx + 4, hip.dy - 48), p);
         final head = Offset(shoulder.dx - 2, shoulder.dy - 15);
         final knee = Offset(hip.dx - 24, hip.dy - 8);
-        final foot = Offset(w * 0.38, floorY - 26);
+        final foot = Offset(w * 0.39, floorY - 26);
 
-        canvas.drawLine(hip, knee, limbStroke);
-        canvas.drawLine(knee, foot, limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset(shoulder.dx + 4, shoulder.dy + 14), 18);
+        a.drawMuscleLimb(hip, knee, rStart: 9.0, rMid: 8.4, rEnd: 6.0);
+        a.drawMuscleLimb(knee, foot, rStart: 5.8, rMid: 5.6, rEnd: 3.8);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeBack: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
 
         final hand = _lerp(Offset(w * 0.38, floorY - 46), Offset(hip.dx - 10, floorY - 48), p);
         final elbow = _lerp(Offset(w * 0.49, floorY - 56), Offset(hip.dx + 12, floorY - 52), p);
-        canvas.drawLine(pulley, hand, cablePaint);
-        canvas.drawLine(shoulder, elbow, limbStroke);
-        canvas.drawLine(elbow, hand, limbStroke);
+        a.drawCableLine(pulley, hand);
+        a.drawShoulderCap(shoulder, active: true);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.8, rMid: 7.4, rEnd: 5.2, active: true);
+        a.drawMuscleLimb(elbow, hand, rStart: 5.0, rMid: 4.8, rEnd: 3.4);
 
-      case ExerciseMotionPattern.cableFlyPecDeck:
-        // Front view: twin cable towers OR pec-deck sweeping arms squeezing chest!
+      case ExerciseMotionPattern.pecDeckMachine:
+        // SEATED PEC DECK FLY MACHINE (overhead boom, central pad, rotating fly arms!)
         final cx = w * 0.50;
-        drawCableTower(w * 0.14, h * 0.16, p * 22);
-        drawCableTower(w * 0.86, h * 0.16, p * 22);
-        final lPulley = Offset(w * 0.18, h * 0.42);
-        final rPulley = Offset(w * 0.82, h * 0.42);
+        a.drawSteelBeam(Offset(cx, h * 0.14), Offset(cx, floorY - 2), width: 6.5);
+        a.drawSteelBeam(Offset(w * 0.22, h * 0.16), Offset(w * 0.78, h * 0.16), width: 5.5);
+        a.drawLeatherPad(Offset(cx, floorY - 82), Offset(cx, floorY - 44), thickness: 18);
+        a.drawLeatherPad(Offset(cx - 18, floorY - 36), Offset(cx + 18, floorY - 36), thickness: 9);
 
         final hip = Offset(cx, floorY - 42);
-        final lShoulder = Offset(cx - 16, floorY - 82);
-        final rShoulder = Offset(cx + 16, floorY - 82);
-        final head = Offset(cx, floorY - 98);
+        final shoulder = Offset(cx, floorY - 84);
+        final head = Offset(cx, floorY - 100);
+        a.drawMuscleLimb(Offset(cx - 10, hip.dy), Offset(cx - 12, floorY - 4), rStart: 8.0, rMid: 7.0, rEnd: 4.5);
+        a.drawMuscleLimb(Offset(cx + 10, hip.dy), Offset(cx + 12, floorY - 4), rStart: 8.0, rMid: 7.0, rEnd: 4.5);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, frontView: true, activeChest: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
 
-        canvas.drawLine(hip, Offset(cx - 10, floorY - 2), limbStroke);
-        canvas.drawLine(hip, Offset(cx + 10, floorY - 2), limbStroke);
-        canvas.drawLine(Offset(cx, floorY - 42), Offset(cx, floorY - 84), torsoStroke..strokeWidth = 16);
-        torsoStroke.strokeWidth = isFemale ? 9.5 : 11.5;
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset(cx, floorY - 74), 20);
+        final lHand = _lerp(Offset(cx - 50, floorY - 74), Offset(cx - 10, floorY - 68), p);
+        final rHand = _lerp(Offset(cx + 50, floorY - 74), Offset(cx + 10, floorY - 68), p);
+        final lElbow = _lerp(Offset(cx - 34, floorY - 72), Offset(cx - 24, floorY - 66), p);
+        final rElbow = _lerp(Offset(cx + 34, floorY - 72), Offset(cx + 24, floorY - 66), p);
+
+        // Pivoting steel fly arms hanging from overhead machine boom!
+        a.drawSteelBeam(Offset(lHand.dx, h * 0.16), lHand, width: 4.2);
+        a.drawSteelBeam(Offset(rHand.dx, h * 0.16), rHand, width: 4.2);
+        a.drawShoulderCap(Offset(cx - 16, shoulder.dy), active: true);
+        a.drawShoulderCap(Offset(cx + 16, shoulder.dy), active: true);
+        a.drawMuscleLimb(Offset(cx - 16, shoulder.dy), lElbow, rStart: 6.4, rMid: 6.8, rEnd: 4.8, active: true);
+        a.drawMuscleLimb(lElbow, lHand, rStart: 4.6, rMid: 4.4, rEnd: 3.4);
+        a.drawMuscleLimb(Offset(cx + 16, shoulder.dy), rElbow, rStart: 6.4, rMid: 6.8, rEnd: 4.8, active: true);
+        a.drawMuscleLimb(rElbow, rHand, rStart: 4.6, rMid: 4.4, rEnd: 3.4);
+
+      case ExerciseMotionPattern.cableFlyCrossover:
+        final cx = w * 0.50;
+        a.drawCableStackTower(w * 0.13, h * 0.14, floorY, p * 22);
+        a.drawCableStackTower(w * 0.87, h * 0.14, floorY, p * 22);
+        final lPulley = Offset(w * 0.19, h * 0.42);
+        final rPulley = Offset(w * 0.81, h * 0.42);
+
+        final hip = Offset(cx, floorY - 44);
+        final shoulder = Offset(cx, floorY - 86);
+        final head = Offset(cx, floorY - 102);
+
+        a.drawMuscleLimb(Offset(cx - 9, hip.dy), Offset(cx - 12, floorY - 4), rStart: 8.5, rMid: 7.4, rEnd: 4.6);
+        a.drawMuscleLimb(Offset(cx + 9, hip.dy), Offset(cx + 12, floorY - 4), rStart: 8.5, rMid: 7.4, rEnd: 4.6);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, frontView: true, activeChest: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
 
         final lHand = _lerp(Offset(cx - 52, floorY - 76), Offset(cx - 8, floorY - 68), p);
         final rHand = _lerp(Offset(cx + 52, floorY - 76), Offset(cx + 8, floorY - 68), p);
-        final lElbow = _lerp(Offset(cx - 36, floorY - 72), Offset(cx - 26, floorY - 66), p);
-        final rElbow = _lerp(Offset(cx + 36, floorY - 72), Offset(cx + 26, floorY - 66), p);
+        final lElbow = _lerp(Offset(cx - 34, floorY - 72), Offset(cx - 24, floorY - 66), p);
+        final rElbow = _lerp(Offset(cx + 34, floorY - 72), Offset(cx + 24, floorY - 66), p);
 
-        canvas.drawLine(lPulley, lHand, cablePaint);
-        canvas.drawLine(rPulley, rHand, cablePaint);
-        canvas.drawLine(lShoulder, lElbow, limbStroke);
-        canvas.drawLine(lElbow, lHand, limbStroke);
-        canvas.drawLine(rShoulder, rElbow, limbStroke);
-        canvas.drawLine(rElbow, rHand, limbStroke);
+        a.drawCableLine(lPulley, lHand);
+        a.drawCableLine(rPulley, rHand);
+        a.drawShoulderCap(Offset(cx - 16, shoulder.dy), active: true);
+        a.drawShoulderCap(Offset(cx + 16, shoulder.dy), active: true);
+        a.drawMuscleLimb(Offset(cx - 16, shoulder.dy), lElbow, rStart: 6.4, rMid: 6.8, rEnd: 4.8, active: true);
+        a.drawMuscleLimb(lElbow, lHand, rStart: 4.6, rMid: 4.4, rEnd: 3.4);
+        a.drawMuscleLimb(Offset(cx + 16, shoulder.dy), rElbow, rStart: 6.4, rMid: 6.8, rEnd: 4.8, active: true);
+        a.drawMuscleLimb(rElbow, rHand, rStart: 4.6, rMid: 4.4, rEnd: 3.4);
+
+      case ExerciseMotionPattern.dumbbellFly:
+        // Flat bench + sweeping dumbbells arcing wide -> overhead chest squeeze!
+        final cx = w * 0.50;
+        a.drawSteelBeam(Offset(cx, floorY - 36), Offset(cx, floorY - 2), width: 6.0);
+        a.drawLeatherPad(Offset(cx - 20, floorY - 38), Offset(cx + 20, floorY - 38), thickness: 11);
+        final shoulder = Offset(cx, floorY - 50);
+        final head = Offset(cx, floorY - 65);
+        a.drawSculptedTorso(hip: Offset(cx, floorY - 36), shoulder: shoulder, frontView: true, activeChest: true);
+        a.drawSculptedHead(shoulder, head, radius: 8.5);
+
+        final ang = _lerp(const Offset(1.45, 0), const Offset(0.18, 0), p).dx;
+        final lHand = Offset(cx - 14 - math.sin(ang) * 44, shoulder.dy - math.cos(ang) * 44);
+        final rHand = Offset(cx + 14 + math.sin(ang) * 44, shoulder.dy - math.cos(ang) * 44);
+        a.drawMuscleLimb(Offset(cx - 15, shoulder.dy), lHand, rStart: 6.2, rMid: 5.8, rEnd: 3.8, active: true);
+        a.drawMuscleLimb(Offset(cx + 15, shoulder.dy), rHand, rStart: 6.2, rMid: 5.8, rEnd: 3.8, active: true);
+        a.drawHexDumbbell(lHand, -ang);
+        a.drawHexDumbbell(rHand, ang);
 
       case ExerciseMotionPattern.tricepPushdown:
-        // High cable tower + pinned elbow extending straight down!
-        final towerX = w * 0.24;
+        final towerX = w * 0.22;
         final pulley = Offset(towerX + 18, h * 0.16);
-        drawCableTower(towerX, h * 0.14, p * 22);
-        canvas.drawLine(Offset(towerX, h * 0.16), pulley, eqPaint);
-        canvas.drawCircle(pulley, 5, plateFill);
+        a.drawCableStackTower(towerX, h * 0.13, floorY, p * 22);
+        a.drawSteelBeam(Offset(towerX, h * 0.15), pulley, width: 4.8);
 
-        final foot = Offset(w * 0.62, floorY - 2);
+        final foot = Offset(w * 0.62, floorY - 4);
         final hip = Offset(w * 0.62, floorY - 52);
         final shoulder = Offset(w * 0.58, floorY - 96);
         final head = Offset(shoulder.dx - 2, shoulder.dy - 15);
         final elbow = Offset(shoulder.dx - 6, shoulder.dy + 24);
+        final hand = _lerp(Offset(elbow.dx - 20, elbow.dy - 14), Offset(elbow.dx - 6, elbow.dy + 26), p);
+
+        a.drawMuscleLimb(hip, foot, rStart: 9.0, rMid: 7.8, rEnd: 4.2);
+        a.drawFoot(foot, Offset(foot.dx - 10, floorY - 2));
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+        a.drawCableLine(pulley, hand);
+        a.drawShoulderCap(shoulder);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.8, rMid: 7.4, rEnd: 5.2, active: true);
+        a.drawMuscleLimb(elbow, hand, rStart: 5.0, rMid: 4.8, rEnd: 3.4);
+
+      case ExerciseMotionPattern.overheadCableTricep:
+        // Standing facing away from cable tower OR seated overhead DB extension!
+        final foot = Offset(w * 0.58, floorY - 4);
+        final hip = Offset(w * 0.58, floorY - 52);
+        final shoulder = Offset(w * 0.60, floorY - 96);
+        final head = Offset(shoulder.dx + 4, shoulder.dy - 14);
+        final elbow = Offset(shoulder.dx + 8, shoulder.dy - 24);
         final hand = _lerp(
-          Offset(elbow.dx - 20, elbow.dy - 14),
-          Offset(elbow.dx - 6, elbow.dy + 26),
-          p,
-        );
-
-        canvas.drawLine(foot, hip, limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset(shoulder.dx - 4, shoulder.dy + 12), 14);
-        canvas.drawLine(pulley, hand, cablePaint);
-        canvas.drawLine(shoulder, elbow, limbStroke);
-        canvas.drawLine(elbow, hand, limbStroke);
-
-      case ExerciseMotionPattern.overheadTricepSkull:
-        // Lying skullcrusher or overhead extension
-        final hip = Offset(w * 0.60, floorY - 32);
-        final shoulder = Offset(w * 0.36, floorY - 32);
-        final head = Offset(w * 0.26, floorY - 36);
-        canvas.drawLine(Offset(w * 0.24, floorY - 23), Offset(w * 0.68, floorY - 23), eqPaint..strokeWidth = 5);
-        eqPaint.strokeWidth = 3.2;
-        canvas.drawLine(Offset(w * 0.32, floorY - 22), Offset(w * 0.32, floorY), eqPaint);
-        canvas.drawLine(Offset(w * 0.62, floorY - 22), Offset(w * 0.62, floorY), eqPaint);
-
-        canvas.drawLine(hip, Offset(w * 0.74, floorY - 28), limbStroke);
-        canvas.drawLine(Offset(w * 0.74, floorY - 28), Offset(w * 0.76, floorY - 2), limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-
-        final elbow = Offset(shoulder.dx - 2, shoulder.dy - 26);
-        final hand = _lerp(
-          Offset(head.dx - 6, head.dy - 14),
-          Offset(elbow.dx + 4, elbow.dy - 26),
-          p,
-        );
-        drawMuscleGlow(Offset(shoulder.dx - 2, shoulder.dy - 14), 14);
-        canvas.drawLine(shoulder, elbow, limbStroke);
-        canvas.drawLine(elbow, hand, limbStroke);
-        drawPlate(hand, 9);
-
-      case ExerciseMotionPattern.bicepCurl:
-        final foot = Offset(w * 0.54, floorY - 2);
-        final hip = Offset(w * 0.54, floorY - 52);
-        final shoulder = Offset(w * 0.54, floorY - 96);
-        final head = Offset(shoulder.dx, shoulder.dy - 15);
-        final elbow = Offset(shoulder.dx - 2, shoulder.dy + 26);
-        final hand = _lerp(
-          Offset(elbow.dx - 4, elbow.dy + 26),
-          Offset(shoulder.dx - 16, shoulder.dy + 6),
+          Offset(shoulder.dx - 14, shoulder.dy - 16),
+          Offset(elbow.dx + 22, elbow.dy - 12),
           p,
         );
 
         if (equipment == 'cable') {
-          drawCableTower(w * 0.20, h * 0.18, p * 20);
-          canvas.drawLine(Offset(w * 0.24, floorY - 10), hand, cablePaint);
+          a.drawCableStackTower(w * 0.20, h * 0.16, floorY, p * 22);
+          a.drawCableLine(Offset(w * 0.28, floorY - 54), hand);
         }
 
-        canvas.drawLine(foot, hip, limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset(shoulder.dx - 4, shoulder.dy + 16), 14);
-        canvas.drawLine(shoulder, elbow, limbStroke);
-        canvas.drawLine(elbow, hand, limbStroke);
+        a.drawMuscleLimb(hip, foot, rStart: 9.0, rMid: 7.8, rEnd: 4.2);
+        a.drawFoot(foot, Offset(foot.dx + 10, floorY - 2));
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+        a.drawShoulderCap(shoulder);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.8, rMid: 7.4, rEnd: 5.2, active: true);
+        a.drawMuscleLimb(elbow, hand, rStart: 5.0, rMid: 4.6, rEnd: 3.4);
         if (equipment == 'dumbbell') {
-          drawDumbbell(hand, 0.3);
+          a.drawHexDumbbell(hand, 0.4);
+        }
+
+      case ExerciseMotionPattern.skullcrusherBench:
+        final hip = Offset(w * 0.62, floorY - 34);
+        final shoulder = Offset(w * 0.36, floorY - 34);
+        final head = Offset(w * 0.25, floorY - 38);
+        a.drawSteelBeam(Offset(w * 0.32, floorY - 24), Offset(w * 0.32, floorY - 2), width: 5.0);
+        a.drawSteelBeam(Offset(w * 0.64, floorY - 24), Offset(w * 0.64, floorY - 2), width: 5.0);
+        a.drawLeatherPad(Offset(w * 0.24, floorY - 25), Offset(w * 0.70, floorY - 25), thickness: 9.5);
+
+        final knee = Offset(w * 0.75, floorY - 30);
+        final foot = Offset(w * 0.77, floorY - 4);
+        a.drawMuscleLimb(hip, knee, rStart: 8.8, rMid: 8.2, rEnd: 5.8);
+        a.drawMuscleLimb(knee, foot, rStart: 5.6, rMid: 5.6, rEnd: 3.8);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+
+        final elbow = Offset(shoulder.dx - 2, shoulder.dy - 26);
+        final hand = _lerp(Offset(head.dx - 6, head.dy - 14), Offset(elbow.dx + 4, elbow.dy - 28), p);
+        a.drawShoulderCap(shoulder);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.6, rMid: 7.4, rEnd: 5.0, active: true);
+        a.drawMuscleLimb(elbow, hand, rStart: 4.8, rMid: 4.6, rEnd: 3.4);
+        a.drawOlympicPlate(hand, 10.0);
+
+      case ExerciseMotionPattern.preacherCurl:
+        // Angled 45° Preacher Curl Bench supporting upper arm cleanly!
+        final hip = Offset(w * 0.64, floorY - 34);
+        final shoulder = Offset(w * 0.56, floorY - 78);
+        final head = Offset(shoulder.dx - 4, shoulder.dy - 15);
+        a.drawSteelBeam(Offset(w * 0.42, floorY - 4), Offset(w * 0.42, floorY - 64), width: 5.5);
+        a.drawLeatherPad(Offset(w * 0.34, floorY - 46), Offset(w * 0.50, floorY - 68), thickness: 9.5);
+        a.drawLeatherPad(Offset(w * 0.56, floorY - 28), Offset(w * 0.74, floorY - 28), thickness: 9.0);
+        a.drawSteelBeam(Offset(w * 0.64, floorY - 28), Offset(w * 0.64, floorY - 2), width: 5.0);
+
+        a.drawMuscleLimb(hip, Offset(w * 0.54, floorY - 4), rStart: 8.8, rMid: 7.6, rEnd: 4.2);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+
+        final elbow = Offset(w * 0.41, floorY - 56);
+        final hand = _lerp(Offset(w * 0.24, floorY - 44), Offset(w * 0.46, floorY - 76), p);
+        a.drawShoulderCap(shoulder);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.6, rMid: 7.8, rEnd: 5.0, active: true);
+        a.drawMuscleLimb(elbow, hand, rStart: 4.8, rMid: 4.8, rEnd: 3.4);
+        if (equipment == 'dumbbell') {
+          a.drawHexDumbbell(hand, 0.3);
+        } else {
+          a.drawOlympicPlate(hand, 10.5);
+        }
+
+      case ExerciseMotionPattern.bicepCurl:
+        final foot = Offset(w * 0.56, floorY - 4);
+        final hip = Offset(w * 0.56, floorY - 52);
+        final shoulder = Offset(w * 0.56, floorY - 96);
+        final head = Offset(shoulder.dx, shoulder.dy - 15);
+        final elbow = Offset(shoulder.dx - 2, shoulder.dy + 26);
+        final hand = _lerp(Offset(elbow.dx - 4, elbow.dy + 26), Offset(shoulder.dx - 16, shoulder.dy + 6), p);
+
+        if (equipment == 'cable') {
+          a.drawCableStackTower(w * 0.18, h * 0.16, floorY, p * 20);
+          a.drawCableLine(Offset(w * 0.25, floorY - 12), hand);
+        }
+
+        a.drawMuscleLimb(hip, foot, rStart: 9.0, rMid: 7.8, rEnd: 4.2);
+        a.drawFoot(foot, Offset(foot.dx - 10, floorY - 2));
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+        a.drawShoulderCap(shoulder);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.8, rMid: 7.8, rEnd: 5.0, active: true);
+        a.drawMuscleLimb(elbow, hand, rStart: 4.8, rMid: 4.8, rEnd: 3.4);
+        if (equipment == 'dumbbell') {
+          a.drawHexDumbbell(hand, 0.3);
         } else if (equipment == 'barbell') {
-          drawPlate(hand, 10);
+          a.drawOlympicPlate(hand, 11.0);
         }
 
       case ExerciseMotionPattern.overheadPress:
-        final hip = Offset(w * 0.50, floorY - 50);
-        final shoulder = Offset(w * 0.50, floorY - 92);
-        final head = Offset(w * 0.50, floorY - 107);
+        final hip = Offset(w * 0.50, floorY - 52);
+        final shoulder = Offset(w * 0.50, floorY - 94);
+        final head = Offset(w * 0.50, floorY - 110);
 
-        canvas.drawLine(Offset(w * 0.45, floorY - 2), hip, limbStroke);
-        canvas.drawLine(Offset(w * 0.55, floorY - 2), hip, backLimbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(shoulder, 18);
+        if (equipment == 'smith') {
+          a.drawSteelBeam(Offset(w * 0.46, h * 0.08), Offset(w * 0.46, floorY - 2), width: 4.5);
+        }
+        a.drawMuscleLimb(hip, Offset(w * 0.54, floorY - 4), rStart: 8.6, rMid: 7.4, rEnd: 4.2, backLimb: true);
+        a.drawMuscleLimb(hip, Offset(w * 0.46, floorY - 4), rStart: 9.0, rMid: 7.8, rEnd: 4.2);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
 
-        final hand = _lerp(Offset(shoulder.dx - 8, shoulder.dy - 4), Offset(shoulder.dx - 2, shoulder.dy - 46), p);
-        final elbow = _lerp(Offset(shoulder.dx - 12, shoulder.dy + 18), Offset(shoulder.dx - 4, shoulder.dy - 22), p);
-        canvas.drawLine(shoulder, elbow, limbStroke);
-        canvas.drawLine(elbow, hand, limbStroke);
+        final hand = _lerp(Offset(shoulder.dx - 8, shoulder.dy - 4), Offset(shoulder.dx - 2, shoulder.dy - 48), p);
+        final elbow = _lerp(Offset(shoulder.dx - 12, shoulder.dy + 18), Offset(shoulder.dx - 4, shoulder.dy - 24), p);
+        a.drawShoulderCap(shoulder, active: true);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.8, rMid: 7.4, rEnd: 5.0, active: true);
+        a.drawMuscleLimb(elbow, hand, rStart: 4.8, rMid: 4.6, rEnd: 3.4);
         if (equipment == 'dumbbell') {
-          drawDumbbell(hand, 0);
+          a.drawHexDumbbell(hand, 0);
         } else {
-          drawPlate(hand, 11);
+          a.drawOlympicPlate(hand, 11.5);
         }
 
       case ExerciseMotionPattern.lateralRaise:
-        // Front view raising both arms cleanly out to shoulder height!
         final cx = w * 0.50;
-        final hip = Offset(cx, floorY - 46);
-        final lShoulder = Offset(cx - 15, floorY - 88);
-        final rShoulder = Offset(cx + 15, floorY - 88);
-        final head = Offset(cx, floorY - 104);
+        final hip = Offset(cx, floorY - 48);
+        final shoulder = Offset(cx, floorY - 90);
+        final head = Offset(cx, floorY - 106);
 
-        canvas.drawLine(hip, Offset(cx - 10, floorY - 2), limbStroke);
-        canvas.drawLine(hip, Offset(cx + 10, floorY - 2), limbStroke);
-        canvas.drawLine(hip, Offset(cx, floorY - 90), torsoStroke..strokeWidth = 16);
-        torsoStroke.strokeWidth = isFemale ? 9.5 : 11.5;
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(lShoulder, 14);
-        drawMuscleGlow(rShoulder, 14);
+        if (equipment == 'cable') {
+          a.drawCableStackTower(w * 0.14, h * 0.16, floorY, p * 18);
+        }
 
-        final angle = p * 1.48; // 0 rad (down) -> ~85° (out)
-        final lHand = Offset(lShoulder.dx - math.sin(angle) * 44, lShoulder.dy + math.cos(angle) * 44);
-        final rHand = Offset(rShoulder.dx + math.sin(angle) * 44, rShoulder.dy + math.cos(angle) * 44);
-        canvas.drawLine(lShoulder, lHand, limbStroke);
-        canvas.drawLine(rShoulder, rHand, limbStroke);
-        drawDumbbell(lHand, angle);
-        drawDumbbell(rHand, -angle);
+        a.drawMuscleLimb(Offset(cx - 9, hip.dy), Offset(cx - 11, floorY - 4), rStart: 8.6, rMid: 7.4, rEnd: 4.4);
+        a.drawMuscleLimb(Offset(cx + 9, hip.dy), Offset(cx + 11, floorY - 4), rStart: 8.6, rMid: 7.4, rEnd: 4.4);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, frontView: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+
+        final lSh = Offset(cx - 16, shoulder.dy);
+        final rSh = Offset(cx + 16, shoulder.dy);
+        final angle = p * 1.46;
+        final lHand = Offset(lSh.dx - math.sin(angle) * 44, lSh.dy + math.cos(angle) * 44);
+        final rHand = Offset(rSh.dx + math.sin(angle) * 44, rSh.dy + math.cos(angle) * 44);
+        if (equipment == 'cable') {
+          a.drawCableLine(Offset(w * 0.21, floorY - 12), rHand);
+        }
+        a.drawShoulderCap(lSh, active: true);
+        a.drawShoulderCap(rSh, active: true);
+        a.drawMuscleLimb(lSh, lHand, rStart: 6.4, rMid: 5.8, rEnd: 3.8, active: true);
+        a.drawMuscleLimb(rSh, rHand, rStart: 6.4, rMid: 5.8, rEnd: 3.8, active: true);
+        if (equipment != 'cable') {
+          a.drawHexDumbbell(lHand, angle);
+          a.drawHexDumbbell(rHand, -angle);
+        }
+
+      case ExerciseMotionPattern.hackSquatSled:
+        // 45° ANGLED PLATE-LOADED HACK SQUAT SLED!
+        a.drawSteelBeam(Offset(w * 0.16, floorY - 3), Offset(w * 0.86, floorY - 3), width: 5.5);
+        // Twin angled chrome sled rails
+        a.drawSteelBeam(Offset(w * 0.28, floorY - 6), Offset(w * 0.64, h * 0.10), width: 5.0);
+        a.drawSteelBeam(Offset(w * 0.36, floorY - 6), Offset(w * 0.72, h * 0.10), width: 4.0);
+        // Angled foot platform
+        a.drawSteelBeam(Offset(w * 0.18, floorY - 26), Offset(w * 0.34, floorY - 4), width: 7.0);
+
+        final foot = Offset(w * 0.27, floorY - 16);
+        final hip = _lerp(Offset(w * 0.43, floorY - 38), Offset(w * 0.56, floorY - 66), p);
+        final shoulder = Offset(hip.dx + 16, hip.dy - 40);
+        final head = Offset(shoulder.dx + 4, shoulder.dy - 14);
+        final knee = _lerp(Offset(w * 0.25, floorY - 48), Offset(w * 0.42, floorY - 42), p);
+
+        // Sliding sled back pad & shoulder yoke loaded with plates
+        a.drawLeatherPad(Offset(hip.dx + 6, hip.dy + 4), Offset(shoulder.dx + 6, shoulder.dy - 4), thickness: 10);
+        a.drawOlympicPlate(Offset(hip.dx + 22, hip.dy - 8), 14.0);
+
+        a.drawMuscleLimb(hip, knee, rStart: 10.2, rMid: 9.8, rEnd: 6.4, active: true);
+        a.drawMuscleLimb(knee, foot, rStart: 6.2, rMid: 6.0, rEnd: 4.0);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+        a.drawShoulderCap(shoulder);
 
       case ExerciseMotionPattern.squat:
-        // Side-view full-depth squat with barbell / smith / hack sled!
-        final foot = Offset(w * 0.50, floorY - 2);
-        final knee = _lerp(Offset(w * 0.36, floorY - 34), Offset(w * 0.49, floorY - 38), p);
-        final hip = _lerp(Offset(w * 0.62, floorY - 38), Offset(w * 0.52, floorY - 68), p);
+        final foot = Offset(w * 0.50, floorY - 4);
+        final knee = _lerp(Offset(w * 0.35, floorY - 34), Offset(w * 0.49, floorY - 38), p);
+        final hip = _lerp(Offset(w * 0.63, floorY - 38), Offset(w * 0.52, floorY - 68), p);
         final shoulder = _lerp(Offset(w * 0.44, floorY - 76), Offset(w * 0.50, floorY - 110), p);
         final head = Offset(shoulder.dx - 4, shoulder.dy - 14);
 
-        if (equipment == 'smith' || equipment == 'machine') {
-          canvas.drawLine(Offset(w * 0.48, h * 0.10), Offset(w * 0.48, floorY), eqPaint);
+        if (equipment == 'smith') {
+          a.drawSteelBeam(Offset(w * 0.48, h * 0.08), Offset(w * 0.48, floorY - 2), width: 4.8);
         }
 
-        canvas.drawLine(foot, knee, limbStroke);
-        canvas.drawLine(knee, hip, limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset((hip.dx + knee.dx) * 0.5, (hip.dy + knee.dy) * 0.5), 18);
+        a.drawMuscleLimb(hip, knee, rStart: 10.2, rMid: 9.8, rEnd: 6.4, active: true);
+        a.drawMuscleLimb(knee, foot, rStart: 6.2, rMid: 6.0, rEnd: 4.0);
+        a.drawFoot(foot, Offset(foot.dx - 11, floorY - 2));
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeGlutes: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
 
-        // Hands gripping bar on upper back
         final barPos = Offset(shoulder.dx + 4, shoulder.dy - 4);
-        canvas.drawLine(shoulder, Offset(shoulder.dx + 12, shoulder.dy + 12), limbStroke);
-        canvas.drawLine(Offset(shoulder.dx + 12, shoulder.dy + 12), barPos, limbStroke);
+        a.drawShoulderCap(shoulder);
+        a.drawMuscleLimb(shoulder, Offset(shoulder.dx + 12, shoulder.dy + 12), rStart: 6.2, rMid: 5.8, rEnd: 4.4);
+        a.drawMuscleLimb(Offset(shoulder.dx + 12, shoulder.dy + 12), barPos, rStart: 4.4, rMid: 4.2, rEnd: 3.2);
         if (equipment == 'dumbbell') {
-          drawDumbbell(Offset(shoulder.dx - 12, shoulder.dy + 14), 0.4);
+          a.drawHexDumbbell(Offset(shoulder.dx - 12, shoulder.dy + 14), 0.4);
         } else {
-          drawPlate(barPos, 13);
+          a.drawOlympicPlate(barPos, 14.0);
         }
 
       case ExerciseMotionPattern.legPress:
-        // 45° sled with loaded plates + seated backrest!
-        final seat = Offset(w * 0.30, floorY - 26);
-        final shoulder = Offset(w * 0.20, floorY - 58);
+        final seat = Offset(w * 0.30, floorY - 28);
+        final shoulder = Offset(w * 0.19, floorY - 60);
         final head = Offset(shoulder.dx - 6, shoulder.dy - 14);
-        // Backrest & sled rail
-        canvas.drawLine(Offset(w * 0.16, floorY - 64), Offset(w * 0.34, floorY - 22), eqPaint..strokeWidth = 5);
-        eqPaint.strokeWidth = 3.2;
-        canvas.drawLine(Offset(w * 0.32, floorY - 20), Offset(w * 0.86, floorY - 82), eqPaint);
+        a.drawSteelBeam(Offset(w * 0.14, floorY - 3), Offset(w * 0.88, floorY - 3), width: 5.5);
+        a.drawLeatherPad(Offset(w * 0.15, floorY - 66), Offset(w * 0.33, floorY - 22), thickness: 10);
+        a.drawSteelBeam(Offset(w * 0.32, floorY - 20), Offset(w * 0.86, floorY - 82), width: 5.0);
 
         final foot = _lerp(Offset(w * 0.56, floorY - 56), Offset(w * 0.78, floorY - 80), p);
         final knee = _lerp(Offset(w * 0.38, floorY - 64), Offset(w * 0.55, floorY - 54), p);
+        a.drawSteelBeam(Offset(foot.dx - 10, foot.dy - 14), Offset(foot.dx + 10, foot.dy + 14), width: 6.5);
+        a.drawOlympicPlate(Offset(foot.dx + 14, foot.dy - 6), 13.5);
 
-        // Footplate + sled plates moving along rail
-        canvas.drawLine(Offset(foot.dx - 10, foot.dy - 14), Offset(foot.dx + 10, foot.dy + 14), eqPaint..strokeWidth = 5);
-        eqPaint.strokeWidth = 3.2;
-        drawPlate(Offset(foot.dx + 14, foot.dy - 6), 12);
-
-        canvas.drawLine(seat, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset((seat.dx + knee.dx) * 0.5, (seat.dy + knee.dy) * 0.5), 18);
-        canvas.drawLine(seat, knee, limbStroke);
-        canvas.drawLine(knee, foot, limbStroke);
+        a.drawSculptedTorso(hip: seat, shoulder: shoulder, activeGlutes: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+        a.drawMuscleLimb(seat, knee, rStart: 10.2, rMid: 9.8, rEnd: 6.4, active: true);
+        a.drawMuscleLimb(knee, foot, rStart: 6.2, rMid: 6.0, rEnd: 4.0);
 
       case ExerciseMotionPattern.legExtension:
-        // Seated leg extension machine + moving weight stack + roller arm!
-        drawCableTower(w * 0.20, h * 0.24, p * 22);
+        a.drawCableStackTower(w * 0.18, h * 0.18, floorY, p * 22);
         final hip = Offset(w * 0.48, floorY - 38);
-        final shoulder = Offset(w * 0.44, floorY - 80);
+        final shoulder = Offset(w * 0.44, floorY - 82);
         final head = Offset(shoulder.dx - 2, shoulder.dy - 15);
-        final knee = Offset(w * 0.64, floorY - 38);
+        final knee = Offset(w * 0.65, floorY - 38);
 
-        canvas.drawLine(Offset(w * 0.40, floorY - 82), Offset(w * 0.44, floorY - 32), eqPaint..strokeWidth = 4);
-        canvas.drawLine(Offset(w * 0.44, floorY - 32), Offset(w * 0.66, floorY - 32), eqPaint..strokeWidth = 4);
-        eqPaint.strokeWidth = 3.2;
-        canvas.drawLine(Offset(w * 0.54, floorY - 32), Offset(w * 0.54, floorY), eqPaint);
+        a.drawSteelBeam(Offset(w * 0.54, floorY - 30), Offset(w * 0.54, floorY - 2), width: 5.5);
+        a.drawLeatherPad(Offset(w * 0.39, floorY - 84), Offset(w * 0.44, floorY - 30), thickness: 9.5);
+        a.drawLeatherPad(Offset(w * 0.44, floorY - 30), Offset(w * 0.67, floorY - 30), thickness: 9.5);
 
-        final angle = _lerp(const Offset(0, 1), const Offset(1, -0.08), p);
-        final foot = Offset(knee.dx + angle.dx * 34, knee.dy + angle.dy * 34);
-        // Machine swing arm & ankle roller
-        canvas.drawLine(knee, foot, eqPaint);
-        canvas.drawCircle(foot, 6.5, plateFill);
+        final dir = _lerp(const Offset(0, 1), const Offset(1, -0.08), p);
+        final foot = Offset(knee.dx + dir.dx * 36, knee.dy + dir.dy * 36);
+        a.drawSteelBeam(knee, foot, width: 4.2);
+        canvas.drawCircle(foot, 7.0, Paint()..color = accent);
 
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset((hip.dx + knee.dx) * 0.5, hip.dy - 4), 16);
-        canvas.drawLine(hip, knee, limbStroke);
-        canvas.drawLine(knee, foot, limbStroke);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+        a.drawMuscleLimb(hip, knee, rStart: 10.0, rMid: 9.8, rEnd: 6.2, active: true);
+        a.drawMuscleLimb(knee, foot, rStart: 6.0, rMid: 5.8, rEnd: 4.0);
 
-      case ExerciseMotionPattern.legCurl:
-        // Lying / seated hamstring curl machine + moving weight stack
-        drawCableTower(w * 0.18, h * 0.28, p * 22);
+      case ExerciseMotionPattern.seatedLegCurl:
+        // SEATED LEG CURL MACHINE (upright seat, thigh lap pad, shin roller swinging down!)
+        a.drawCableStackTower(w * 0.18, h * 0.18, floorY, p * 22);
+        final hip = Offset(w * 0.48, floorY - 40);
+        final shoulder = Offset(w * 0.46, floorY - 84);
+        final head = Offset(shoulder.dx, shoulder.dy - 15);
+        final knee = Offset(w * 0.66, floorY - 40);
+
+        a.drawSteelBeam(Offset(w * 0.54, floorY - 32), Offset(w * 0.54, floorY - 2), width: 5.5);
+        a.drawLeatherPad(Offset(w * 0.41, floorY - 86), Offset(w * 0.44, floorY - 32), thickness: 9.5);
+        a.drawLeatherPad(Offset(w * 0.44, floorY - 32), Offset(w * 0.67, floorY - 32), thickness: 9.5);
+        // Lap lock pad above quads
+        a.drawLeatherPad(Offset(w * 0.54, floorY - 50), Offset(w * 0.68, floorY - 50), thickness: 8.5);
+
+        final foot = _lerp(Offset(w * 0.88, floorY - 42), Offset(w * 0.58, floorY - 12), p);
+        a.drawSteelBeam(knee, foot, width: 4.2);
+        canvas.drawCircle(foot, 7.0, Paint()..color = accent);
+
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+        a.drawMuscleLimb(hip, knee, rStart: 10.0, rMid: 9.6, rEnd: 6.2, active: true);
+        a.drawMuscleLimb(knee, foot, rStart: 6.0, rMid: 5.8, rEnd: 4.0);
+
+      case ExerciseMotionPattern.lyingLegCurl:
+        a.drawCableStackTower(w * 0.16, h * 0.22, floorY, p * 22);
         final hip = Offset(w * 0.52, floorY - 38);
         final shoulder = Offset(w * 0.34, floorY - 46);
-        final head = Offset(w * 0.24, floorY - 52);
+        final head = Offset(w * 0.23, floorY - 52);
         final knee = Offset(w * 0.72, floorY - 38);
 
-        canvas.drawLine(Offset(w * 0.30, floorY - 32), Offset(w * 0.74, floorY - 32), eqPaint..strokeWidth = 4);
-        eqPaint.strokeWidth = 3.2;
-        canvas.drawLine(Offset(w * 0.52, floorY - 32), Offset(w * 0.52, floorY), eqPaint);
+        a.drawSteelBeam(Offset(w * 0.52, floorY - 30), Offset(w * 0.52, floorY - 2), width: 5.5);
+        a.drawLeatherPad(Offset(w * 0.28, floorY - 36), Offset(w * 0.52, floorY - 30), thickness: 9.5);
+        a.drawLeatherPad(Offset(w * 0.52, floorY - 30), Offset(w * 0.74, floorY - 32), thickness: 9.5);
 
-        final foot = _lerp(Offset(w * 0.90, floorY - 38), Offset(w * 0.62, floorY - 70), p);
-        canvas.drawLine(knee, foot, eqPaint);
-        canvas.drawCircle(foot, 6.5, plateFill);
+        final foot = _lerp(Offset(w * 0.90, floorY - 38), Offset(w * 0.60, floorY - 70), p);
+        a.drawSteelBeam(knee, foot, width: 4.2);
+        canvas.drawCircle(foot, 7.0, Paint()..color = accent);
 
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset((hip.dx + knee.dx) * 0.5, hip.dy - 4), 16);
-        canvas.drawLine(hip, knee, limbStroke);
-        canvas.drawLine(knee, foot, limbStroke);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder);
+        a.drawSculptedHead(shoulder, head, radius: 8.8);
+        a.drawMuscleLimb(hip, knee, rStart: 10.0, rMid: 9.6, rEnd: 6.2, active: true);
+        a.drawMuscleLimb(knee, foot, rStart: 6.0, rMid: 5.8, rEnd: 4.0);
 
       case ExerciseMotionPattern.deadliftRdl:
-        // Hip-hinge RDL / Deadlift with barbell gliding along shins!
-        final foot = Offset(w * 0.48, floorY - 2);
-        final knee = _lerp(Offset(w * 0.46, floorY - 34), Offset(w * 0.48, floorY - 36), p);
-        final hip = _lerp(Offset(w * 0.64, floorY - 62), Offset(w * 0.50, floorY - 66), p);
+        final foot = Offset(w * 0.48, floorY - 4);
+        final knee = _lerp(Offset(w * 0.46, floorY - 36), Offset(w * 0.48, floorY - 38), p);
+        final hip = _lerp(Offset(w * 0.65, floorY - 64), Offset(w * 0.50, floorY - 68), p);
         final shoulder = _lerp(Offset(w * 0.34, floorY - 72), Offset(w * 0.49, floorY - 108), p);
-        final head = _lerp(Offset(w * 0.22, floorY - 74), Offset(w * 0.49, floorY - 122), p);
+        final head = _lerp(Offset(w * 0.21, floorY - 74), Offset(w * 0.49, floorY - 122), p);
         final hand = Offset(shoulder.dx + 4, shoulder.dy + 44);
 
-        canvas.drawLine(foot, knee, limbStroke);
-        canvas.drawLine(knee, hip, limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset((hip.dx + knee.dx) * 0.5, (hip.dy + knee.dy) * 0.5), 18);
-        canvas.drawLine(shoulder, hand, limbStroke);
+        a.drawMuscleLimb(hip, knee, rStart: 10.0, rMid: 9.4, rEnd: 6.2, active: true);
+        a.drawMuscleLimb(knee, foot, rStart: 6.0, rMid: 6.0, rEnd: 4.0);
+        a.drawFoot(foot, Offset(foot.dx - 11, floorY - 2));
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeGlutes: true, activeBack: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+        a.drawShoulderCap(shoulder);
+        a.drawMuscleLimb(shoulder, hand, rStart: 6.4, rMid: 5.6, rEnd: 3.6);
         if (equipment == 'dumbbell') {
-          drawDumbbell(hand, 0);
+          a.drawHexDumbbell(hand, 0);
         } else {
-          drawPlate(hand, 13);
+          a.drawOlympicPlate(hand, 14.0);
         }
 
       case ExerciseMotionPattern.hipThrust:
-        // Bench-backed barbell hip thrust!
         final benchTop = Offset(w * 0.28, floorY - 36);
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.14, floorY - 36, 28, 36), const Radius.circular(4)),
-          eqFill,
-        );
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.14, floorY - 36, 28, 36), const Radius.circular(4)),
-          eqPaint,
-        );
+        a.drawSteelBeam(Offset(w * 0.16, floorY - 34), Offset(w * 0.16, floorY - 2), width: 6.0);
+        a.drawLeatherPad(Offset(w * 0.14, floorY - 36), Offset(w * 0.30, floorY - 36), thickness: 12);
 
         final shoulder = Offset(benchTop.dx + 8, benchTop.dy - 2);
         final head = Offset(shoulder.dx - 14, shoulder.dy - 10);
-        final foot = Offset(w * 0.76, floorY - 2);
+        final foot = Offset(w * 0.76, floorY - 4);
         final knee = _lerp(Offset(w * 0.72, floorY - 36), Offset(w * 0.74, floorY - 40), p);
         final hip = _lerp(Offset(w * 0.52, floorY - 14), Offset(w * 0.54, floorY - 40), p);
 
-        canvas.drawLine(foot, knee, limbStroke);
-        canvas.drawLine(knee, hip, limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(hip, 18);
-        drawPlate(Offset(hip.dx, hip.dy - 6), 12);
+        a.drawMuscleLimb(hip, knee, rStart: 10.0, rMid: 9.4, rEnd: 6.2, active: true);
+        a.drawMuscleLimb(knee, foot, rStart: 6.0, rMid: 5.8, rEnd: 4.0);
+        a.drawFoot(foot, Offset(foot.dx + 10, floorY - 2));
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeGlutes: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+        a.drawOlympicPlate(Offset(hip.dx, hip.dy - 8), 13.5);
 
       case ExerciseMotionPattern.pullUp:
-        // Overhead pull-up bar + full vertical body travel!
-        final barY = h * 0.16;
-        canvas.drawLine(Offset(w * 0.20, barY), Offset(w * 0.80, barY), eqPaint..strokeWidth = 4);
-        eqPaint.strokeWidth = 3.2;
-        canvas.drawLine(Offset(w * 0.22, barY), Offset(w * 0.22, floorY), eqPaint);
-        canvas.drawLine(Offset(w * 0.78, barY), Offset(w * 0.78, floorY), eqPaint);
+        final barY = h * 0.15;
+        a.drawSteelBeam(Offset(w * 0.22, barY), Offset(w * 0.22, floorY - 2), width: 5.5);
+        a.drawSteelBeam(Offset(w * 0.78, barY), Offset(w * 0.78, floorY - 2), width: 5.5);
+        a.drawSteelBeam(Offset(w * 0.18, barY), Offset(w * 0.82, barY), width: 5.5);
 
         final rise = p * 34;
         final cx = w * 0.50;
         final shoulderY = h * 0.44 - rise;
-        final hipY = shoulderY + 34;
-        final head = Offset(cx, shoulderY - 12);
+        final hipY = shoulderY + 36;
+        final head = Offset(cx, shoulderY - 13);
 
-        canvas.drawLine(Offset(cx, hipY), Offset(cx - 8, hipY + 32), limbStroke);
-        canvas.drawLine(Offset(cx, hipY), Offset(cx + 8, hipY + 32), limbStroke);
-        canvas.drawLine(Offset(cx, hipY), Offset(cx, shoulderY), torsoStroke..strokeWidth = 14);
-        torsoStroke.strokeWidth = isFemale ? 9.5 : 11.5;
-        canvas.drawCircle(head, 9.0, headFill);
-        drawMuscleGlow(Offset(cx, shoulderY + 12), 18);
+        a.drawMuscleLimb(Offset(cx - 8, hipY), Offset(cx - 10, hipY + 34), rStart: 8.0, rMid: 6.8, rEnd: 4.2);
+        a.drawMuscleLimb(Offset(cx + 8, hipY), Offset(cx + 10, hipY + 34), rStart: 8.0, rMid: 6.8, rEnd: 4.2);
+        a.drawSculptedTorso(
+          hip: Offset(cx, hipY),
+          shoulder: Offset(cx, shoulderY),
+          frontView: true,
+          activeBack: true,
+        );
+        a.drawSculptedHead(Offset(cx, shoulderY), head, radius: 8.8);
 
         final lHand = Offset(cx - 24, barY);
         final rHand = Offset(cx + 24, barY);
         final lElbow = _lerp(Offset(cx - 20, (shoulderY + barY) * 0.5), Offset(cx - 32, shoulderY + 14), p);
         final rElbow = _lerp(Offset(cx + 20, (shoulderY + barY) * 0.5), Offset(cx + 32, shoulderY + 14), p);
-        canvas.drawLine(Offset(cx - 12, shoulderY), lElbow, limbStroke);
-        canvas.drawLine(lElbow, lHand, limbStroke);
-        canvas.drawLine(Offset(cx + 12, shoulderY), rElbow, limbStroke);
-        canvas.drawLine(rElbow, rHand, limbStroke);
+        a.drawShoulderCap(Offset(cx - 15, shoulderY), active: true);
+        a.drawShoulderCap(Offset(cx + 15, shoulderY), active: true);
+        a.drawMuscleLimb(Offset(cx - 15, shoulderY), lElbow, rStart: 6.2, rMid: 6.8, rEnd: 4.8, active: true);
+        a.drawMuscleLimb(lElbow, lHand, rStart: 4.6, rMid: 4.4, rEnd: 3.2);
+        a.drawMuscleLimb(Offset(cx + 15, shoulderY), rElbow, rStart: 6.2, rMid: 6.8, rEnd: 4.8, active: true);
+        a.drawMuscleLimb(rElbow, rHand, rStart: 4.6, rMid: 4.4, rEnd: 3.2);
 
       case ExerciseMotionPattern.dip:
         final barY = floorY - 56;
-        canvas.drawLine(Offset(w * 0.36, floorY), Offset(w * 0.36, barY), eqPaint);
-        canvas.drawLine(Offset(w * 0.36, barY), Offset(w * 0.66, barY), eqPaint);
+        a.drawSteelBeam(Offset(w * 0.34, floorY - 2), Offset(w * 0.34, barY), width: 5.5);
+        a.drawSteelBeam(Offset(w * 0.34, barY), Offset(w * 0.68, barY), width: 5.5);
         final lift = p * 26;
         final shoulder = Offset(w * 0.52, barY - 10 - lift);
         final hip = Offset(w * 0.48, shoulder.dy + 34);
         final head = Offset(shoulder.dx + 4, shoulder.dy - 14);
         final hand = Offset(w * 0.52, barY);
-        final elbow = Offset(w * 0.40, _lerp(Offset(0, barY - 18), Offset(0, barY - 22), p).dy);
+        final elbow = Offset(w * 0.40, barY - 18 - lift * 0.2);
 
-        canvas.drawLine(hip, Offset(hip.dx - 4, hip.dy + 26), limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.0, headFill);
-        drawMuscleGlow(shoulder, 16);
-        canvas.drawLine(shoulder, elbow, limbStroke);
-        canvas.drawLine(elbow, hand, limbStroke);
+        a.drawMuscleLimb(hip, Offset(hip.dx - 4, hip.dy + 28), rStart: 8.6, rMid: 7.4, rEnd: 4.4);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeChest: true);
+        a.drawSculptedHead(shoulder, head, radius: 8.8);
+        a.drawShoulderCap(shoulder, active: true);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.6, rMid: 7.2, rEnd: 5.0, active: true);
+        a.drawMuscleLimb(elbow, hand, rStart: 4.8, rMid: 4.6, rEnd: 3.4);
 
       case ExerciseMotionPattern.pushUp:
         final foot = Offset(w * 0.22, floorY - 4);
@@ -959,112 +1072,102 @@ final class ExerciseDemoPainter extends CustomPainter {
         final head = Offset(shoulder.dx + 14, shoulder.dy - 4);
         final elbow = Offset(w * 0.64, floorY - 12 - lift * 0.4);
 
-        canvas.drawLine(foot, hip, limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.0, headFill);
-        drawMuscleGlow(shoulder, 16);
-        canvas.drawLine(shoulder, elbow, limbStroke);
-        canvas.drawLine(elbow, hand, limbStroke);
+        a.drawMuscleLimb(hip, foot, rStart: 8.6, rMid: 7.4, rEnd: 4.0);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeChest: true, activeCore: true);
+        a.drawSculptedHead(shoulder, head, radius: 8.6);
+        a.drawShoulderCap(shoulder, active: true);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.4, rMid: 6.8, rEnd: 4.8, active: true);
+        a.drawMuscleLimb(elbow, hand, rStart: 4.6, rMid: 4.4, rEnd: 3.4);
 
       case ExerciseMotionPattern.lunge:
         final drop = (1 - p) * 26;
-        final frontFoot = Offset(w * 0.38, floorY - 2);
-        final backFoot = Offset(w * 0.72, floorY - 2);
+        final frontFoot = Offset(w * 0.38, floorY - 4);
+        final backFoot = Offset(w * 0.72, floorY - 4);
         final hip = Offset(w * 0.54, floorY - 64 + drop);
         final shoulder = Offset(w * 0.52, hip.dy - 40);
         final head = Offset(shoulder.dx - 2, shoulder.dy - 14);
         final frontKnee = Offset(w * 0.36, floorY - 34 + drop * 0.35);
         final backKnee = Offset(w * 0.62, floorY - 30 + drop * 0.88);
 
-        canvas.drawLine(backFoot, backKnee, backLimbStroke);
-        canvas.drawLine(backKnee, hip, backLimbStroke);
-        canvas.drawLine(frontFoot, frontKnee, limbStroke);
-        canvas.drawLine(frontKnee, hip, limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset((hip.dx + frontKnee.dx) * 0.5, (hip.dy + frontKnee.dy) * 0.5), 18);
+        a.drawMuscleLimb(hip, backKnee, rStart: 9.0, rMid: 8.4, rEnd: 5.8, backLimb: true);
+        a.drawMuscleLimb(backKnee, backFoot, rStart: 5.6, rMid: 5.6, rEnd: 3.8, backLimb: true);
+        a.drawMuscleLimb(hip, frontKnee, rStart: 9.8, rMid: 9.6, rEnd: 6.2, active: true);
+        a.drawMuscleLimb(frontKnee, frontFoot, rStart: 6.0, rMid: 6.0, rEnd: 4.0);
+        a.drawFoot(frontFoot, Offset(frontFoot.dx - 10, floorY - 2));
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeGlutes: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
         final hand = Offset(shoulder.dx + 2, shoulder.dy + 34);
-        canvas.drawLine(shoulder, hand, limbStroke);
-        drawDumbbell(hand, 0);
+        a.drawShoulderCap(shoulder);
+        a.drawMuscleLimb(shoulder, hand, rStart: 6.0, rMid: 5.4, rEnd: 3.6);
+        a.drawHexDumbbell(hand, 0);
 
       case ExerciseMotionPattern.calfRaise:
-        // Elevated calf block + rising smoothly onto toes!
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.40, floorY - 12, 34, 12), const Radius.circular(3)),
-          eqFill,
-        );
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.40, floorY - 12, 34, 12), const Radius.circular(3)),
-          eqPaint,
-        );
+        a.drawSteelBeam(Offset(w * 0.40, floorY - 6), Offset(w * 0.58, floorY - 6), width: 10);
         final lift = p * 18;
         final toe = Offset(w * 0.46, floorY - 12);
         final heel = Offset(w * 0.56, floorY - 4 - lift);
         final ankle = Offset(w * 0.50, floorY - 16 - lift * 0.8);
-        final hip = Offset(w * 0.50, floorY - 64 - lift * 0.8);
-        final shoulder = Offset(w * 0.50, floorY - 104 - lift * 0.8);
+        final knee = Offset(w * 0.50, floorY - 42 - lift * 0.8);
+        final hip = Offset(w * 0.50, floorY - 68 - lift * 0.8);
+        final shoulder = Offset(w * 0.50, floorY - 108 - lift * 0.8);
         final head = Offset(w * 0.50, shoulder.dy - 14);
 
-        canvas.drawLine(toe, heel, limbStroke);
-        canvas.drawLine(ankle, hip, limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset(w * 0.52, floorY - 30 - lift * 0.5), 16);
-        drawPlate(Offset(shoulder.dx + 4, shoulder.dy - 2), 11);
+        a.drawFoot(heel, toe);
+        a.drawMuscleLimb(knee, ankle, rStart: 6.4, rMid: 7.4, rEnd: 4.0, active: true);
+        a.drawMuscleLimb(hip, knee, rStart: 9.4, rMid: 8.8, rEnd: 6.2);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+        a.drawOlympicPlate(Offset(shoulder.dx + 4, shoulder.dy - 2), 11.5);
 
       case ExerciseMotionPattern.coreCrunch:
         if (equipment == 'cable') {
-          drawCableTower(w * 0.22, h * 0.16, p * 22);
+          a.drawCableStackTower(w * 0.20, h * 0.14, floorY, p * 22);
           final knee = Offset(w * 0.58, floorY - 4);
           final hip = Offset(w * 0.64, floorY - 36);
-          final shoulder = _lerp(Offset(w * 0.54, floorY - 76), Offset(w * 0.44, floorY - 38), p);
+          final shoulder = _lerp(Offset(w * 0.54, floorY - 78), Offset(w * 0.44, floorY - 38), p);
           final head = Offset(shoulder.dx - 10, shoulder.dy - 8);
-          canvas.drawLine(Offset(w * 0.72, floorY - 4), knee, limbStroke);
-          canvas.drawLine(knee, hip, limbStroke);
-          canvas.drawLine(hip, shoulder, torsoStroke);
-          canvas.drawCircle(head, 9.0, headFill);
-          drawMuscleGlow(Offset(w * 0.56, floorY - 52), 16);
-          canvas.drawLine(Offset(w * 0.30, h * 0.18), Offset(shoulder.dx - 4, shoulder.dy - 6), cablePaint);
+          a.drawMuscleLimb(Offset(w * 0.74, floorY - 4), knee, rStart: 5.2, rMid: 5.6, rEnd: 5.8);
+          a.drawMuscleLimb(knee, hip, rStart: 6.2, rMid: 8.6, rEnd: 9.2);
+          a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeCore: true);
+          a.drawSculptedHead(shoulder, head, radius: 8.8);
+          a.drawCableLine(Offset(w * 0.28, h * 0.16), Offset(shoulder.dx - 4, shoulder.dy - 6));
         } else {
           final hip = Offset(w * 0.54, floorY - 8);
           final knee = Offset(w * 0.72, floorY - 30);
           final foot = Offset(w * 0.82, floorY - 4);
           final shoulder = _lerp(Offset(w * 0.26, floorY - 12), Offset(w * 0.36, floorY - 42), p);
           final head = Offset(shoulder.dx - 12, shoulder.dy - 6);
-          canvas.drawLine(foot, knee, limbStroke);
-          canvas.drawLine(knee, hip, limbStroke);
-          canvas.drawLine(hip, shoulder, torsoStroke);
-          canvas.drawCircle(head, 9.0, headFill);
-          drawMuscleGlow(Offset(w * 0.45, floorY - 22), 16);
+          a.drawMuscleLimb(hip, knee, rStart: 9.0, rMid: 8.4, rEnd: 5.8);
+          a.drawMuscleLimb(knee, foot, rStart: 5.8, rMid: 5.6, rEnd: 3.8);
+          a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeCore: true);
+          a.drawSculptedHead(shoulder, head, radius: 8.8);
         }
 
       case ExerciseMotionPattern.hangingLegRaise:
         final barY = h * 0.14;
-        canvas.drawLine(Offset(w * 0.28, barY), Offset(w * 0.72, barY), eqPaint..strokeWidth = 4);
-        eqPaint.strokeWidth = 3.2;
+        a.drawSteelBeam(Offset(w * 0.26, barY), Offset(w * 0.74, barY), width: 5.0);
         final shoulder = Offset(w * 0.50, barY + 34);
         final hip = Offset(w * 0.50, shoulder.dy + 34);
         final head = Offset(w * 0.50, shoulder.dy - 12);
         final foot = _lerp(Offset(w * 0.50, hip.dy + 40), Offset(w * 0.24, hip.dy - 8), p);
-        canvas.drawLine(Offset(w * 0.50, barY), shoulder, limbStroke);
-        canvas.drawLine(shoulder, hip, torsoStroke);
-        canvas.drawCircle(head, 9.0, headFill);
-        drawMuscleGlow(Offset(w * 0.48, hip.dy - 10), 16);
-        canvas.drawLine(hip, foot, limbStroke);
+        a.drawMuscleLimb(Offset(w * 0.50, barY), shoulder, rStart: 4.0, rMid: 5.6, rEnd: 6.4);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeCore: true);
+        a.drawSculptedHead(shoulder, head, radius: 8.6);
+        a.drawMuscleLimb(hip, foot, rStart: 9.0, rMid: 7.8, rEnd: 4.0);
 
       case ExerciseMotionPattern.plank:
-        final pulse = math.sin(p * math.pi) * 3;
+        final pulse = math.sin(p * math.pi) * 2.5;
         final foot = Offset(w * 0.20, floorY - 4);
         final hip = Offset(w * 0.46, floorY - 26 - pulse);
         final shoulder = Offset(w * 0.70, floorY - 28 - pulse);
         final head = Offset(w * 0.82, floorY - 30 - pulse);
         final elbow = Offset(w * 0.70, floorY - 4);
-        canvas.drawLine(foot, hip, limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke);
-        canvas.drawLine(shoulder, elbow, limbStroke);
-        canvas.drawLine(elbow, Offset(w * 0.82, floorY - 4), limbStroke);
-        canvas.drawCircle(head, 9.0, headFill);
-        drawMuscleGlow(Offset(w * 0.56, floorY - 26), 18);
+        a.drawMuscleLimb(hip, foot, rStart: 8.8, rMid: 7.6, rEnd: 4.0);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, activeCore: true);
+        a.drawSculptedHead(shoulder, head, radius: 8.6);
+        a.drawShoulderCap(shoulder);
+        a.drawMuscleLimb(shoulder, elbow, rStart: 6.2, rMid: 6.4, rEnd: 4.8);
+        a.drawMuscleLimb(elbow, Offset(w * 0.82, floorY - 4), rStart: 4.6, rMid: 4.2, rEnd: 3.2);
 
       case ExerciseMotionPattern.shrug:
         final cx = w * 0.50;
@@ -1072,18 +1175,18 @@ final class ExerciseDemoPainter extends CustomPainter {
         final hip = Offset(cx, floorY - 48);
         final shoulder = Offset(cx, floorY - 90 - shrugLift);
         final head = Offset(cx, floorY - 106);
-        canvas.drawLine(Offset(cx - 10, floorY - 2), hip, limbStroke);
-        canvas.drawLine(Offset(cx + 10, floorY - 2), hip, limbStroke);
-        canvas.drawLine(hip, shoulder, torsoStroke..strokeWidth = 15);
-        torsoStroke.strokeWidth = isFemale ? 9.5 : 11.5;
-        canvas.drawCircle(head, 9.5, headFill);
-        drawMuscleGlow(Offset(cx, shoulder.dy - 2), 18);
-        final lHand = Offset(cx - 18, shoulder.dy + 42);
-        final rHand = Offset(cx + 18, shoulder.dy + 42);
-        canvas.drawLine(Offset(cx - 14, shoulder.dy), lHand, limbStroke);
-        canvas.drawLine(Offset(cx + 14, shoulder.dy), rHand, limbStroke);
-        drawDumbbell(lHand, 0);
-        drawDumbbell(rHand, 0);
+        a.drawMuscleLimb(Offset(cx - 9, hip.dy), Offset(cx - 11, floorY - 4), rStart: 8.6, rMid: 7.4, rEnd: 4.4);
+        a.drawMuscleLimb(Offset(cx + 9, hip.dy), Offset(cx + 11, floorY - 4), rStart: 8.6, rMid: 7.4, rEnd: 4.4);
+        a.drawSculptedTorso(hip: hip, shoulder: shoulder, frontView: true, activeTraps: true);
+        a.drawSculptedHead(shoulder, head, radius: 9.0);
+        final lHand = Offset(cx - 20, shoulder.dy + 42);
+        final rHand = Offset(cx + 20, shoulder.dy + 42);
+        a.drawShoulderCap(Offset(cx - 16, shoulder.dy), active: true);
+        a.drawShoulderCap(Offset(cx + 16, shoulder.dy), active: true);
+        a.drawMuscleLimb(Offset(cx - 16, shoulder.dy), lHand, rStart: 6.2, rMid: 5.6, rEnd: 3.6);
+        a.drawMuscleLimb(Offset(cx + 16, shoulder.dy), rHand, rStart: 6.2, rMid: 5.6, rEnd: 3.6);
+        a.drawHexDumbbell(lHand, 0);
+        a.drawHexDumbbell(rHand, 0);
     }
   }
 
