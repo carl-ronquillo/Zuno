@@ -34,8 +34,6 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
   bool _navigated = false;
   bool _sequenceFinished = false;
   bool _holdingForBootstrap = false;
-  bool _canSkip = false;
-  Timer? _skipTimer;
   BootstrapResult? _bootstrapResult;
 
   @override
@@ -65,11 +63,6 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
               ? LaunchTimeline.firstLaunchDuration
               : LaunchTimeline.repeatLaunchDuration);
 
-    if (!reduceMotion) {
-      _skipTimer = Timer(LaunchTimeline.skipUnlockDelay, () {
-        if (mounted) setState(() => _canSkip = true);
-      });
-    }
     unawaited(_controller.forward());
   }
 
@@ -92,15 +85,9 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
     }
   }
 
-  void _onTapSkip() {
-    if (!_canSkip || _navigated || _bootstrapResult == null) return;
-    _finishNavigation(_bootstrapResult!);
-  }
-
   void _finishNavigation(BootstrapResult result) {
     if (_navigated || !mounted) return;
     _navigated = true;
-    _skipTimer?.cancel();
     if (widget.onCompleted != null) {
       widget.onCompleted!();
       return;
@@ -110,7 +97,6 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
 
   @override
   void dispose() {
-    _skipTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -145,18 +131,14 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
 
     return Scaffold(
       backgroundColor: colors.background,
-      body: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _onTapSkip,
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, _) {
-            if (reduceMotion) {
-              return _buildReduceMotion(colors, _controller.value);
-            }
-            return _buildExpandingHeroSequence(colors, _controller.value);
-          },
-        ),
+      body: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          if (reduceMotion) {
+            return _buildReduceMotion(colors, _controller.value);
+          }
+          return _buildExpandingHeroSequence(colors, _controller.value);
+        },
       ),
     );
   }
@@ -377,21 +359,6 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
                 ],
               ),
             ),
-
-            if (_canSkip && expandT < 0.2)
-              Positioned(
-                bottom: ZunoSpacing.s32,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: Text(
-                    'TAP TO SKIP',
-                    style: ZunoTextStyles.labelMono(
-                      colors.textSecondary.withValues(alpha: 0.55),
-                    ),
-                  ),
-                ),
-              ),
           ],
         );
       },

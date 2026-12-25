@@ -45,9 +45,12 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('TAP TO SKIP'), findsNothing);
 
     // Advance past full first-launch sequence (3.8s) and page transition.
-    await tester.pump(const Duration(milliseconds: 4000));
+    await tester.pump(const Duration(milliseconds: 1400));
+    expect(find.text('TAP TO SKIP'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 2600));
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.text('Home'), findsOneWidget);

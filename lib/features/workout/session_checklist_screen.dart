@@ -246,6 +246,84 @@ final class _SessionChecklistScreenState
     return '$m:$s';
   }
 
+  Future<void> _confirmExitWorkout(int completedSetsTotal) async {
+    final colors = ZunoColors.of(context);
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: colors.surface1,
+        shape: RoundedRectangleBorder(
+          borderRadius: ZunoRadius.mdBorder,
+          side: BorderSide(color: colors.line),
+        ),
+        title: Text(
+          'Stop this workout?',
+          style: ZunoTextStyles.headingLarge(colors.text),
+        ),
+        content: Text(
+          completedSetsTotal == 0
+              ? 'You just started this workout. Would you like to stop and go back to Home, or keep lifting?'
+              : 'You have logged $completedSetsTotal ${completedSetsTotal == 1 ? 'set' : 'sets'}. Would you like to keep lifting, finish and save, or stop and discard this workout?',
+          style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+        ),
+        actions: <Widget>[
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              ZunoButton(
+                label: 'Keep Lifting',
+                icon: Icons.fitness_center_rounded,
+                compact: true,
+                onPressed: () => Navigator.pop(ctx, 'keep'),
+              ),
+              if (completedSetsTotal > 0) ...<Widget>[
+                const SizedBox(height: ZunoSpacing.s8),
+                ZunoButton(
+                  label: 'Finish & Save Workout',
+                  icon: Icons.check_circle_rounded,
+                  compact: true,
+                  variant: ZunoButtonVariant.secondary,
+                  onPressed: () => Navigator.pop(ctx, 'finish'),
+                ),
+              ],
+              const SizedBox(height: ZunoSpacing.s8),
+              ZunoButton(
+                label: 'Stop & Discard Workout',
+                compact: true,
+                variant: ZunoButtonVariant.text,
+                onPressed: () => Navigator.pop(ctx, 'discard'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (!mounted || choice == null || choice == 'keep') return;
+    if (choice == 'finish') {
+      await ref.read(restTimerProvider.notifier).skip();
+      await ref
+          .read(sessionRepositoryProvider)
+          .finishSession(sessionId: widget.sessionId);
+      if (mounted) {
+        context.go('/workout/${widget.sessionId}/summary');
+      }
+      return;
+    }
+    if (choice == 'discard') {
+      await ref.read(restTimerProvider.notifier).skip();
+      await ref
+          .read(sessionRepositoryProvider)
+          .discardSession(widget.sessionId);
+      if (mounted) {
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go('/today');
+        }
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = ZunoColors.of(context);
@@ -276,13 +354,25 @@ final class _SessionChecklistScreenState
     final now = DateTime.now();
     final remSec = timerState.remainingSeconds(now);
 
-    return Scaffold(
-      backgroundColor: colors.background,
-      appBar: AppBar(
-        title: Text(
-          _session?.title ?? 'Workout',
-          style: ZunoTextStyles.headingLarge(colors.text),
-        ),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          unawaited(_confirmExitWorkout(completedSetsTotal));
+        }
+      },
+      child: Scaffold(
+        backgroundColor: colors.background,
+        appBar: AppBar(
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back_rounded, color: colors.text),
+            tooltip: 'Leave workout',
+            onPressed: () => _confirmExitWorkout(completedSetsTotal),
+          ),
+          title: Text(
+            _session?.title ?? 'Workout',
+            style: ZunoTextStyles.headingLarge(colors.text),
+          ),
         actions: <Widget>[
           Padding(
             padding: const EdgeInsets.only(right: ZunoSpacing.s12),
@@ -702,6 +792,7 @@ final class _SessionChecklistScreenState
             ),
           ),
         ],
+      ),
       ),
     );
   }

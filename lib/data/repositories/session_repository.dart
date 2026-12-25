@@ -340,6 +340,27 @@ final class SessionRepository {
     );
   }
 
+  Future<void> discardSession(String sessionId) async {
+    final now = DateTime.now();
+    await (db.update(
+      db.workoutSessionsTable,
+    )..where((t) => t.id.equals(sessionId))).write(
+      WorkoutSessionsTableCompanion(
+        status: const Value('discarded'),
+        deletedAt: Value(now),
+        updatedAt: Value(now),
+      ),
+    );
+    await (db.update(
+      db.sessionExercisesTable,
+    )..where((t) => t.sessionId.equals(sessionId))).write(
+      SessionExercisesTableCompanion(
+        deletedAt: Value(now),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+
   Future<WorkoutSessionsTableData> finishSession({
     required String sessionId,
     int? treadmillMinutes,
