@@ -1,5 +1,6 @@
-/// Maps every one of Zuno's 150 exercises to its realistic 3D studio scene
-/// frames (`assets/exercises/<scene>_f0..f4.jpg`) and high-resolution icon.
+/// Maps every one of Zuno's 150 exercises to its realistic 3D studio
+/// Start/Peak renders (`assets/exercises/<scene>_start.jpg`, `_peak.jpg`)
+/// and high-resolution icon (`assets/exercises/<scene>_icon.jpg`).
 library;
 
 const List<String> kAllExerciseSceneKeys = <String>[
@@ -28,13 +29,6 @@ const List<String> kAllExerciseSceneKeys = <String>[
   'calf_raise',
   'core_crunch',
 ];
-
-/// High-resolution bespoke Nano Banana studio renders used directly as primary
-/// icons for flagship machines.
-const Map<String, String> _nanoBananaIconOverrides = <String, String>{
-  'chest_supported_tbar': 'assets/exercises/chest_supported_tbar_icon.jpg',
-  'seated_cable_row': 'assets/exercises/seated_cable_row_icon.jpg',
-};
 
 /// Resolves the exact 3D studio scene key for any exercise slug / equipment /
 /// primary muscle combination.
@@ -257,14 +251,11 @@ String resolveExerciseIconAsset({
     equipment: equipment,
     primaryMuscle: primaryMuscle,
   );
-  final nano = _nanoBananaIconOverrides[key];
-  if (nano != null) return nano;
-  // Frame 5 (clean contraction angle) makes the sharpest 3D exercise thumbnail!
-  return 'assets/exercises/${key}_f5.jpg';
+  return 'assets/exercises/${key}_icon.jpg';
 }
 
-/// All 7 smooth 3D studio animation frames (`f0..f6`) from full stretch to peak
-/// squeeze for the realistic 3D exercise demo player.
+/// Matched 2-pose (`Start` and `Peak`) 3D studio renders for the clean
+/// pose-to-pose form demonstration player.
 List<String> resolveExerciseDemoFrames({
   required String slug,
   required String equipment,
@@ -275,11 +266,112 @@ List<String> resolveExerciseDemoFrames({
     equipment: equipment,
     primaryMuscle: primaryMuscle,
   );
-  return List<String>.generate(
-    7,
-    (i) => 'assets/exercises/${key}_f$i.jpg',
-    growable: false,
-  );
+  return <String>[
+    'assets/exercises/${key}_start.jpg',
+    'assets/exercises/${key}_peak.jpg',
+  ];
+}
+
+/// Concrete plain-English Start and Peak form cues for every 3D scene.
+({String startTip, String peakTip}) exerciseSceneFormTips(String sceneKey) {
+  return switch (sceneKey) {
+    'chest_supported_tbar' => (
+      startTip: 'Keep your chest flat on the pad and reach arms straight down.',
+      peakTip: 'Drive elbows back and squeeze your upper back at the top.',
+    ),
+    'seated_cable_row' => (
+      startTip: 'Sit tall with arms extended forward and shoulders stretched.',
+      peakTip: 'Pull the handle to your lower ribs and pinch shoulder blades.',
+    ),
+    'bench_press' => (
+      startTip: 'Lower the bar under control to mid-chest with elbows tucked.',
+      peakTip: 'Press straight up strong until arms lock out over shoulders.',
+    ),
+    'incline_db_press' => (
+      startTip: 'Lower the dumbbells slowly to upper chest with a deep stretch.',
+      peakTip: 'Press both dumbbells up and slightly inward over upper chest.',
+    ),
+    'pec_deck' => (
+      startTip: 'Keep a slight bend in elbows and let arms open for a chest stretch.',
+      peakTip: 'Bring the handles together in front of your chest and squeeze.',
+    ),
+    'cable_fly' => (
+      startTip: 'Step forward with chest tall and feel a smooth stretch across pecs.',
+      peakTip: 'Sweep the handles together in front of your chest and hold briefly.',
+    ),
+    'lat_pulldown' => (
+      startTip: 'Reach all the way up to stretch your lats while staying seated.',
+      peakTip: 'Pull the bar down to your upper chest by driving elbows down.',
+    ),
+    'landmine_tbar' => (
+      startTip: 'Hinge at the hips with a flat back and let arms hang straight.',
+      peakTip: 'Row the handle tight into your stomach and squeeze your mid-back.',
+    ),
+    'barbell_row' => (
+      startTip: 'Brace your core with a flat back and let the bar hang at knee height.',
+      peakTip: 'Pull the bar toward your lower ribs while keeping hips still.',
+    ),
+    'shoulder_press' => (
+      startTip: 'Start with dumbbells at ear level and wrists stacked over elbows.',
+      peakTip: 'Press smoothly overhead until arms straighten without shrugging.',
+    ),
+    'lateral_raise' => (
+      startTip: 'Stand tall with dumbbells at your sides and a soft bend in elbows.',
+      peakTip: 'Raise arms out to shoulder height leading gently with your elbows.',
+    ),
+    'bicep_curl' => (
+      startTip: 'Keep elbows tucked at your sides and lower the bar all the way down.',
+      peakTip: 'Curl up smoothly and squeeze your biceps without swinging your back.',
+    ),
+    'preacher_curl' => (
+      startTip: 'Rest upper arms flat on the pad and lower under full control.',
+      peakTip: 'Curl the EZ bar up smoothly while keeping triceps glued to the pad.',
+    ),
+    'tricep_pushdown' => (
+      startTip: 'Pin elbows tight to your ribs and start with forearms level.',
+      peakTip: 'Push down to full lockout and pull the rope ends slightly apart.',
+    ),
+    'barbell_squat' => (
+      startTip: 'Brace your core tall with the bar locked across your upper back.',
+      peakTip: 'Sit hips back and down until thighs reach parallel, knees tracking toes.',
+    ),
+    'leg_press' => (
+      startTip: 'Lower the sled smoothly until knees bend cleanly without lifting hips.',
+      peakTip: 'Drive through your full foot to press the sled up without locking knees hard.',
+    ),
+    'leg_extension' => (
+      startTip: 'Grip the side handles tightly and start with knees bent under control.',
+      peakTip: 'Extend legs smoothly to the top and squeeze your quads for a beat.',
+    ),
+    'leg_curl' => (
+      startTip: 'Keep hips pressed flat into the pad with legs nearly straight.',
+      peakTip: 'Curl the roller smoothly toward your glutes and squeeze hamstrings.',
+    ),
+    'rdl_deadlift' => (
+      startTip: 'Stand tall holding the bar close to your thighs with shoulders set.',
+      peakTip: 'Push hips straight back with a flat back until hamstrings feel a deep stretch.',
+    ),
+    'hip_thrust' => (
+      startTip: 'Rest upper back on the bench and lower hips smoothly under control.',
+      peakTip: 'Drive through your heels to lift hips level and squeeze glutes hard.',
+    ),
+    'pullup_dip' => (
+      startTip: 'Start from a full controlled hang with shoulders pulled down gently.',
+      peakTip: 'Pull your chest up toward the bar by driving elbows down to your sides.',
+    ),
+    'lunge_split' => (
+      startTip: 'Stand tall with rear foot resting on the bench and core braced.',
+      peakTip: 'Drop your back knee down smoothly until front thigh is parallel.',
+    ),
+    'calf_raise' => (
+      startTip: 'Let heels sink slowly below the block for a deep calf stretch.',
+      peakTip: 'Push high onto the balls of your feet and pause at the top.',
+    ),
+    _ => (
+      startTip: 'Kneel tall holding the rope by your ears with hips locked in place.',
+      peakTip: 'Curl your ribs down toward your pelvis to squeeze your abs hard.',
+    ),
+  };
 }
 
 /// Friendly plain-English equipment label shown on the 3D form player.

@@ -370,7 +370,28 @@ void main() {
       }
     });
 
-    test('all 150 exercises resolve to valid realistic 3D scenes and Nano Banana icons', () {
+    test('SessionRepository.discardSession soft-deletes abandoned workouts cleanly', () async {
+      final db = ZunoDatabase.inMemory();
+      addTearDown(db.close);
+      final wRepo = WorkoutRepository(db: db, userId: 'test-user');
+      final sRepo = SessionRepository(
+        db: db,
+        userId: 'test-user',
+        workoutRepo: wRepo,
+      );
+
+      final sessionId = await sRepo.startEmptySession(title: 'Abandoned Lift');
+      expect(await sRepo.getSession(sessionId), isNotNull);
+
+      await sRepo.discardSession(sessionId);
+      final discarded = await sRepo.getSession(sessionId);
+      expect(discarded, isNotNull);
+      expect(discarded!.status, 'discarded');
+      expect(discarded.deletedAt, isNotNull);
+      expect(await sRepo.listCompletedSessions(), isEmpty);
+    });
+
+    test('all 150 exercises resolve to existing 2-pose Start/Peak renders, icons, and full tips', () {
       expect(
         resolveExerciseIconAsset(
           slug: 'chest-supported-row',
@@ -381,20 +402,42 @@ void main() {
       );
       expect(
         resolveExerciseIconAsset(
-          slug: 'seated-cable-row',
-          equipment: 'cable',
-          primaryMuscle: 'back',
+          slug: 'incline-dumbbell-press',
+          equipment: 'dumbbell',
+          primaryMuscle: 'chest',
         ),
-        'assets/exercises/seated_cable_row_icon.jpg',
+        'assets/exercises/incline_db_press_icon.jpg',
       );
       final frames = resolveExerciseDemoFrames(
         slug: 'chest-supported-row',
         equipment: 'machine',
         primaryMuscle: 'back',
       );
-      expect(frames, hasLength(7));
-      expect(frames.first, 'assets/exercises/chest_supported_tbar_f0.jpg');
-      expect(frames.last, 'assets/exercises/chest_supported_tbar_f6.jpg');
+      expect(frames, hasLength(2));
+      expect(frames.first, 'assets/exercises/chest_supported_tbar_start.jpg');
+      expect(frames.last, 'assets/exercises/chest_supported_tbar_peak.jpg');
+
+      // Verify all 72 studio assets exist on disk and every scene has Start & Peak form tips.
+      for (final sceneKey in kAllExerciseSceneKeys) {
+        expect(
+          File('assets/exercises/${sceneKey}_start.jpg').existsSync(),
+          isTrue,
+          reason: 'Missing ${sceneKey}_start.jpg',
+        );
+        expect(
+          File('assets/exercises/${sceneKey}_peak.jpg').existsSync(),
+          isTrue,
+          reason: 'Missing ${sceneKey}_peak.jpg',
+        );
+        expect(
+          File('assets/exercises/${sceneKey}_icon.jpg').existsSync(),
+          isTrue,
+          reason: 'Missing ${sceneKey}_icon.jpg',
+        );
+        final tips = exerciseSceneFormTips(sceneKey);
+        expect(tips.startTip, isNotEmpty);
+        expect(tips.peakTip, isNotEmpty);
+      }
 
       final raw = File('assets/seed/exercises.json').readAsStringSync();
       final list = (jsonDecode(raw) as List<Object?>).cast<Map<String, Object?>>();
@@ -470,14 +513,19 @@ void main() {
 
         final fieldFinder = find.byType(TextField);
         expect(fieldFinder, findsOneWidget);
+        final initialKey = tester.widget<TextField>(fieldFinder).key;
 
-        // Type "hi" then delete it completely
+        // Type "hi" then delete it via keyboard backspace (without tapping X)
         await tester.tap(fieldFinder);
         await tester.pump();
         await tester.enterText(fieldFinder, 'hi');
         await tester.pump();
         await tester.enterText(fieldFinder, '');
         await tester.pump();
+
+        // Deleting to empty must rotate the TextField key to restart Android IME!
+        final resetKey = tester.widget<TextField>(fieldFinder).key;
+        expect(resetKey, isNot(equals(initialKey)));
 
         // Simulate unfocusing & tapping back into the chatbox, then typing new text
         FocusManager.instance.primaryFocus?.unfocus();

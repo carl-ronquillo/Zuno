@@ -1,20 +1,15 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuno/core/motion/zuno_motion.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 import 'package:zuno/core/widgets/exercise_3d_assets.dart';
-import 'package:zuno/core/widgets/exercise_demo_painters.dart';
 
-/// Realistic 3D studio exercise demonstration player showing a sculpted 3D
-/// anatomical model performing the exact movement on accurate commercial gym
-/// equipment (plate-loaded T-bar row, cable towers, flat/incline benches,
-/// pec deck, squat rack, leg press sled, leg curl/extension, etc.).
-///
-/// Smoothly crossfades 5 rendered 3D studio phases (`f0..f4`) along a realistic
-/// tempo curve with Play/Pause, 0.5x Slow-Mo, and plain-English movement cues.
+/// High-resolution 2-pose (`Start` <-> `Peak`) 3D studio exercise demonstration
+/// player. Smoothly holds and crossfades matched studio renders without uncanny
+/// limb morphing, includes interactive `Start` / `Peak` pose buttons, and
+/// displays the full unclipped coaching tip directly beneath the studio frame.
 final class ExerciseDemoAnimator extends ConsumerStatefulWidget {
   const ExerciseDemoAnimator({
     super.key,
@@ -42,36 +37,11 @@ final class _ExerciseDemoAnimatorState
   late final AnimationController _controller;
   bool _paused = false;
   bool _slowMo = false;
+  int? _pinnedPose; // null = auto loop, 0 = Start, 1 = Peak
   String? _precachedKey;
 
-  static const Duration _normalDuration = Duration(milliseconds: 4400);
-  static const Duration _slowDuration = Duration(milliseconds: 7200);
-
-  /// Stable, calm 2-stage movement cue so text stays readable for ~2.2s+
-  /// instead of flashing by too quickly.
-  String _readableCueForScene(double t, String sceneKey) {
-    const pullScenes = <String>{
-      'chest_supported_tbar',
-      'seated_cable_row',
-      'lat_pulldown',
-      'landmine_tbar',
-      'barbell_row',
-      'bicep_curl',
-      'preacher_curl',
-      'leg_curl',
-      'pullup_dip',
-      'core_crunch',
-    };
-    final isPull = pullScenes.contains(sceneKey);
-    if (t < 0.50) {
-      return isPull
-          ? 'Lower slowly to a full stretch'
-          : 'Control the weight down smoothly';
-    }
-    return isPull
-        ? 'Pull smoothly and squeeze at the top'
-        : 'Drive up strong and squeeze at the top';
-  }
+  static const Duration _normalDuration = Duration(milliseconds: 5200);
+  static const Duration _slowDuration = Duration(milliseconds: 8400);
 
   @override
   void initState() {
@@ -92,6 +62,7 @@ final class _ExerciseDemoAnimatorState
     if (oldWidget.slug != widget.slug ||
         oldWidget.equipment != widget.equipment ||
         oldWidget.primaryMuscle != widget.primaryMuscle) {
+      _pinnedPose = null;
       _precacheCurrentFrames();
     }
   }
@@ -111,27 +82,45 @@ final class _ExerciseDemoAnimatorState
     );
     for (final path in frames) {
       unawaited(
-        precacheImage(
-          AssetImage(path),
-          context,
-          onError: (_, _) {},
-        ),
+        precacheImage(AssetImage(path), context, onError: (_, _) {}),
       );
     }
   }
 
   void _syncRunning() {
     final reduce = ZunoMotion.reduceMotionOf(context);
-    if (reduce || _paused) {
+    if (reduce || _paused || _pinnedPose != null) {
       _controller.stop();
-      if (reduce) _controller.value = 0.72;
+      if (reduce && _pinnedPose == null) {
+        _controller.value = 0.70;
+      }
     } else if (!_controller.isAnimating) {
       _controller.repeat();
     }
   }
 
   void _togglePause() {
-    setState(() => _paused = !_paused);
+    setState(() {
+      if (_pinnedPose != null) {
+        _pinnedPose = null;
+        _paused = false;
+      } else {
+        _paused = !_paused;
+      }
+    });
+    _syncRunning();
+  }
+
+  void _pinPose(int poseIndex) {
+    setState(() {
+      if (_pinnedPose == poseIndex) {
+        _pinnedPose = null;
+        _paused = false;
+      } else {
+        _pinnedPose = poseIndex;
+        _paused = true;
+      }
+    });
     _syncRunning();
   }
 
@@ -139,11 +128,22 @@ final class _ExerciseDemoAnimatorState
     setState(() => _slowMo = !_slowMo);
     final pos = _controller.value;
     _controller.duration = _slowMo ? _slowDuration : _normalDuration;
-    if (!_paused && !ZunoMotion.reduceMotionOf(context)) {
+    if (!_paused && _pinnedPose == null && !ZunoMotion.reduceMotionOf(context)) {
       _controller
         ..value = pos
         ..repeat();
     }
+  }
+
+  /// Calm hold-transition-hold blend factor (`0.0` = Start, `1.0` = Peak).
+  double _peakBlend(double t) {
+    if (_pinnedPose != null) return _pinnedPose == 1 ? 1.0 : 0.0;
+    if (t < 0.38) return 0.0;
+    if (t < 0.52) {
+      return Curves.easeInOutCubic.transform((t - 0.38) / 0.14);
+    }
+    if (t < 0.88) return 1.0;
+    return 1.0 - Curves.easeInOutCubic.transform((t - 0.88) / 0.12);
   }
 
   @override
@@ -165,242 +165,335 @@ final class _ExerciseDemoAnimatorState
       equipment: widget.equipment,
       primaryMuscle: widget.primaryMuscle,
     );
+    final startFrame = frames.first;
+    final peakFrame = frames.length > 1 ? frames[1] : frames.first;
     final equipmentLabel = exerciseSceneEquipmentLabel(sceneKey);
+    final tips = exerciseSceneFormTips(sceneKey);
 
     return ClipRRect(
       borderRadius: ZunoRadius.mdBorder,
       child: Container(
-        height: widget.height,
         width: double.infinity,
         decoration: BoxDecoration(
           color: const Color(0xFF14171F),
           borderRadius: ZunoRadius.mdBorder,
           border: Border.all(color: colors.line),
         ),
-        child: Stack(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            // Subtle dark studio radial lighting backdrop
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: Alignment(0.0, -0.15),
-                    radius: 0.95,
-                    colors: <Color>[Color(0xFF222836), Color(0xFF10131A)],
-                  ),
-                ),
-              ),
-            ),
-
-            // Smooth crossfading realistic 3D studio frames
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _togglePause,
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  builder: (context, _) {
-                    final p = biomechanicalProgress(_controller.value)
-                        .clamp(0.0, 1.0);
-                    final scaled = p * (frames.length - 1);
-                    final baseIdx = scaled.floor().clamp(0, frames.length - 1);
-                    final nextIdx = math.min(frames.length - 1, baseIdx + 1);
-                    final blend = (scaled - baseIdx).clamp(0.0, 1.0);
-
-                    return Stack(
-                      fit: StackFit.expand,
-                      children: <Widget>[
-                        Image.asset(
-                          frames[baseIdx],
-                          fit: BoxFit.contain,
-                          gaplessPlayback: true,
-                          filterQuality: FilterQuality.medium,
-                          errorBuilder: (_, _, _) => Center(
-                            child: Text(
-                              equipmentLabel,
-                              style: ZunoTextStyles.bodyMedium(
-                                Colors.white70,
-                              ),
-                            ),
-                          ),
+            // 3D Studio Pose-to-Pose Viewport
+            SizedBox(
+              height: widget.height,
+              width: double.infinity,
+              child: Stack(
+                children: <Widget>[
+                  const Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: Alignment(0.0, -0.15),
+                          radius: 0.95,
+                          colors: <Color>[Color(0xFF222836), Color(0xFF10131A)],
                         ),
-                        if (nextIdx != baseIdx && blend > 0.02)
-                          Opacity(
-                            opacity: blend,
-                            child: Image.asset(
-                              frames[nextIdx],
-                              fit: BoxFit.contain,
-                              gaplessPlayback: true,
-                              filterQuality: FilterQuality.medium,
-                              errorBuilder: (_, _, _) =>
-                                  const SizedBox.shrink(),
-                            ),
-                          ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ),
-
-            // Top-left equipment pill
-            if (!widget.compact)
-              Positioned(
-                left: 10,
-                top: 8,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0E1118).withValues(alpha: 0.84),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.14),
+                      ),
                     ),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Icon(
-                        Icons.view_in_ar_rounded,
-                        size: 13,
-                        color: colors.accent,
+                  Positioned.fill(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _togglePause,
+                      child: AnimatedBuilder(
+                        animation: _controller,
+                        builder: (context, _) {
+                          final blend = _peakBlend(_controller.value)
+                              .clamp(0.0, 1.0);
+                          final subtleScale = 1.0 + blend * 0.014;
+                          return Transform.scale(
+                            scale: subtleScale,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: <Widget>[
+                                Image.asset(
+                                  startFrame,
+                                  fit: BoxFit.contain,
+                                  gaplessPlayback: true,
+                                  filterQuality: FilterQuality.medium,
+                                  errorBuilder: (_, _, _) => Center(
+                                    child: Text(
+                                      equipmentLabel,
+                                      style: ZunoTextStyles.bodyMedium(
+                                        Colors.white70,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                if (blend > 0.01)
+                                  Opacity(
+                                    opacity: blend,
+                                    child: Image.asset(
+                                      peakFrame,
+                                      fit: BoxFit.contain,
+                                      gaplessPlayback: true,
+                                      filterQuality: FilterQuality.medium,
+                                      errorBuilder: (_, _, _) =>
+                                          const SizedBox.shrink(),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
-                      const SizedBox(width: 5),
-                      Text(
-                        equipmentLabel,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-
-            // Bottom-left calm, readable coaching cue badge (smooth crossfade)
-            Positioned(
-              left: 10,
-              bottom: 8,
-              right: widget.compact ? 10 : 76,
-              child: AnimatedBuilder(
-                animation: _controller,
-                builder: (context, _) {
-                  final label = _paused
-                      ? 'Paused (tap to play)'
-                      : _readableCueForScene(_controller.value, sceneKey);
-                  return Align(
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF0E1118).withValues(alpha: 0.90),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.16),
+                  if (!widget.compact)
+                    Positioned(
+                      left: 10,
+                      top: 8,
+                      child: _OverlayPill(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(
+                              Icons.view_in_ar_rounded,
+                              size: 13,
+                              color: colors.accent,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              equipmentLabel,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
+                    ),
+                  if (!widget.compact)
+                    Positioned(
+                      right: 8,
+                      top: 8,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: _paused ? Colors.white54 : colors.accent,
-                              shape: BoxShape.circle,
-                            ),
+                          _MiniOverlayBtn(
+                            label: _slowMo ? '0.5x' : '1x',
+                            active: _slowMo,
+                            onTap: _toggleSlowMo,
                           ),
                           const SizedBox(width: 6),
-                          Flexible(
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 260),
-                              child: Text(
-                                label,
-                                key: ValueKey<String>(label),
-                                maxLines: 1,
-                                overflow: TextOverflow.fade,
-                                softWrap: false,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
+                          _MiniOverlayBtn(
+                            icon: _paused
+                                ? Icons.play_arrow_rounded
+                                : Icons.pause_rounded,
+                            active: false,
+                            onTap: _togglePause,
                           ),
                         ],
                       ),
                     ),
-                  );
-                },
+                  if (!widget.compact)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 8,
+                      child: Center(
+                        child: AnimatedBuilder(
+                          animation: _controller,
+                          builder: (context, _) {
+                            final isPeak = _peakBlend(_controller.value) >= 0.5;
+                            return _PoseSwitcher(
+                              isPeak: isPeak,
+                              accent: colors.accent,
+                              onSelectStart: () => _pinPose(0),
+                              onSelectPeak: () => _pinPose(1),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
 
-            // Bottom-right sleek live rep contraction bar
-            if (!widget.compact)
-              Positioned(
-                right: 10,
-                bottom: 12,
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  builder: (context, _) {
-                    final p = biomechanicalProgress(_controller.value)
-                        .clamp(0.0, 1.0);
-                    return Container(
-                      width: 54,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      alignment: Alignment.centerLeft,
-                      child: FractionallySizedBox(
-                        widthFactor: 0.15 + p * 0.85,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: colors.accent,
-                            borderRadius: BorderRadius.circular(4),
+            // Full-width readable form coaching tip bar (zero text clipping!)
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) {
+                final isPeak = _peakBlend(_controller.value) >= 0.5;
+                final badgeText = isPeak ? 'PEAK' : 'START';
+                final tipText = isPeak ? tips.peakTip : tips.startTip;
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.surface2,
+                    border: Border(top: BorderSide(color: colors.line)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Container(
+                        margin: const EdgeInsets.only(top: 1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isPeak ? colors.accent : colors.surface1,
+                          borderRadius: BorderRadius.circular(6),
+                          border: isPeak
+                              ? null
+                              : Border.all(color: colors.line),
+                        ),
+                        child: Text(
+                          badgeText,
+                          style: TextStyle(
+                            color: isPeak ? Colors.white : colors.textSecondary,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.6,
                           ),
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
-
-            // Top-right 0.5x Slow-Mo + Play/Pause controls
-            if (!widget.compact)
-              Positioned(
-                right: 8,
-                top: 8,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    _MiniOverlayBtn(
-                      label: _slowMo ? '0.5x' : '1x',
-                      active: _slowMo,
-                      onTap: _toggleSlowMo,
-                    ),
-                    const SizedBox(width: 6),
-                    _MiniOverlayBtn(
-                      icon: _paused
-                          ? Icons.play_arrow_rounded
-                          : Icons.pause_rounded,
-                      active: false,
-                      onTap: _togglePause,
-                    ),
-                  ],
-                ),
-              ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          layoutBuilder: (currentChild, previousChildren) =>
+                              Stack(
+                            alignment: Alignment.centerLeft,
+                            children: <Widget>[
+                              ...previousChildren,
+                              ?currentChild,
+                            ],
+                          ),
+                          child: Text(
+                            tipText,
+                            key: ValueKey<String>(tipText),
+                            softWrap: true,
+                            style: ZunoTextStyles.bodyMedium(colors.text)
+                                .copyWith(
+                              fontSize: 12.5,
+                              height: 1.35,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+final class _OverlayPill extends StatelessWidget {
+  const _OverlayPill({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0E1118).withValues(alpha: 0.84),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+      ),
+      child: child,
+    );
+  }
+}
+
+final class _PoseSwitcher extends StatelessWidget {
+  const _PoseSwitcher({
+    required this.isPeak,
+    required this.accent,
+    required this.onSelectStart,
+    required this.onSelectPeak,
+  });
+
+  final bool isPeak;
+  final Color accent;
+  final VoidCallback onSelectStart;
+  final VoidCallback onSelectPeak;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0E1118).withValues(alpha: 0.88),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          _PoseChip(
+            label: 'Start',
+            active: !isPeak,
+            accent: accent,
+            onTap: onSelectStart,
+          ),
+          const SizedBox(width: 4),
+          _PoseChip(
+            label: 'Peak',
+            active: isPeak,
+            accent: accent,
+            onTap: onSelectPeak,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+final class _PoseChip extends StatelessWidget {
+  const _PoseChip({
+    required this.label,
+    required this.active,
+    required this.accent,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: active ? accent : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: active ? Colors.white : Colors.white70,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );
@@ -442,11 +535,7 @@ final class _MiniOverlayBtn extends StatelessWidget {
         ),
         alignment: Alignment.center,
         child: icon != null
-            ? Icon(
-                icon,
-                size: 16,
-                color: Colors.white,
-              )
+            ? Icon(icon, size: 16, color: Colors.white)
             : Text(
                 label ?? '',
                 style: const TextStyle(
