@@ -29,10 +29,12 @@ final class CoachChatPanel extends ConsumerStatefulWidget {
 
 final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
   TextEditingController _inputCtrl = TextEditingController();
-  final FocusNode _inputFocusNode = FocusNode();
+  FocusNode _inputFocusNode = FocusNode();
   final _scrollCtrl = ScrollController();
   int _inputGen = 0;
   bool _hasInputText = false;
+  String _prevInputText = '';
+  bool _restartingInput = false;
   String? _threadId;
   List<ChatMessagesTableData> _messages = const <ChatMessagesTableData>[];
   bool _sending = false;
@@ -78,6 +80,8 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
     _inputCtrl.removeListener(_onInputChanged);
     _inputCtrl.dispose();
     _scrollCtrl.dispose();
+    // Flush Android IME client state when closing the chat drawer/screen.
+    unawaited(SystemChannels.textInput.invokeMethod<void>('TextInput.clearClient'));
     super.dispose();
   }
 
@@ -86,6 +90,7 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
   }
 
   void _onInputFocusChanged() {
+    if (_restartingInput) return;
     // When tapping back into an empty chatbox on Android, force-clear any
     // lingering IME composing buffer so previously deleted words like "hi"
     // can NEVER get prepended onto the next message.
@@ -99,9 +104,22 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
   }
 
   void _onInputChanged() {
+    if (_restartingInput) return;
     final text = _inputCtrl.text;
-    // If user backspaced everything to empty while Android Gboard still holds
-    // a composing range, clear the composing range immediately.
+    final wasNonEmpty = _prevInputText.isNotEmpty;
+    _prevInputText = text;
+
+    // Android keyboards (Samsung Keyboard / Gboard) keep deleted text like "hi"
+    // in their native InputConnection cache even after Backspacing to empty.
+    // Automatically restarting the TextField + FocusNode the instant the field
+    // hits empty triggers InputMethodManager.restartInput() cleanly (identical
+    // to tapping the clear button) so deleted words NEVER repeat on refocus!
+    if (wasNonEmpty && text.isEmpty) {
+      final keepFocus = _inputFocusNode.hasFocus;
+      _restartInputConnection(keepFocus: keepFocus);
+      return;
+    }
+
     if (text.isEmpty && _inputCtrl.value.composing != TextRange.empty) {
       _inputCtrl.value = const TextEditingValue(
         text: '',
@@ -113,6 +131,37 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
     if (nextHasText != _hasInputText && mounted) {
       setState(() => _hasInputText = nextHasText);
     }
+  }
+
+  void _restartInputConnection({required bool keepFocus}) {
+    if (!mounted) return;
+    _restartingInput = true;
+    final oldCtrl = _inputCtrl;
+    final oldNode = _inputFocusNode;
+    oldCtrl.removeListener(_onInputChanged);
+    oldNode.removeListener(_onInputFocusChanged);
+
+    final nextCtrl = TextEditingController();
+    final nextNode = FocusNode();
+    nextCtrl.addListener(_onInputChanged);
+    nextNode.addListener(_onInputFocusChanged);
+
+    setState(() {
+      _inputCtrl = nextCtrl;
+      _inputFocusNode = nextNode;
+      _hasInputText = false;
+      _prevInputText = '';
+      _inputGen++;
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      oldCtrl.dispose();
+      oldNode.dispose();
+      _restartingInput = false;
+      if (mounted && keepFocus) {
+        _inputFocusNode.requestFocus();
+      }
+    });
   }
 
   Future<void> _load() async {
@@ -140,32 +189,18 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
     });
   }
 
-  void _resetInputController() {
-    final old = _inputCtrl;
-    old.removeListener(_onInputChanged);
-    _inputCtrl = TextEditingController();
-    _attachInputListeners(_inputCtrl);
-    _hasInputText = false;
-    _inputGen++;
-    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
-  }
-
   void _clearDraft() {
     unawaited(HapticFeedback.selectionClick());
-    setState(() {
-      _resetInputController();
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _inputFocusNode.requestFocus();
-    });
+    _restartInputConnection(keepFocus: true);
   }
 
   Future<void> _send(String rawText) async {
     final text = rawText.trim();
     if (text.isEmpty || _sending || _threadId == null) return;
     _inputFocusNode.unfocus();
+    unawaited(SystemChannels.textInput.invokeMethod<void>('TextInput.clearClient'));
+    _restartInputConnection(keepFocus: false);
     setState(() {
-      _resetInputController();
       _sending = true;
       _justReplied = false;
     });
@@ -386,6 +421,8 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
                     autocorrect: false,
                     enableSuggestions: false,
                     enableIMEPersonalizedLearning: false,
+                    smartDashesType: SmartDashesType.disabled,
+                    smartQuotesType: SmartQuotesType.disabled,
                     spellCheckConfiguration:
                         const SpellCheckConfiguration.disabled(),
                     textCapitalization: TextCapitalization.sentences,
