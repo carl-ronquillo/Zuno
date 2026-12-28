@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,10 +6,12 @@ import 'package:zuno/core/motion/zuno_motion.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 import 'package:zuno/core/widgets/exercise_3d_assets.dart';
 
-/// High-resolution 2-pose (`Start` <-> `Peak`) 3D studio exercise demonstration
-/// player. Smoothly holds and crossfades matched studio renders without uncanny
-/// limb morphing, includes interactive `Start` / `Peak` pose buttons, and
-/// displays the full unclipped coaching tip directly beneath the studio frame.
+/// Smooth continuous 3D exercise animation player powered by unified 12-frame
+/// (`4x3`) studio sprite sheets rendered from Zuno's rigged anatomical athlete.
+///
+/// Plays a continuous biomechanical rep loop (concentric -> brief peak hold ->
+/// controlled eccentric) with sub-frame blending for buttery 60fps motion,
+/// Play/Pause, 0.5x Slow-Mo, and a full-width unclipped coaching tip bar.
 final class ExerciseDemoAnimator extends ConsumerStatefulWidget {
   const ExerciseDemoAnimator({
     super.key,
@@ -34,14 +36,20 @@ final class ExerciseDemoAnimator extends ConsumerStatefulWidget {
 final class _ExerciseDemoAnimatorState
     extends ConsumerState<ExerciseDemoAnimator>
     with SingleTickerProviderStateMixin {
+  static const int _cols = 4;
+  static const int _rows = 3;
+  static const int _totalFrames = 12;
+  static const Duration _normalDuration = Duration(milliseconds: 3000);
+  static const Duration _slowDuration = Duration(milliseconds: 5200);
+
   late final AnimationController _controller;
   bool _paused = false;
   bool _slowMo = false;
-  int? _pinnedPose; // null = auto loop, 0 = Start, 1 = Peak
-  String? _precachedKey;
 
-  static const Duration _normalDuration = Duration(milliseconds: 5200);
-  static const Duration _slowDuration = Duration(milliseconds: 8400);
+  String? _loadedSheetPath;
+  ImageStream? _imageStream;
+  ImageStreamListener? _imageListener;
+  ui.Image? _sheetImage;
 
   @override
   void initState() {
@@ -53,7 +61,7 @@ final class _ExerciseDemoAnimatorState
   void didChangeDependencies() {
     super.didChangeDependencies();
     _syncRunning();
-    _precacheCurrentFrames();
+    _loadSpriteSheet();
   }
 
   @override
@@ -62,65 +70,56 @@ final class _ExerciseDemoAnimatorState
     if (oldWidget.slug != widget.slug ||
         oldWidget.equipment != widget.equipment ||
         oldWidget.primaryMuscle != widget.primaryMuscle) {
-      _pinnedPose = null;
-      _precacheCurrentFrames();
+      _loadSpriteSheet();
     }
   }
 
-  void _precacheCurrentFrames() {
-    final key = resolveExerciseSceneKey(
-      slug: widget.slug,
-      equipment: widget.equipment,
-      primaryMuscle: widget.primaryMuscle,
-    );
-    if (_precachedKey == key) return;
-    _precachedKey = key;
-    final frames = resolveExerciseDemoFrames(
-      slug: widget.slug,
-      equipment: widget.equipment,
-      primaryMuscle: widget.primaryMuscle,
-    );
-    for (final path in frames) {
-      unawaited(
-        precacheImage(AssetImage(path), context, onError: (_, _) {}),
-      );
+  void _detachStream() {
+    final s = _imageStream;
+    final l = _imageListener;
+    if (s != null && l != null) {
+      s.removeListener(l);
     }
+    _imageStream = null;
+    _imageListener = null;
+  }
+
+  void _loadSpriteSheet() {
+    final path = resolveExerciseDemoSheetAsset(
+      slug: widget.slug,
+      equipment: widget.equipment,
+      primaryMuscle: widget.primaryMuscle,
+    );
+    if (_loadedSheetPath == path && _sheetImage != null) return;
+    _loadedSheetPath = path;
+    _detachStream();
+
+    final provider = AssetImage(path);
+    final stream = provider.resolve(createLocalImageConfiguration(context));
+    final listener = ImageStreamListener(
+      (info, _) {
+        if (!mounted) return;
+        setState(() => _sheetImage = info.image);
+      },
+      onError: (_, _) {},
+    );
+    stream.addListener(listener);
+    _imageStream = stream;
+    _imageListener = listener;
   }
 
   void _syncRunning() {
     final reduce = ZunoMotion.reduceMotionOf(context);
-    if (reduce || _paused || _pinnedPose != null) {
+    if (reduce || _paused) {
       _controller.stop();
-      if (reduce && _pinnedPose == null) {
-        _controller.value = 0.70;
-      }
+      if (reduce) _controller.value = 0.48;
     } else if (!_controller.isAnimating) {
       _controller.repeat();
     }
   }
 
   void _togglePause() {
-    setState(() {
-      if (_pinnedPose != null) {
-        _pinnedPose = null;
-        _paused = false;
-      } else {
-        _paused = !_paused;
-      }
-    });
-    _syncRunning();
-  }
-
-  void _pinPose(int poseIndex) {
-    setState(() {
-      if (_pinnedPose == poseIndex) {
-        _pinnedPose = null;
-        _paused = false;
-      } else {
-        _pinnedPose = poseIndex;
-        _paused = true;
-      }
-    });
+    setState(() => _paused = !_paused);
     _syncRunning();
   }
 
@@ -128,26 +127,34 @@ final class _ExerciseDemoAnimatorState
     setState(() => _slowMo = !_slowMo);
     final pos = _controller.value;
     _controller.duration = _slowMo ? _slowDuration : _normalDuration;
-    if (!_paused && _pinnedPose == null && !ZunoMotion.reduceMotionOf(context)) {
+    if (!_paused && !ZunoMotion.reduceMotionOf(context)) {
       _controller
         ..value = pos
         ..repeat();
     }
   }
 
-  /// Calm hold-transition-hold blend factor (`0.0` = Start, `1.0` = Peak).
-  double _peakBlend(double t) {
-    if (_pinnedPose != null) return _pinnedPose == 1 ? 1.0 : 0.0;
-    if (t < 0.38) return 0.0;
-    if (t < 0.52) {
-      return Curves.easeInOutCubic.transform((t - 0.38) / 0.14);
+  /// Continuous biomechanical rep progress (`0.0` = Start .. `1.0` = Peak):
+  /// - 0.00..0.42: smooth drive to peak
+  /// - 0.42..0.55: crisp top squeeze hold
+  /// - 0.55..0.94: controlled lowering back to start
+  /// - 0.94..1.00: brief bottom reset
+  double _repProgress(double t) {
+    if (t < 0.42) {
+      return Curves.easeInOutSine.transform(t / 0.42);
     }
-    if (t < 0.88) return 1.0;
-    return 1.0 - Curves.easeInOutCubic.transform((t - 0.88) / 0.12);
+    if (t < 0.55) {
+      return 1.0;
+    }
+    if (t < 0.94) {
+      return 1.0 - Curves.easeInOutSine.transform((t - 0.55) / 0.39);
+    }
+    return 0.0;
   }
 
   @override
   void dispose() {
+    _detachStream();
     _controller.dispose();
     super.dispose();
   }
@@ -160,15 +167,13 @@ final class _ExerciseDemoAnimatorState
       equipment: widget.equipment,
       primaryMuscle: widget.primaryMuscle,
     );
-    final frames = resolveExerciseDemoFrames(
+    final equipmentLabel = exerciseSceneEquipmentLabel(sceneKey);
+    final tips = exerciseSceneFormTips(sceneKey);
+    final iconFallback = resolveExerciseIconAsset(
       slug: widget.slug,
       equipment: widget.equipment,
       primaryMuscle: widget.primaryMuscle,
     );
-    final startFrame = frames.first;
-    final peakFrame = frames.length > 1 ? frames[1] : frames.first;
-    final equipmentLabel = exerciseSceneEquipmentLabel(sceneKey);
-    final tips = exerciseSceneFormTips(sceneKey);
 
     return ClipRRect(
       borderRadius: ZunoRadius.mdBorder,
@@ -183,7 +188,7 @@ final class _ExerciseDemoAnimatorState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            // 3D Studio Pose-to-Pose Viewport
+            // Continuous 3D Studio Animation Viewport
             SizedBox(
               height: widget.height,
               width: double.infinity,
@@ -204,55 +209,47 @@ final class _ExerciseDemoAnimatorState
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: _togglePause,
-                      child: AnimatedBuilder(
-                        animation: _controller,
-                        builder: (context, _) {
-                          final blend = _peakBlend(_controller.value)
-                              .clamp(0.0, 1.0);
-                          final subtleScale = 1.0 + blend * 0.014;
-                          return Transform.scale(
-                            scale: subtleScale,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: <Widget>[
-                                Image.asset(
-                                  startFrame,
-                                  fit: BoxFit.contain,
-                                  gaplessPlayback: true,
-                                  filterQuality: FilterQuality.medium,
-                                  errorBuilder: (_, _, _) => Center(
-                                    child: Text(
-                                      equipmentLabel,
-                                      style: ZunoTextStyles.bodyMedium(
-                                        Colors.white70,
-                                      ),
-                                    ),
+                      child: _sheetImage == null
+                          ? Image.asset(
+                              iconFallback,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                            )
+                          : AnimatedBuilder(
+                              animation: _controller,
+                              builder: (context, _) {
+                                final progress = _repProgress(
+                                  _controller.value,
+                                ).clamp(0.0, 1.0);
+                                return CustomPaint(
+                                  painter: _SpriteFramePainter(
+                                    image: _sheetImage!,
+                                    progress: progress,
+                                    cols: _cols,
+                                    rows: _rows,
+                                    totalFrames: _totalFrames,
                                   ),
-                                ),
-                                if (blend > 0.01)
-                                  Opacity(
-                                    opacity: blend,
-                                    child: Image.asset(
-                                      peakFrame,
-                                      fit: BoxFit.contain,
-                                      gaplessPlayback: true,
-                                      filterQuality: FilterQuality.medium,
-                                      errorBuilder: (_, _, _) =>
-                                          const SizedBox.shrink(),
-                                    ),
-                                  ),
-                              ],
+                                );
+                              },
                             ),
-                          );
-                        },
-                      ),
                     ),
                   ),
                   if (!widget.compact)
                     Positioned(
                       left: 10,
                       top: 8,
-                      child: _OverlayPill(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0E1118).withValues(alpha: 0.84),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.14),
+                          ),
+                        ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
@@ -297,36 +294,36 @@ final class _ExerciseDemoAnimatorState
                         ],
                       ),
                     ),
-                  if (!widget.compact)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 8,
-                      child: Center(
-                        child: AnimatedBuilder(
-                          animation: _controller,
-                          builder: (context, _) {
-                            final isPeak = _peakBlend(_controller.value) >= 0.5;
-                            return _PoseSwitcher(
-                              isPeak: isPeak,
-                              accent: colors.accent,
-                              onSelectStart: () => _pinPose(0),
-                              onSelectPeak: () => _pinPose(1),
-                            );
-                          },
-                        ),
-                      ),
+                  // Sleek live rep motion progress track along bottom of 3D stage
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, _) {
+                        final p = _repProgress(_controller.value).clamp(0.0, 1.0);
+                        return LinearProgressIndicator(
+                          value: p,
+                          minHeight: 3,
+                          backgroundColor: Colors.white.withValues(alpha: 0.08),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            colors.accent,
+                          ),
+                        );
+                      },
                     ),
+                  ),
                 ],
               ),
             ),
 
-            // Full-width readable form coaching tip bar (zero text clipping!)
+            // Full-width unclipped coaching tip bar below the animation
             AnimatedBuilder(
               animation: _controller,
               builder: (context, _) {
-                final isPeak = _peakBlend(_controller.value) >= 0.5;
-                final badgeText = isPeak ? 'PEAK' : 'START';
+                final isPeak = _repProgress(_controller.value) >= 0.50;
+                final badgeText = isPeak ? 'DRIVE' : 'LOWER';
                 final tipText = isPeak ? tips.peakTip : tips.startTip;
                 return Container(
                   padding: const EdgeInsets.symmetric(
@@ -365,26 +362,13 @@ final class _ExerciseDemoAnimatorState
                       ),
                       const SizedBox(width: 9),
                       Expanded(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 220),
-                          layoutBuilder: (currentChild, previousChildren) =>
-                              Stack(
-                            alignment: Alignment.centerLeft,
-                            children: <Widget>[
-                              ...previousChildren,
-                              ?currentChild,
-                            ],
-                          ),
-                          child: Text(
-                            tipText,
-                            key: ValueKey<String>(tipText),
-                            softWrap: true,
-                            style: ZunoTextStyles.bodyMedium(colors.text)
-                                .copyWith(
-                              fontSize: 12.5,
-                              height: 1.35,
-                              fontWeight: FontWeight.w500,
-                            ),
+                        child: Text(
+                          tipText,
+                          softWrap: true,
+                          style: ZunoTextStyles.bodyMedium(colors.text).copyWith(
+                            fontSize: 12.5,
+                            height: 1.35,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
@@ -400,103 +384,63 @@ final class _ExerciseDemoAnimatorState
   }
 }
 
-final class _OverlayPill extends StatelessWidget {
-  const _OverlayPill({required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0E1118).withValues(alpha: 0.84),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-      ),
-      child: child,
-    );
-  }
-}
-
-final class _PoseSwitcher extends StatelessWidget {
-  const _PoseSwitcher({
-    required this.isPeak,
-    required this.accent,
-    required this.onSelectStart,
-    required this.onSelectPeak,
+final class _SpriteFramePainter extends CustomPainter {
+  const _SpriteFramePainter({
+    required this.image,
+    required this.progress,
+    required this.cols,
+    required this.rows,
+    required this.totalFrames,
   });
 
-  final bool isPeak;
-  final Color accent;
-  final VoidCallback onSelectStart;
-  final VoidCallback onSelectPeak;
+  final ui.Image image;
+  final double progress;
+  final int cols;
+  final int rows;
+  final int totalFrames;
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0E1118).withValues(alpha: 0.88),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          _PoseChip(
-            label: 'Start',
-            active: !isPeak,
-            accent: accent,
-            onTap: onSelectStart,
-          ),
-          const SizedBox(width: 4),
-          _PoseChip(
-            label: 'Peak',
-            active: isPeak,
-            accent: accent,
-            onTap: onSelectPeak,
-          ),
-        ],
-      ),
-    );
+  Rect _frameRect(int idx, double cellW, double cellH) {
+    final c = idx % cols;
+    final r = idx ~/ cols;
+    return Rect.fromLTWH(c * cellW, r * cellH, cellW, cellH);
   }
-}
-
-final class _PoseChip extends StatelessWidget {
-  const _PoseChip({
-    required this.label,
-    required this.active,
-    required this.accent,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool active;
-  final Color accent;
-  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          color: active ? accent : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: active ? Colors.white : Colors.white70,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+  void paint(Canvas canvas, Size size) {
+    final cellW = image.width / cols;
+    final cellH = image.height / rows;
+    final side = size.shortestSide;
+    final dst = Rect.fromCenter(
+      center: Offset(size.width * 0.5, size.height * 0.5),
+      width: side,
+      height: side,
     );
+
+    final scaled = progress * (totalFrames - 1);
+    final idxA = scaled.floor().clamp(0, totalFrames - 1);
+    final idxB = (idxA + 1).clamp(0, totalFrames - 1);
+    final frac = (scaled - idxA).clamp(0.0, 1.0);
+
+    final basePaint = Paint()..filterQuality = FilterQuality.medium;
+    canvas.drawImageRect(image, _frameRect(idxA, cellW, cellH), dst, basePaint);
+
+    // Subtle sub-frame blend for smooth 60fps continuous motion between 3D frames
+    if (idxB != idxA && frac > 0.04) {
+      final blendPaint = Paint()
+        ..filterQuality = FilterQuality.medium
+        ..color = Color.fromRGBO(255, 255, 255, frac);
+      canvas.drawImageRect(
+        image,
+        _frameRect(idxB, cellW, cellH),
+        dst,
+        blendPaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SpriteFramePainter oldDelegate) {
+    return oldDelegate.image != image || oldDelegate.progress != progress;
   }
 }
 

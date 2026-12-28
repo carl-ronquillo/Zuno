@@ -5,11 +5,14 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zuno/core/theme/zuno_theme.dart';
 import 'package:zuno/core/widgets/exercise_3d_assets.dart';
 import 'package:zuno/core/widgets/exercise_demo_painters.dart';
 import 'package:zuno/core/widgets/exercise_equipment_icon.dart';
 import 'package:zuno/data/database/zuno_database.dart';
+import 'package:zuno/data/repositories/coach_repository.dart';
+import 'package:zuno/data/repositories/nutrition_repository.dart';
 import 'package:zuno/data/repositories/session_repository.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
 import 'package:zuno/domain/calorie_calculator.dart';
@@ -370,7 +373,8 @@ void main() {
       }
     });
 
-    test('SessionRepository.discardSession soft-deletes abandoned workouts cleanly', () async {
+    test('SessionRepository persists active in-progress workout and exercise drafts across exits', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
       final db = ZunoDatabase.inMemory();
       addTearDown(db.close);
       final wRepo = WorkoutRepository(db: db, userId: 'test-user');
@@ -380,54 +384,125 @@ void main() {
         workoutRepo: wRepo,
       );
 
-      final sessionId = await sRepo.startEmptySession(title: 'Abandoned Lift');
-      expect(await sRepo.getSession(sessionId), isNotNull);
+      expect(await sRepo.getActiveInProgressSession(), isNull);
+      final sessionId = await sRepo.startEmptySession(title: 'Push Day');
+      final active = await sRepo.getActiveInProgressSession();
+      expect(active, isNotNull);
+      expect(active!.session.id, sessionId);
+      expect(
+        await SessionRepository.readActiveWorkoutRoute(sessionId),
+        '/workout/$sessionId',
+      );
+
+      await SessionRepository.saveExerciseDraft(
+        sessionExerciseId: 'se-1',
+        rows: const <Map<String, Object?>>[
+          <String, Object?>{
+            'logged': false,
+            'weight': '72.5',
+            'reps': '9',
+            'unit': 'kg',
+            'warmup': false,
+          },
+        ],
+      );
+      final restoredDraft = await SessionRepository.readExerciseDraft('se-1');
+      expect(restoredDraft, hasLength(1));
+      expect(restoredDraft.first['weight'], '72.5');
+      expect(restoredDraft.first['reps'], '9');
 
       await sRepo.discardSession(sessionId);
       final discarded = await sRepo.getSession(sessionId);
       expect(discarded, isNotNull);
       expect(discarded!.status, 'discarded');
       expect(discarded.deletedAt, isNotNull);
+      expect(await sRepo.getActiveInProgressSession(), isNull);
       expect(await sRepo.listCompletedSessions(), isEmpty);
     });
 
-    test('all 150 exercises resolve to existing 2-pose Start/Peak renders, icons, and full tips', () {
+    test('Uno chat history saves context-titled conversations and resets active chat to empty on session exit', () async {
       expect(
-        resolveExerciseIconAsset(
-          slug: 'chest-supported-row',
-          equipment: 'machine',
-          primaryMuscle: 'back',
-        ),
-        'assets/exercises/chest_supported_tbar_icon.jpg',
+        CoachRepository.generateContextTitle(<String>['hi']),
+        'Quick Chat with Uno',
       );
       expect(
-        resolveExerciseIconAsset(
-          slug: 'incline-dumbbell-press',
-          equipment: 'dumbbell',
-          primaryMuscle: 'chest',
-        ),
-        'assets/exercises/incline_db_press_icon.jpg',
+        CoachRepository.generateContextTitle(<String>[
+          'hi',
+          'Easy high-protein Filipino meals?',
+        ]),
+        'High-Protein Filipino Meals',
       );
-      final frames = resolveExerciseDemoFrames(
-        slug: 'chest-supported-row',
-        equipment: 'machine',
-        primaryMuscle: 'back',
+      expect(
+        CoachRepository.generateContextTitle(<String>[
+          'what is a good incline dumbbell press swap?',
+        ]),
+        'Good Incline Dumbbell Press Swap',
       );
-      expect(frames, hasLength(2));
-      expect(frames.first, 'assets/exercises/chest_supported_tbar_start.jpg');
-      expect(frames.last, 'assets/exercises/chest_supported_tbar_peak.jpg');
 
-      // Verify all 72 studio assets exist on disk and every scene has Start & Peak form tips.
+      final db = ZunoDatabase.inMemory();
+      addTearDown(db.close);
+      final nRepo = NutritionRepository(
+        db: db,
+        userId: 'test-user',
+        isSupabaseConfigured: false,
+      );
+      final cRepo = CoachRepository(
+        db: db,
+        userId: 'test-user',
+        isSupabaseConfigured: false,
+        nutrition: nRepo,
+      );
+
+      final tid = await cRepo.createThread();
+      await cRepo.sendCoachMessage(
+        threadId: tid,
+        message: 'How much protein should I eat daily?',
+      );
+      final history = await cRepo.listThreadsWithSummaries();
+      expect(history, hasLength(1));
+      expect(history.first.title, 'Daily Protein Target');
+      expect(history.first.messageCount, 2);
+
+      // Provider starts empty, tracks active chat, and resets to empty when leaving app.
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      expect(container.read(coachActiveThreadProvider), isNull);
+      container.read(coachActiveThreadProvider.notifier).selectThread(tid);
+      expect(container.read(coachActiveThreadProvider), tid);
+      container.read(coachActiveThreadProvider.notifier).resetForNewSession();
+      expect(container.read(coachActiveThreadProvider), isNull);
+    });
+
+    test('all 150 exercises map accurately to 53 unified 12-frame 3D animation sheets and icons on disk', () {
+      // Verify critical previously-mismatched exercises now have their own dedicated 3D scenes!
+      expect(resolveExerciseSceneKey(slug: 'chest-dip', equipment: 'bodyweight', primaryMuscle: 'chest'), 'chest_tricep_dip');
+      expect(resolveExerciseSceneKey(slug: 'tricep-dip', equipment: 'bodyweight', primaryMuscle: 'triceps'), 'chest_tricep_dip');
+      expect(resolveExerciseSceneKey(slug: 'push-up-weighted', equipment: 'bodyweight', primaryMuscle: 'chest'), 'push_up');
+      expect(resolveExerciseSceneKey(slug: 'dumbbell-fly', equipment: 'dumbbell', primaryMuscle: 'chest'), 'db_fly');
+      expect(resolveExerciseSceneKey(slug: 'single-arm-dumbbell-row', equipment: 'dumbbell', primaryMuscle: 'back'), 'single_arm_db_row');
+      expect(resolveExerciseSceneKey(slug: 'straight-arm-pulldown', equipment: 'cable', primaryMuscle: 'back'), 'straight_arm_pulldown');
+      expect(resolveExerciseSceneKey(slug: 'barbell-shrug', equipment: 'barbell', primaryMuscle: 'back'), 'shrug');
+      expect(resolveExerciseSceneKey(slug: 'back-extension', equipment: 'bodyweight', primaryMuscle: 'back'), 'back_extension');
+      expect(resolveExerciseSceneKey(slug: 'reverse-pec-deck', equipment: 'machine', primaryMuscle: 'shoulders'), 'reverse_pec_deck');
+      expect(resolveExerciseSceneKey(slug: 'face-pull', equipment: 'cable', primaryMuscle: 'shoulders'), 'face_pull');
+      expect(resolveExerciseSceneKey(slug: 'ez-bar-skullcrusher', equipment: 'barbell', primaryMuscle: 'triceps'), 'skullcrusher');
+      expect(resolveExerciseSceneKey(slug: 'tricep-extension', equipment: 'cable', primaryMuscle: 'triceps'), 'overhead_tricep_ext');
+      expect(resolveExerciseSceneKey(slug: 'hack-squat', equipment: 'machine', primaryMuscle: 'quads'), 'hack_squat');
+      expect(resolveExerciseSceneKey(slug: 'goblet-squat', equipment: 'dumbbell', primaryMuscle: 'quads'), 'goblet_squat');
+      expect(resolveExerciseSceneKey(slug: 'hip-abduction-machine', equipment: 'machine', primaryMuscle: 'glutes'), 'hip_abduction');
+      expect(resolveExerciseSceneKey(slug: 'cable-kickback-glute', equipment: 'cable', primaryMuscle: 'glutes'), 'cable_glute_kickback');
+      expect(resolveExerciseSceneKey(slug: 'hanging-leg-raise', equipment: 'bodyweight', primaryMuscle: 'abs'), 'hanging_leg_raise');
+      expect(resolveExerciseSceneKey(slug: 'ab-wheel-rollout', equipment: 'bodyweight', primaryMuscle: 'abs'), 'ab_wheel');
+      expect(resolveExerciseSceneKey(slug: 'plank-weighted', equipment: 'bodyweight', primaryMuscle: 'abs'), 'plank_hold');
+      expect(resolveExerciseSceneKey(slug: 'wrist-curl', equipment: 'barbell', primaryMuscle: 'forearms'), 'wrist_curl');
+      expect(resolveExerciseSceneKey(slug: 'farmers-walk', equipment: 'dumbbell', primaryMuscle: 'forearms'), 'farmers_walk');
+
+      expect(kAllExerciseSceneKeys, hasLength(53));
       for (final sceneKey in kAllExerciseSceneKeys) {
         expect(
-          File('assets/exercises/${sceneKey}_start.jpg').existsSync(),
+          File('assets/exercises/${sceneKey}_sheet.jpg').existsSync(),
           isTrue,
-          reason: 'Missing ${sceneKey}_start.jpg',
-        );
-        expect(
-          File('assets/exercises/${sceneKey}_peak.jpg').existsSync(),
-          isTrue,
-          reason: 'Missing ${sceneKey}_peak.jpg',
+          reason: 'Missing ${sceneKey}_sheet.jpg',
         );
         expect(
           File('assets/exercises/${sceneKey}_icon.jpg').existsSync(),
