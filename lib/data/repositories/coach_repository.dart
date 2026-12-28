@@ -51,6 +51,22 @@ final class EstimatedPlateItem {
   }
 }
 
+final class CoachThreadSummary {
+  const CoachThreadSummary({
+    required this.id,
+    required this.title,
+    required this.lastMessagePreview,
+    required this.messageCount,
+    required this.updatedAt,
+  });
+
+  final String id;
+  final String title;
+  final String lastMessagePreview;
+  final int messageCount;
+  final DateTime updatedAt;
+}
+
 /// Manages coach chat threads/history in Drift and food photo compression,
 /// EXIF stripping, private upload, and database-backed macro matching.
 final class CoachRepository {
@@ -67,15 +83,119 @@ final class CoachRepository {
   final NutritionRepository nutrition;
   static const Uuid _uuid = Uuid();
 
-  Future<String> getOrCreateDefaultThread() async {
-    final existing =
-        await (db.select(db.chatThreadsTable)
-              ..where((t) => t.userId.equals(userId) & t.deletedAt.isNull())
-              ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
-              ..limit(1))
-            .getSingleOrNull();
-    if (existing != null) return existing.id;
+  /// Creates a crisp, plain-English title reflecting the context of a Uno chat.
+  static String generateContextTitle(List<String> userMessages) {
+    const greetings = <String>{
+      'hi',
+      'hello',
+      'hey',
+      'yo',
+      'sup',
+      'hola',
+      'good morning',
+      'good afternoon',
+      'good evening',
+      'hey uno',
+      'hi uno',
+      'hello uno',
+      'thanks',
+      'thank you',
+      'ok',
+      'okay',
+    };
 
+    String? best;
+    for (final raw in userMessages) {
+      final clean = raw
+          .trim()
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .replaceAll(RegExp(r'[!?.]+$'), '');
+      if (clean.isEmpty) continue;
+      final lower = clean.toLowerCase();
+      if (greetings.contains(lower)) continue;
+      best = clean;
+      break;
+    }
+    if (best == null) {
+      return 'Quick Chat with Uno';
+    }
+
+    final lower = best.toLowerCase();
+    // Smart gym & nutrition context labels for common topics
+    if (lower.contains('filipino') && (lower.contains('meal') || lower.contains('food') || lower.contains('protein'))) {
+      return 'High-Protein Filipino Meals';
+    }
+    if ((lower.contains('swap') || lower.contains('substitute') || lower.contains('alternative') || lower.contains('replace')) &&
+        lower.contains('machine')) {
+      return 'Busy Machine Exercise Swap';
+    }
+    if (lower.contains('how much protein') || (lower.contains('protein') && lower.contains('daily'))) {
+      return 'Daily Protein Target';
+    }
+    if (lower.contains('post-workout') || lower.contains('post workout')) {
+      return 'Post-Workout Snack Ideas';
+    }
+    if (lower.contains('split') && (lower.contains('week') || lower.contains('day') || lower.contains('plan') || lower.contains('workout'))) {
+      return 'Weekly Workout Split';
+    }
+    if (lower.contains('stuck') || lower.contains('plateau') || lower.contains('stall')) {
+      return 'Breaking a Lift Plateau';
+    }
+    if (lower.contains('rest') && lower.contains('set')) {
+      return 'Rest Time Between Sets';
+    }
+    if (lower.contains('add weight') || lower.contains('next set')) {
+      return 'Adding Weight Next Set';
+    }
+    if (lower.contains('recovery week') || lower.contains('lighter week')) {
+      return 'Light Recovery Week';
+    }
+    if (lower.contains('form') && lower.contains('tired')) {
+      return 'Keeping Good Form';
+    }
+    if (lower.contains('calorie') && lower.contains('stuffed')) {
+      return 'Hitting Daily Calories';
+    }
+
+    // Strip conversational filler prefixes and leading articles for a clean Title Case label.
+    var topic = best
+        .replaceFirst(
+          RegExp(
+            r'^(hey uno|hi uno|hello uno|uno|can you|could you|please|help me|tell me|what is|what are|whats|how do i|how to|how much|how many|how long|should i|i want to|i need to|why am i|why is|give me)\b[\s,:-]*',
+            caseSensitive: false,
+          ),
+          '',
+        )
+        .replaceFirst(RegExp(r'^(a|an|the)\b\s*', caseSensitive: false), '')
+        .trim();
+    if (topic.length < 4) topic = best;
+
+    final words = topic
+        .replaceAll(RegExp(r'[^a-zA-Z0-9\s\-/]'), '')
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .take(5)
+        .toList();
+    if (words.isEmpty) return 'Workout Chat';
+
+    const smallWords = <String>{'a', 'an', 'the', 'to', 'for', 'of', 'in', 'on', 'or', 'and', 'with', 'my'};
+    final titled = <String>[];
+    for (var i = 0; i < words.length; i++) {
+      final w = words[i];
+      final lw = w.toLowerCase();
+      if (i > 0 && smallWords.contains(lw)) {
+        titled.add(lw);
+      } else if (w.length <= 3 && w == w.toUpperCase() && RegExp(r'^[A-Z0-9]+$').hasMatch(w)) {
+        titled.add(w);
+      } else {
+        titled.add('${w[0].toUpperCase()}${w.substring(1).toLowerCase()}');
+      }
+    }
+    final result = titled.join(' ');
+    return result.length > 38 ? '${result.substring(0, 35).trim()}...' : result;
+  }
+
+  Future<String> createThread({String title = 'New Chat'}) async {
     final id = _uuid.v4();
     final now = DateTime.now();
     await db
@@ -84,12 +204,85 @@ final class CoachRepository {
           ChatThreadsTableCompanion.insert(
             id: id,
             userId: userId,
-            title: const Value('Uno'),
+            title: Value(title),
             createdAt: Value(now),
             updatedAt: Value(now),
           ),
         );
     return id;
+  }
+
+  Future<String> getOrCreateDefaultThread() async {
+    final existing =
+        await (db.select(db.chatThreadsTable)
+              ..where((t) => t.userId.equals(userId) & t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
+              ..limit(1))
+            .getSingleOrNull();
+    if (existing != null) return existing.id;
+    return createThread(title: 'Uno');
+  }
+
+  /// Lists all non-empty saved conversations for this account newest-first.
+  Future<List<CoachThreadSummary>> listThreadsWithSummaries() async {
+    final threads =
+        await (db.select(db.chatThreadsTable)
+              ..where((t) => t.userId.equals(userId) & t.deletedAt.isNull())
+              ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+            .get();
+
+    final summaries = <CoachThreadSummary>[];
+    for (final t in threads) {
+      final msgs = await getMessages(t.id);
+      if (msgs.isEmpty) continue;
+      final userTexts = msgs
+          .where((m) => m.role == 'user')
+          .map((m) => m.content)
+          .toList();
+      var title = t.title.trim();
+      if (title.isEmpty ||
+          title == 'Uno' ||
+          title == 'Coach' ||
+          title == 'New Chat') {
+        title = generateContextTitle(userTexts);
+        await (db.update(db.chatThreadsTable)..where((x) => x.id.equals(t.id)))
+            .write(ChatThreadsTableCompanion(title: Value(title)));
+      }
+      final last = msgs.last;
+      final preview = last.content.replaceAll(RegExp(r'\s+'), ' ').trim();
+      summaries.add(
+        CoachThreadSummary(
+          id: t.id,
+          title: title,
+          lastMessagePreview: preview,
+          messageCount: msgs.length,
+          updatedAt: last.createdAt.isAfter(t.updatedAt)
+              ? last.createdAt
+              : t.updatedAt,
+        ),
+      );
+    }
+    summaries.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return summaries;
+  }
+
+  Future<void> deleteThread(String threadId) async {
+    final now = DateTime.now();
+    await (db.update(db.chatThreadsTable)..where((t) => t.id.equals(threadId)))
+        .write(
+          ChatThreadsTableCompanion(
+            deletedAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+    await (db.update(
+      db.chatMessagesTable,
+    )..where((t) => t.threadId.equals(threadId))).write(
+      ChatMessagesTableCompanion(
+        deletedAt: Value(now),
+        updatedAt: Value(now),
+      ),
+    );
   }
 
   Future<List<ChatMessagesTableData>> getMessages(String threadId) {
@@ -100,7 +293,7 @@ final class CoachRepository {
   }
 
   /// Sends a fitness/nutrition message to `coach-chat` Edge Function and stores
-  /// the full conversation locally forever.
+  /// the full conversation locally forever with an automatic context title.
   Future<String> sendCoachMessage({
     required String threadId,
     required String message,
@@ -109,6 +302,24 @@ final class CoachRepository {
     if (trimmed.isEmpty) return '';
     final capped = trimmed.length > 4000 ? trimmed.substring(0, 4000) : trimmed;
     final now = DateTime.now();
+
+    // Ensure thread row exists locally before saving the message.
+    final existingThread = await (db.select(
+      db.chatThreadsTable,
+    )..where((t) => t.id.equals(threadId))).getSingleOrNull();
+    if (existingThread == null) {
+      await db
+          .into(db.chatThreadsTable)
+          .insert(
+            ChatThreadsTableCompanion.insert(
+              id: threadId,
+              userId: userId,
+              title: Value(generateContextTitle(<String>[capped])),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+            ),
+          );
+    }
 
     await db
         .into(db.chatMessagesTable)
@@ -120,6 +331,20 @@ final class CoachRepository {
             role: 'user',
             content: capped,
             createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+
+    final allMsgsSoFar = await getMessages(threadId);
+    final userMsgs = allMsgsSoFar
+        .where((m) => m.role == 'user')
+        .map((m) => m.content)
+        .toList();
+    final contextTitle = generateContextTitle(userMsgs);
+    await (db.update(db.chatThreadsTable)..where((t) => t.id.equals(threadId)))
+        .write(
+          ChatThreadsTableCompanion(
+            title: Value(contextTitle),
             updatedAt: Value(now),
           ),
         );
@@ -138,12 +363,12 @@ final class CoachRepository {
         if (uid == null) {
           replyText = 'Sign in to chat live with Uno.';
         } else {
-          // Ensure the thread exists on Supabase before calling coach-chat.
+          // Ensure the thread exists on Supabase with its context title.
           try {
             await client.from('chat_threads').upsert(<String, Object>{
               'id': threadId,
               'user_id': uid,
-              'title': 'Uno',
+              'title': contextTitle,
             }, onConflict: 'id');
           } catch (_) {}
 
@@ -210,6 +435,8 @@ final class CoachRepository {
             updatedAt: Value(replyNow),
           ),
         );
+    await (db.update(db.chatThreadsTable)..where((t) => t.id.equals(threadId)))
+        .write(ChatThreadsTableCompanion(updatedAt: Value(replyNow)));
     return replyText;
   }
 

@@ -4,12 +4,46 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 import 'package:zuno/core/motion/zuno_motion.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 import 'package:zuno/core/widgets/uno_tv_mascot.dart';
 import 'package:zuno/core/widgets/zuno_components.dart';
 import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/coach_repository.dart';
+import 'package:zuno/features/auth/auth_state.dart';
+
+/// Holds the active Uno conversation thread for the current foreground app
+/// session. Starts as `null` (brand-new empty chat) on app launch, every time
+/// a user logs in, and whenever the user leaves the app so previous chats
+/// move cleanly into Uno's Chat History with context-based titles.
+final coachActiveThreadProvider =
+    NotifierProvider<CoachActiveThreadController, String?>(
+      CoachActiveThreadController.new,
+    );
+
+final class CoachActiveThreadController extends Notifier<String?> {
+  @override
+  String? build() {
+    // Rebuilds to `null` (fresh empty chat) whenever the signed-in user changes.
+    ref.watch(authControllerProvider.select((s) => s.userId));
+    return null;
+  }
+
+  void selectThread(String? threadId) {
+    state = threadId;
+  }
+
+  void startNewChat() {
+    state = null;
+  }
+
+  void resetForNewSession() {
+    if (state != null) {
+      state = null;
+    }
+  }
+}
 
 /// Shared interactive Uno chat panel used inside both the global
 /// slide-over side drawer and the standalone `/coach` screen.
@@ -35,10 +69,13 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
   bool _hasInputText = false;
   String _prevInputText = '';
   bool _restartingInput = false;
-  String? _threadId;
+  String? _loadedThreadId;
   List<ChatMessagesTableData> _messages = const <ChatMessagesTableData>[];
+  List<CoachThreadSummary> _historyThreads = const <CoachThreadSummary>[];
+  bool _showHistory = false;
   bool _sending = false;
   bool _justReplied = false;
+  static const Uuid _uuid = Uuid();
 
   List<String> get _quickPrompts {
     if (widget.currentRoute.startsWith('/workout')) {
@@ -164,17 +201,80 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
     });
   }
 
-  Future<void> _load() async {
+  Future<void> _load({String? explicitThreadId}) async {
     final repo = ref.read(coachRepositoryProvider);
-    final tid = await repo.getOrCreateDefaultThread();
-    final msgs = await repo.getMessages(tid);
+    final activeId = explicitThreadId ?? ref.read(coachActiveThreadProvider);
+    final history = await repo.listThreadsWithSummaries();
+    final msgs = activeId != null
+        ? await repo.getMessages(activeId)
+        : const <ChatMessagesTableData>[];
     if (mounted) {
       setState(() {
-        _threadId = tid;
+        _loadedThreadId = activeId;
         _messages = msgs;
+        _historyThreads = history;
       });
-      _scrollToBottom();
+      if (msgs.isNotEmpty) {
+        _scrollToBottom();
+      }
     }
+  }
+
+  void _startNewChat() {
+    unawaited(HapticFeedback.selectionClick());
+    ref.read(coachActiveThreadProvider.notifier).startNewChat();
+    setState(() {
+      _showHistory = false;
+      _loadedThreadId = null;
+      _messages = const <ChatMessagesTableData>[];
+      _justReplied = false;
+    });
+  }
+
+  Future<void> _openHistoryThread(String threadId) async {
+    unawaited(HapticFeedback.selectionClick());
+    ref.read(coachActiveThreadProvider.notifier).selectThread(threadId);
+    setState(() {
+      _showHistory = false;
+      _justReplied = false;
+    });
+    await _load(explicitThreadId: threadId);
+  }
+
+  Future<void> _deleteHistoryThread(CoachThreadSummary item) async {
+    unawaited(HapticFeedback.lightImpact());
+    await ref.read(coachRepositoryProvider).deleteThread(item.id);
+    if (ref.read(coachActiveThreadProvider) == item.id) {
+      ref.read(coachActiveThreadProvider.notifier).startNewChat();
+    }
+    await _load();
+  }
+
+  String _formatHistoryDate(DateTime dt) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final target = DateTime(dt.year, dt.month, dt.day);
+    final diffDays = today.difference(target).inDays;
+    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+    final min = dt.minute.toString().padLeft(2, '0');
+    final ampm = dt.hour >= 12 ? 'PM' : 'AM';
+    if (diffDays == 0) return 'Today, $hour12:$min $ampm';
+    if (diffDays == 1) return 'Yesterday, $hour12:$min $ampm';
+    const months = <String>[
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${months[dt.month - 1]} ${dt.day}';
   }
 
   void _scrollToBottom() {
@@ -196,19 +296,31 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
 
   Future<void> _send(String rawText) async {
     final text = rawText.trim();
-    if (text.isEmpty || _sending || _threadId == null) return;
+    if (text.isEmpty || _sending) return;
     _inputFocusNode.unfocus();
-    unawaited(SystemChannels.textInput.invokeMethod<void>('TextInput.clearClient'));
+    unawaited(
+      SystemChannels.textInput.invokeMethod<void>('TextInput.clearClient'),
+    );
     _restartInputConnection(keepFocus: false);
+
+    // Lazily allocate a new thread ID on the first message of an empty chat so
+    // untouched empty chats never clutter History.
+    var threadId = ref.read(coachActiveThreadProvider);
+    if (threadId == null) {
+      threadId = _uuid.v4();
+      ref.read(coachActiveThreadProvider.notifier).selectThread(threadId);
+    }
+
     setState(() {
+      _showHistory = false;
       _sending = true;
       _justReplied = false;
     });
     try {
       await ref
           .read(coachRepositoryProvider)
-          .sendCoachMessage(threadId: _threadId!, message: text);
-      await _load();
+          .sendCoachMessage(threadId: threadId, message: text);
+      await _load(explicitThreadId: threadId);
       if (mounted) {
         setState(() => _justReplied = true);
       }
@@ -219,6 +331,13 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final activeThreadId = ref.watch(coachActiveThreadProvider);
+    if (activeThreadId != _loadedThreadId && !_sending) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_load(explicitThreadId: activeThreadId));
+      });
+    }
+
     final colors = ZunoColors.of(context);
     final unoPose = _sending
         ? UnoPose.thinking
@@ -226,12 +345,12 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
 
     return Column(
       children: <Widget>[
-        // Top Uno header
+        // Top Uno header with History & New Chat buttons
         Container(
           padding: const EdgeInsets.fromLTRB(
             ZunoSpacing.s16,
             ZunoSpacing.s12,
-            ZunoSpacing.s12,
+            ZunoSpacing.s8,
             ZunoSpacing.s12,
           ),
           decoration: BoxDecoration(
@@ -240,23 +359,83 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
           ),
           child: Row(
             children: <Widget>[
-              UnoTvMascot(pose: unoPose, size: 60),
+              UnoTvMascot(pose: unoPose, size: 54),
               const SizedBox(width: ZunoSpacing.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('Uno', style: ZunoTextStyles.headingLarge(colors.text)),
                     Text(
-                      _sending
-                          ? 'Thinking up your answer...'
-                          : 'Ask about workouts, form, or meals',
+                      _showHistory ? 'Chat History' : 'Uno',
+                      style: ZunoTextStyles.headingLarge(colors.text),
+                    ),
+                    Text(
+                      _showHistory
+                          ? '${_historyThreads.length} saved ${_historyThreads.length == 1 ? 'chat' : 'chats'}'
+                          : (_sending
+                                ? 'Thinking up your answer...'
+                                : 'Ask about workouts, form, or meals'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: ZunoTextStyles.bodyMedium(
                         _sending ? colors.accentText : colors.textSecondary,
-                      ).copyWith(fontSize: 13),
+                      ).copyWith(fontSize: 12.5),
                     ),
                   ],
                 ),
+              ),
+              if (!_showHistory && _messages.isNotEmpty)
+                IconButton(
+                  icon: Icon(
+                    Icons.add_comment_outlined,
+                    color: colors.text,
+                    size: 21,
+                  ),
+                  tooltip: 'New chat',
+                  onPressed: _startNewChat,
+                ),
+              Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  IconButton(
+                    icon: Icon(
+                      _showHistory
+                          ? Icons.chat_bubble_outline_rounded
+                          : Icons.history_rounded,
+                      color: _showHistory ? colors.accent : colors.text,
+                      size: 22,
+                    ),
+                    tooltip: _showHistory ? 'Back to chat' : 'Chat history',
+                    onPressed: () {
+                      unawaited(HapticFeedback.selectionClick());
+                      setState(() => _showHistory = !_showHistory);
+                      if (_showHistory) unawaited(_load());
+                    },
+                  ),
+                  if (!_showHistory && _historyThreads.isNotEmpty)
+                    Positioned(
+                      right: 6,
+                      top: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.accent,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          '${_historyThreads.length}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
               if (widget.onClose != null)
                 IconButton(
@@ -267,213 +446,393 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
             ],
           ),
         ),
-        // Quick question chips
-        if (_messages.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(ZunoSpacing.s16),
+
+        // Inline Chat History view
+        if (_showHistory)
+          Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  'Quick questions',
-                  style: ZunoTextStyles.bodyMedium(
-                    colors.textSecondary,
-                  ).copyWith(fontWeight: FontWeight.w600),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    ZunoSpacing.s16,
+                    ZunoSpacing.s12,
+                    ZunoSpacing.s16,
+                    ZunoSpacing.s8,
+                  ),
+                  child: ZunoButton(
+                    label: 'Start New Empty Chat',
+                    icon: Icons.add_comment_rounded,
+                    compact: true,
+                    onPressed: _startNewChat,
+                  ),
                 ),
-                const SizedBox(height: ZunoSpacing.s8),
-                Wrap(
-                  spacing: ZunoSpacing.s8,
-                  runSpacing: ZunoSpacing.s8,
-                  children: <Widget>[
-                    for (final q in _quickPrompts)
-                      ZunoPillChip(
-                        label: q,
-                        selected: false,
-                        onTap: () => _send(q),
-                      ),
-                  ],
+                Expanded(
+                  child: _historyThreads.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(ZunoSpacing.s24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Icon(
+                                  Icons.history_rounded,
+                                  size: 40,
+                                  color: colors.textSecondary,
+                                ),
+                                const SizedBox(height: ZunoSpacing.s12),
+                                Text(
+                                  'No past chats yet',
+                                  style: ZunoTextStyles.headingMedium(
+                                    colors.text,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Your conversations with Uno will automatically be saved here with a title when you leave the app.',
+                                  textAlign: TextAlign.center,
+                                  style: ZunoTextStyles.bodyMedium(
+                                    colors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.all(ZunoSpacing.s16),
+                          itemCount: _historyThreads.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: ZunoSpacing.s8),
+                          itemBuilder: (_, i) {
+                            final item = _historyThreads[i];
+                            final isCurrent = item.id == activeThreadId;
+                            return ZunoCard(
+                              padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+                              onTap: () => _openHistoryThread(item.id),
+                              child: Row(
+                                children: <Widget>[
+                                  Container(
+                                    width: 36,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                      color: isCurrent
+                                          ? colors.accent.withValues(alpha: 0.16)
+                                          : colors.surface2,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Icon(
+                                      Icons.chat_bubble_outline_rounded,
+                                      size: 18,
+                                      color: isCurrent
+                                          ? colors.accent
+                                          : colors.textSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: ZunoSpacing.s12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text(
+                                          item.title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: ZunoTextStyles.headingMedium(
+                                            colors.text,
+                                          ).copyWith(fontSize: 14.5),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          item.lastMessagePreview,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: ZunoTextStyles.bodyMedium(
+                                            colors.textSecondary,
+                                          ).copyWith(fontSize: 12.5),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          '${_formatHistoryDate(item.updatedAt)} • ${item.messageCount} ${item.messageCount == 1 ? 'msg' : 'msgs'}',
+                                          style: ZunoTextStyles.labelMono(
+                                            colors.textSecondary,
+                                          ).copyWith(fontSize: 10.5),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: Icon(
+                                      Icons.delete_outline_rounded,
+                                      size: 19,
+                                      color: colors.textSecondary,
+                                    ),
+                                    tooltip: 'Delete chat',
+                                    onPressed: () => _deleteHistoryThread(item),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
                 ),
               ],
             ),
           )
-        else
-          SizedBox(
-            height: 46,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(
-                horizontal: ZunoSpacing.s12,
-                vertical: ZunoSpacing.s4,
-              ),
-              itemCount: _quickPrompts.length,
-              separatorBuilder: (_, _) => const SizedBox(width: ZunoSpacing.s8),
-              itemBuilder: (_, i) => ZunoPillChip(
-                label: _quickPrompts[i],
-                selected: false,
-                onTap: () => _send(_quickPrompts[i]),
-              ),
-            ),
-          ),
-        // Chat messages
-        Expanded(
-          child: ListView.separated(
-            controller: _scrollCtrl,
-            padding: const EdgeInsets.all(ZunoSpacing.s16),
-            itemCount: _messages.length + (_sending ? 1 : 0),
-            separatorBuilder: (_, _) => const SizedBox(height: ZunoSpacing.s12),
-            itemBuilder: (ctx, i) {
-              if (_sending && i == _messages.length) {
-                return Row(
-                  children: <Widget>[
-                    const UnoTvMascot(pose: UnoPose.thinking, size: 42),
-                    const SizedBox(width: ZunoSpacing.s8),
+        else ...<Widget>[
+          // Empty-chat quick prompt view + 1-tap History shortcut when past chats exist
+          if (_messages.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(ZunoSpacing.s16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  if (_historyThreads.isNotEmpty) ...<Widget>[
                     ZunoCard(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
+                        horizontal: 12,
                         vertical: 10,
                       ),
-                      child: Text(
-                        'Uno is thinking...',
-                        style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+                      onTap: () {
+                        unawaited(HapticFeedback.selectionClick());
+                        setState(() => _showHistory = true);
+                      },
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.history_rounded,
+                            size: 18,
+                            color: colors.accent,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'View ${_historyThreads.length} past ${_historyThreads.length == 1 ? 'chat' : 'chats'} (${_historyThreads.first.title})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: ZunoTextStyles.bodyMedium(colors.text)
+                                  .copyWith(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 18,
+                            color: colors.textSecondary,
+                          ),
+                        ],
                       ),
                     ),
+                    const SizedBox(height: ZunoSpacing.s12),
                   ],
-                );
-              }
-              final m = _messages[i];
-              final isUser = m.role == 'user';
-              return Align(
-                alignment: isUser
-                    ? Alignment.centerRight
-                    : Alignment.centerLeft,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: MediaQuery.sizeOf(ctx).width * 0.78,
+                  Text(
+                    'Quick questions',
+                    style: ZunoTextStyles.bodyMedium(
+                      colors.textSecondary,
+                    ).copyWith(fontWeight: FontWeight.w600),
                   ),
-                  child: Container(
-                    padding: const EdgeInsets.all(ZunoSpacing.s12),
-                    decoration: BoxDecoration(
-                      color: isUser
-                          ? colors.accent.withValues(alpha: 0.14)
-                          : colors.surface1,
-                      borderRadius: BorderRadius.only(
-                        topLeft: const Radius.circular(16),
-                        topRight: const Radius.circular(16),
-                        bottomLeft: Radius.circular(isUser ? 16 : 4),
-                        bottomRight: Radius.circular(isUser ? 4 : 16),
-                      ),
-                      border: Border.all(
-                        color: isUser
-                            ? colors.accent.withValues(alpha: 0.35)
-                            : colors.line,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          isUser ? 'You' : 'Uno',
+                  const SizedBox(height: ZunoSpacing.s8),
+                  Wrap(
+                    spacing: ZunoSpacing.s8,
+                    runSpacing: ZunoSpacing.s8,
+                    children: <Widget>[
+                      for (final q in _quickPrompts)
+                        ZunoPillChip(
+                          label: q,
+                          selected: false,
+                          onTap: () => _send(q),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            )
+          else
+            SizedBox(
+              height: 46,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: ZunoSpacing.s12,
+                  vertical: ZunoSpacing.s4,
+                ),
+                itemCount: _quickPrompts.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(width: ZunoSpacing.s8),
+                itemBuilder: (_, i) => ZunoPillChip(
+                  label: _quickPrompts[i],
+                  selected: false,
+                  onTap: () => _send(_quickPrompts[i]),
+                ),
+              ),
+            ),
+          // Chat messages
+          Expanded(
+            child: ListView.separated(
+              controller: _scrollCtrl,
+              padding: const EdgeInsets.all(ZunoSpacing.s16),
+              itemCount: _messages.length + (_sending ? 1 : 0),
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: ZunoSpacing.s12),
+              itemBuilder: (ctx, i) {
+                if (_sending && i == _messages.length) {
+                  return Row(
+                    children: <Widget>[
+                      const UnoTvMascot(pose: UnoPose.thinking, size: 42),
+                      const SizedBox(width: ZunoSpacing.s8),
+                      ZunoCard(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        child: Text(
+                          'Uno is thinking...',
                           style: ZunoTextStyles.bodyMedium(
-                            isUser ? colors.accentText : colors.positive,
-                          ).copyWith(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
+                            colors.textSecondary,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          m.content,
-                          style: ZunoTextStyles.bodyMedium(colors.text),
-                        ),
-                      ],
+                      ),
+                    ],
+                  );
+                }
+                final m = _messages[i];
+                final isUser = m.role == 'user';
+                return Align(
+                  alignment: isUser
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(ctx).width * 0.78,
                     ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-        // Input bar (Gboard composing-replay safe)
-        Container(
-          padding: const EdgeInsets.fromLTRB(
-            ZunoSpacing.s12,
-            ZunoSpacing.s8,
-            ZunoSpacing.s12,
-            ZunoSpacing.s12,
-          ),
-          decoration: BoxDecoration(
-            color: colors.surface1,
-            border: Border(top: BorderSide(color: colors.line)),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: <Widget>[
-                Expanded(
-                  child: TextField(
-                    key: ValueKey<int>(_inputGen),
-                    controller: _inputCtrl,
-                    focusNode: _inputFocusNode,
-                    maxLength: 4000,
-                    minLines: 1,
-                    maxLines: 4,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    enableIMEPersonalizedLearning: false,
-                    smartDashesType: SmartDashesType.disabled,
-                    smartQuotesType: SmartQuotesType.disabled,
-                    spellCheckConfiguration:
-                        const SpellCheckConfiguration.disabled(),
-                    textCapitalization: TextCapitalization.sentences,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: _send,
-                    decoration: InputDecoration(
-                      hintText: 'Message Uno...',
-                      counterText: '',
-                      suffixIcon: _hasInputText
-                          ? IconButton(
-                              tooltip: 'Clear text',
-                              icon: Icon(
-                                Icons.close_rounded,
-                                size: 18,
-                                color: colors.textSecondary,
-                              ),
-                              onPressed: _clearDraft,
-                            )
-                          : null,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: ZunoSpacing.s8),
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _sending ? null : () => _send(_inputCtrl.text),
-                  child: AnimatedScale(
-                    duration: const Duration(milliseconds: 140),
-                    scale: _hasInputText && !_sending ? 1.0 : 0.94,
                     child: Container(
-                      width: 48,
-                      height: 48,
+                      padding: const EdgeInsets.all(ZunoSpacing.s12),
                       decoration: BoxDecoration(
-                        color: (_sending || !_hasInputText)
-                            ? colors.accent.withValues(alpha: 0.45)
-                            : colors.accent,
-                        borderRadius: ZunoRadius.smBorder,
+                        color: isUser
+                            ? colors.accent.withValues(alpha: 0.14)
+                            : colors.surface1,
+                        borderRadius: BorderRadius.only(
+                          topLeft: const Radius.circular(16),
+                          topRight: const Radius.circular(16),
+                          bottomLeft: Radius.circular(isUser ? 16 : 4),
+                          bottomRight: Radius.circular(isUser ? 4 : 16),
+                        ),
+                        border: Border.all(
+                          color: isUser
+                              ? colors.accent.withValues(alpha: 0.35)
+                              : colors.line,
+                        ),
                       ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        Icons.send_rounded,
-                        color: colors.onAccent,
-                        size: 20,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            isUser ? 'You' : 'Uno',
+                            style: ZunoTextStyles.bodyMedium(
+                              isUser ? colors.accentText : colors.positive,
+                            ).copyWith(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            m.content,
+                            style: ZunoTextStyles.bodyMedium(colors.text),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ),
-              ],
+                );
+              },
             ),
           ),
-        ),
+          // Input bar (Gboard composing-replay safe)
+          Container(
+            padding: const EdgeInsets.fromLTRB(
+              ZunoSpacing.s12,
+              ZunoSpacing.s8,
+              ZunoSpacing.s12,
+              ZunoSpacing.s12,
+            ),
+            decoration: BoxDecoration(
+              color: colors.surface1,
+              border: Border(top: BorderSide(color: colors.line)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  Expanded(
+                    child: TextField(
+                      key: ValueKey<int>(_inputGen),
+                      controller: _inputCtrl,
+                      focusNode: _inputFocusNode,
+                      maxLength: 4000,
+                      minLines: 1,
+                      maxLines: 4,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      enableIMEPersonalizedLearning: false,
+                      smartDashesType: SmartDashesType.disabled,
+                      smartQuotesType: SmartQuotesType.disabled,
+                      spellCheckConfiguration:
+                          const SpellCheckConfiguration.disabled(),
+                      textCapitalization: TextCapitalization.sentences,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: _send,
+                      decoration: InputDecoration(
+                        hintText: 'Message Uno...',
+                        counterText: '',
+                        suffixIcon: _hasInputText
+                            ? IconButton(
+                                tooltip: 'Clear text',
+                                icon: Icon(
+                                  Icons.close_rounded,
+                                  size: 18,
+                                  color: colors.textSecondary,
+                                ),
+                                onPressed: _clearDraft,
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: ZunoSpacing.s8),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _sending ? null : () => _send(_inputCtrl.text),
+                    child: AnimatedScale(
+                      duration: const Duration(milliseconds: 140),
+                      scale: _hasInputText && !_sending ? 1.0 : 0.94,
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: (_sending || !_hasInputText)
+                              ? colors.accent.withValues(alpha: 0.45)
+                              : colors.accent,
+                          borderRadius: ZunoRadius.smBorder,
+                        ),
+                        alignment: Alignment.center,
+                        child: Icon(
+                          Icons.send_rounded,
+                          color: colors.onAccent,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }

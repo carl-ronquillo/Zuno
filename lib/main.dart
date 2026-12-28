@@ -55,6 +55,9 @@ final class _ZunoAppState extends ConsumerState<ZunoApp>
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
       unawaited(ref.read(restTimerProvider.notifier).onAppBackgrounded());
+      // Archive current Uno conversation into history so next app open starts
+      // with a clean empty chat while keeping past chats accessible in History.
+      ref.read(coachActiveThreadProvider.notifier).resetForNewSession();
     }
   }
 
