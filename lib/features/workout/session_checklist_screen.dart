@@ -46,6 +46,12 @@ final class _SessionChecklistScreenState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    unawaited(
+      SessionRepository.saveActiveWorkoutRoute(
+        sessionId: widget.sessionId,
+        route: '/workout/${widget.sessionId}',
+      ),
+    );
     _load();
     _clockTick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) {
@@ -58,10 +64,18 @@ final class _SessionChecklistScreenState
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final ctrl = ref.read(restTimerProvider.notifier);
     if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive) {
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      unawaited(
+        SessionRepository.saveActiveWorkoutRoute(
+          sessionId: widget.sessionId,
+          route: '/workout/${widget.sessionId}',
+        ),
+      );
       unawaited(ctrl.onAppBackgrounded());
     } else if (state == AppLifecycleState.resumed) {
       unawaited(ctrl.hideOverlay());
+      unawaited(_load());
     }
   }
 

@@ -2,11 +2,30 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
 import 'package:zuno/domain/progression_engine.dart';
 import 'package:zuno/features/auth/auth_state.dart';
+
+const String _kActiveWorkoutRouteKey = 'zuno.active_workout.route';
+const String _kActiveWorkoutSessionIdKey = 'zuno.active_workout.session_id';
+const String _kActiveExerciseDraftPrefix = 'zuno.active_workout.draft.';
+
+final class ActiveWorkoutSummary {
+  const ActiveWorkoutSummary({
+    required this.session,
+    required this.completedSets,
+    required this.totalTargetSets,
+    required this.exerciseCount,
+  });
+
+  final WorkoutSessionsTableData session;
+  final int completedSets;
+  final int totalTargetSets;
+  final int exerciseCount;
+}
 
 final sessionRepositoryProvider = Provider<SessionRepository>((ref) {
   final db = ref.watch(zunoDatabaseProvider);
@@ -75,6 +94,10 @@ final class SessionRepository {
             ),
           );
     }
+    await saveActiveWorkoutRoute(
+      sessionId: sessionId,
+      route: '/workout/$sessionId',
+    );
     return sessionId;
   }
 
@@ -95,7 +118,118 @@ final class SessionRepository {
             updatedAt: Value(now),
           ),
         );
+    await saveActiveWorkoutRoute(
+      sessionId: sessionId,
+      route: '/workout/$sessionId',
+    );
     return sessionId;
+  }
+
+  /// Persists the exact in-progress workout route so returning from Home or
+  /// app eviction puts the user right back into their active workout.
+  static Future<void> saveActiveWorkoutRoute({
+    required String sessionId,
+    required String route,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_kActiveWorkoutSessionIdKey, sessionId);
+      await prefs.setString(_kActiveWorkoutRouteKey, route);
+    } catch (_) {}
+  }
+
+  static Future<String?> readActiveWorkoutRoute(String sessionId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedId = prefs.getString(_kActiveWorkoutSessionIdKey);
+      if (savedId != sessionId) return null;
+      return prefs.getString(_kActiveWorkoutRouteKey);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> clearActiveWorkoutRoute() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_kActiveWorkoutRouteKey);
+      await prefs.remove(_kActiveWorkoutSessionIdKey);
+      final draftKeys = prefs
+          .getKeys()
+          .where((k) => k.startsWith(_kActiveExerciseDraftPrefix))
+          .toList();
+      for (final key in draftKeys) {
+        await prefs.remove(key);
+      }
+    } catch (_) {}
+  }
+
+  static Future<void> saveExerciseDraft({
+    required String sessionExerciseId,
+    required List<Map<String, Object?>> rows,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        '$_kActiveExerciseDraftPrefix$sessionExerciseId',
+        jsonEncode(rows),
+      );
+    } catch (_) {}
+  }
+
+  static Future<List<Map<String, Object?>>> readExerciseDraft(
+    String sessionExerciseId,
+  ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(
+        '$_kActiveExerciseDraftPrefix$sessionExerciseId',
+      );
+      if (raw == null || raw.isEmpty) return const <Map<String, Object?>>[];
+      final decoded = jsonDecode(raw) as List<Object?>;
+      return decoded.whereType<Map<String, Object?>>().toList();
+    } catch (_) {
+      return const <Map<String, Object?>>[];
+    }
+  }
+
+  static Future<void> clearExerciseDraft(String sessionExerciseId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('$_kActiveExerciseDraftPrefix$sessionExerciseId');
+    } catch (_) {}
+  }
+
+  /// Returns the newest unfinished in-progress workout for the current account,
+  /// or null if no workout is currently running.
+  Future<ActiveWorkoutSummary?> getActiveInProgressSession() async {
+    final session =
+        await (db.select(db.workoutSessionsTable)
+              ..where(
+                (t) =>
+                    t.userId.equals(userId) &
+                    t.status.equals('in_progress') &
+                    t.deletedAt.isNull(),
+              )
+              ..orderBy([(t) => OrderingTerm.desc(t.startedAt)])
+              ..limit(1))
+            .getSingleOrNull();
+    if (session == null) return null;
+
+    final exRows = await getSessionExercises(session.id);
+    var completed = 0;
+    var targets = 0;
+    for (final ex in exRows) {
+      targets += ex.targetSets;
+      final sets = await getSetsForExercise(ex.id);
+      completed += sets.length;
+    }
+    return ActiveWorkoutSummary(
+      session: session,
+      completedSets: completed,
+      totalTargetSets: targets,
+      exerciseCount: exRows.length,
+    );
   }
 
   Future<String> addExerciseToSession({
@@ -359,6 +493,7 @@ final class SessionRepository {
         updatedAt: Value(now),
       ),
     );
+    await clearActiveWorkoutRoute();
   }
 
   Future<WorkoutSessionsTableData> finishSession({
@@ -418,6 +553,8 @@ final class SessionRepository {
         'updated_at': now.toIso8601String(),
       }),
     );
+
+    await clearActiveWorkoutRoute();
 
     return (db.select(
       db.workoutSessionsTable,

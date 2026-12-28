@@ -9,6 +9,7 @@ import 'package:zuno/core/motion/zuno_motion.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 import 'package:zuno/core/utils/app_bootstrap.dart';
 import 'package:zuno/core/widgets/zuno_fitness_logo.dart';
+import 'package:zuno/data/repositories/session_repository.dart';
 import 'package:zuno/features/splash/launch_timeline.dart';
 
 /// Sleek Instagram/Apple-inspired Expanding Hero Reveal launch screen:
@@ -85,14 +86,42 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
     }
   }
 
-  void _finishNavigation(BootstrapResult result) {
+  Future<void> _finishNavigation(BootstrapResult result) async {
     if (_navigated || !mounted) return;
     _navigated = true;
     if (widget.onCompleted != null) {
       widget.onCompleted!();
       return;
     }
-    context.go(result.initialRoute);
+
+    // If the user left mid-workout (Home button or app eviction), restore them
+    // directly back into their active workout with Home underneath so Back works!
+    if (result.initialRoute == '/today') {
+      try {
+        final active = await ref
+            .read(sessionRepositoryProvider)
+            .getActiveInProgressSession();
+        if (!mounted) return;
+        if (active != null) {
+          final savedRoute = await SessionRepository.readActiveWorkoutRoute(
+            active.session.id,
+          );
+          if (!mounted) return;
+          context.go('/today');
+          final target =
+              (savedRoute != null &&
+                  savedRoute.startsWith('/workout/${active.session.id}'))
+              ? savedRoute
+              : '/workout/${active.session.id}';
+          unawaited(context.push(target));
+          return;
+        }
+      } catch (_) {}
+    }
+
+    if (mounted) {
+      context.go(result.initialRoute);
+    }
   }
 
   @override

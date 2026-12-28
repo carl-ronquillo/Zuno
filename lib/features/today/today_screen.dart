@@ -27,6 +27,7 @@ final class TodayScreen extends ConsumerStatefulWidget {
 final class _TodayScreenState extends ConsumerState<TodayScreen> {
   UserSettingsTableData? _settings;
   PlanDaysTableData? _todayDay;
+  ActiveWorkoutSummary? _activeWorkout;
   List<String> _todayExercises = const <String>[];
   Set<String> _completedDates = <String>{};
   DailyNutritionTotals? _todayNutrition;
@@ -117,6 +118,7 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
     }
 
     final sessions = await sRepo.listCompletedSessions();
+    final activeWorkout = await sRepo.getActiveInProgressSession();
     final dates = sessions.map((s) => _iso(s.startedAt)).toSet();
     final nutr = await nRepo.getDailyTotals(_iso(DateTime.now()));
 
@@ -124,11 +126,57 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
       setState(() {
         _settings = settings;
         _todayDay = matched;
+        _activeWorkout = activeWorkout;
         _todayExercises = preview;
         _completedDates = dates;
         _todayNutrition = nutr;
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _resumeActiveWorkout(ActiveWorkoutSummary active) async {
+    final savedRoute = await SessionRepository.readActiveWorkoutRoute(
+      active.session.id,
+    );
+    if (!mounted) return;
+    final target =
+        (savedRoute != null &&
+            savedRoute.startsWith('/workout/${active.session.id}'))
+        ? savedRoute
+        : '/workout/${active.session.id}';
+    await context.push(target);
+    await _load();
+  }
+
+  Future<void> _confirmDiscardActive(ActiveWorkoutSummary active) async {
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Discard saved workout?'),
+        content: Text(
+          active.completedSets > 0
+              ? 'You have ${active.completedSets} logged ${active.completedSets == 1 ? 'set' : 'sets'} in ${active.session.title}. Discarding will erase them.'
+              : 'Stop ${active.session.title} and remove it?',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Keep Workout'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(
+              'Discard',
+              style: TextStyle(color: ZunoColors.of(ctx).accent),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (discard == true) {
+      await ref.read(sessionRepositoryProvider).discardSession(active.session.id);
+      await _load();
     }
   }
 
@@ -177,6 +225,79 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
         const SizedBox(height: 2),
         Text(greeting, style: ZunoTextStyles.headingLarge(colors.text)),
         const SizedBox(height: ZunoSpacing.s16),
+        if (_activeWorkout != null) ...<Widget>[
+          Container(
+            padding: const EdgeInsets.all(ZunoSpacing.s16),
+            decoration: BoxDecoration(
+              color: colors.accent.withValues(alpha: colors.isDark ? 0.16 : 0.09),
+              borderRadius: ZunoRadius.mdBorder,
+              border: Border.all(color: colors.accent, width: 1.5),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Container(
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(
+                        color: colors.accent,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'WORKOUT IN PROGRESS',
+                      style: ZunoTextStyles.labelMono(
+                        colors.accentText,
+                      ).copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '${now.difference(_activeWorkout!.session.startedAt).inMinutes.clamp(0, 999)}m',
+                      style: ZunoTextStyles.labelMono(colors.textSecondary),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _activeWorkout!.session.title,
+                  style: ZunoTextStyles.headingLarge(colors.text),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${_activeWorkout!.completedSets} of ${_activeWorkout!.totalTargetSets} sets logged • Your progress is safely saved',
+                  style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+                ),
+                const SizedBox(height: ZunoSpacing.s12),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      flex: 2,
+                      child: ZunoButton(
+                        label: 'Resume Workout',
+                        icon: Icons.play_arrow_rounded,
+                        compact: true,
+                        onPressed: () => _resumeActiveWorkout(_activeWorkout!),
+                      ),
+                    ),
+                    const SizedBox(width: ZunoSpacing.s8),
+                    Expanded(
+                      child: ZunoButton(
+                        label: 'Discard',
+                        compact: true,
+                        variant: ZunoButtonVariant.secondary,
+                        onPressed: () => _confirmDiscardActive(_activeWorkout!),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: ZunoSpacing.s12),
+        ],
         // Lively Athletic Hero Card with bespoke Olympic Plate watermark backdrop
         Container(
           decoration: BoxDecoration(
@@ -307,9 +428,15 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
                   const SizedBox(height: ZunoSpacing.s16),
                   if (_todayDay != null)
                     ZunoButton(
-                      label: 'Start ${_todayDay!.name}',
+                      label: _activeWorkout != null
+                          ? 'Resume ${_activeWorkout!.session.title}'
+                          : 'Start ${_todayDay!.name}',
                       icon: Icons.play_arrow_rounded,
                       onPressed: () async {
+                        if (_activeWorkout != null) {
+                          await _resumeActiveWorkout(_activeWorkout!);
+                          return;
+                        }
                         final sessionId = await ref
                             .read(sessionRepositoryProvider)
                             .startSessionFromPlanDay(_todayDay!);

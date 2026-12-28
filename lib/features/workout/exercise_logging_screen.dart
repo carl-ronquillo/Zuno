@@ -66,7 +66,8 @@ final class _EditableSetRow {
 }
 
 final class _ExerciseLoggingScreenState
-    extends ConsumerState<ExerciseLoggingScreen> {
+    extends ConsumerState<ExerciseLoggingScreen>
+    with WidgetsBindingObserver {
   final List<_EditableSetRow> _rows = <_EditableSetRow>[];
   List<SetsTableData> _lastSessionSets = const <SetsTableData>[];
 
@@ -88,6 +89,14 @@ final class _ExerciseLoggingScreenState
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(
+      SessionRepository.saveActiveWorkoutRoute(
+        sessionId: widget.sessionId,
+        route:
+            '/workout/${widget.sessionId}/exercise/${widget.sessionExerciseId}',
+      ),
+    );
     _load();
     _timerTick = Timer.periodic(const Duration(milliseconds: 500), (_) {
       final timer = ref.read(restTimerProvider);
@@ -101,7 +110,40 @@ final class _ExerciseLoggingScreenState
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      unawaited(_persistDraftsAndRoute());
+    }
+  }
+
+  Future<void> _persistDraftsAndRoute() async {
+    await SessionRepository.saveActiveWorkoutRoute(
+      sessionId: widget.sessionId,
+      route:
+          '/workout/${widget.sessionId}/exercise/${widget.sessionExerciseId}',
+    );
+    final drafts = <Map<String, Object?>>[
+      for (final r in _rows)
+        <String, Object?>{
+          'logged': r.isLogged,
+          'weight': r.weightCtrl.text.trim(),
+          'reps': r.repsCtrl.text.trim(),
+          'unit': UnitConverter.unitCode(r.unit),
+          'warmup': r.isWarmup,
+        },
+    ];
+    await SessionRepository.saveExerciseDraft(
+      sessionExerciseId: widget.sessionExerciseId,
+      rows: drafts,
+    );
+  }
+
+  @override
   void dispose() {
+    unawaited(_persistDraftsAndRoute());
+    WidgetsBinding.instance.removeObserver(this);
     _timerTick?.cancel();
     for (final r in _rows) {
       r.dispose();
@@ -141,16 +183,17 @@ final class _ExerciseLoggingScreenState
     SessionExercisesTableData target,
     List<SetsTableData> loggedSets,
     List<SetsTableData> lastSets,
-    WeightUnit defaultUnit,
-  ) {
+    WeightUnit defaultUnit, {
+    List<Map<String, Object?>> savedDrafts = const <Map<String, Object?>>[],
+  }) {
     for (final r in _rows) {
       r.dispose();
     }
     _rows.clear();
 
     final desiredCount = math.max(
-      target.targetSets + _extraRows,
-      loggedSets.length,
+      math.max(target.targetSets + _extraRows, loggedSets.length),
+      savedDrafts.length,
     );
 
     for (var i = 0; i < desiredCount; i++) {
@@ -172,7 +215,17 @@ final class _ExerciseLoggingScreenState
         var rowUnit = defaultUnit;
         var weightPrefill = rowUnit == WeightUnit.plates ? '5' : '20';
         var repsPrefill = '${target.targetRepMin}';
-        if (i < lastSets.length) {
+        var warmupPrefill = false;
+        if (i < savedDrafts.length && savedDrafts[i]['logged'] != true) {
+          final d = savedDrafts[i];
+          final u = d['unit']?.toString();
+          final w = d['weight']?.toString();
+          final rp = d['reps']?.toString();
+          if (u != null && u.isNotEmpty) rowUnit = UnitConverter.parseUnit(u);
+          if (w != null && w.isNotEmpty) weightPrefill = w;
+          if (rp != null && rp.isNotEmpty) repsPrefill = rp;
+          warmupPrefill = d['warmup'] == true;
+        } else if (i < lastSets.length) {
           rowUnit = UnitConverter.parseUnit(lastSets[i].displayUnit);
           weightPrefill = _displayWeightText(lastSets[i].weightKg, rowUnit);
           repsPrefill = '${lastSets[i].reps}';
@@ -188,6 +241,7 @@ final class _ExerciseLoggingScreenState
         _rows.add(
           _EditableSetRow(
             unit: rowUnit,
+            isWarmup: warmupPrefill,
             weightCtrl: TextEditingController(text: weightPrefill),
             repsCtrl: TextEditingController(text: repsPrefill),
           ),
@@ -239,6 +293,10 @@ final class _ExerciseLoggingScreenState
     );
     final plateau = ProgressionEngine.detectPlateau(history);
 
+    final savedDrafts = await SessionRepository.readExerciseDraft(
+      widget.sessionExerciseId,
+    );
+
     if (mounted) {
       setState(() {
         _sessionEx = target;
@@ -249,7 +307,13 @@ final class _ExerciseLoggingScreenState
         _progressionCard = prog;
         _plateauCard = plateau;
         _hasOverlayPerm = hasOverlay;
-        _rebuildRows(target, sets, lastSets, resolvedUnit);
+        _rebuildRows(
+          target,
+          sets,
+          lastSets,
+          resolvedUnit,
+          savedDrafts: savedDrafts,
+        );
       });
     }
   }
@@ -371,7 +435,8 @@ final class _ExerciseLoggingScreenState
         formBroke: _formShaky,
       );
       unawaited(HapticFeedback.selectionClick());
-      await _load(preserveUnit: true);
+      await SessionRepository.clearExerciseDraft(widget.sessionExerciseId);
+    await _load(preserveUnit: true);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Updated set ${index + 1}.')),
@@ -410,6 +475,7 @@ final class _ExerciseLoggingScreenState
             formBroke: _formShaky,
           );
 
+    await SessionRepository.clearExerciseDraft(widget.sessionExerciseId);
     await _load(preserveUnit: true);
     if (mounted) {
       setState(() {
@@ -425,7 +491,8 @@ final class _ExerciseLoggingScreenState
     final row = _rows[index];
     if (row.savedSet != null) {
       await ref.read(sessionRepositoryProvider).deleteSet(row.savedSet!.id);
-      await _load(preserveUnit: true);
+      await SessionRepository.clearExerciseDraft(widget.sessionExerciseId);
+    await _load(preserveUnit: true);
     } else if (_rows.length > 1) {
       setState(() {
         row.dispose();
@@ -533,7 +600,8 @@ final class _ExerciseLoggingScreenState
             repMax: int.tryParse(maxCtrl.text) ?? ex.targetRepMax,
             restSec: int.tryParse(restCtrl.text) ?? ex.restSec,
           );
-      await _load(preserveUnit: true);
+      await SessionRepository.clearExerciseDraft(widget.sessionExerciseId);
+    await _load(preserveUnit: true);
     }
     setsCtrl.dispose();
     minCtrl.dispose();
