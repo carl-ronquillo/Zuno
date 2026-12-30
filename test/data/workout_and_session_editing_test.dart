@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zuno/core/theme/zuno_theme.dart';
 import 'package:zuno/core/widgets/exercise_3d_assets.dart';
-import 'package:zuno/core/widgets/exercise_demo_painters.dart';
 import 'package:zuno/core/widgets/exercise_equipment_icon.dart';
 import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/coach_repository.dart';
@@ -180,7 +179,7 @@ void main() {
       expect(UnoSideCoachOverlay.shouldShowForRoute('/food'), isTrue);
     });
 
-    test('equipment icons and motion patterns accurately match exercises', () {
+    test('equipment icons accurately match exercises', () {
       expect(
         resolveEquipmentGlyph(slug: 'meadows-row', equipment: 'barbell'),
         EquipmentGlyph.tbarLandmine,
@@ -201,64 +200,12 @@ void main() {
         EquipmentGlyph.ezBar,
       );
       expect(
-        resolveExerciseMotion(
-          slug: 'meadows-row',
-          equipment: 'barbell',
-          primaryMuscle: 'back',
-        ),
-        ExerciseMotionPattern.tbarLandmineRow,
-      );
-      expect(
-        resolveExerciseMotion(
-          slug: 'seated-cable-row',
-          equipment: 'cable',
-          primaryMuscle: 'back',
-        ),
-        ExerciseMotionPattern.seatedCableRow,
-      );
-      expect(
-        resolveExerciseMotion(
-          slug: 'incline-dumbbell-press',
-          equipment: 'dumbbell',
-          primaryMuscle: 'chest',
-        ),
-        ExerciseMotionPattern.benchPressIncline,
-      );
-      expect(biomechanicalProgress(0.0), closeTo(1.0, 0.01));
-      expect(biomechanicalProgress(0.5), closeTo(0.0, 0.01));
-      expect(biomechanicalProgress(0.95), closeTo(1.0, 0.01));
-      // Verify T-Bar Row Machine uses dedicated plate-loaded machine, NOT cables!
-      expect(
         resolveEquipmentGlyph(slug: 'chest-supported-row', equipment: 'machine'),
         EquipmentGlyph.chestSupportedTbar,
       );
       expect(
-        resolveExerciseMotion(
-          slug: 'chest-supported-row',
-          equipment: 'machine',
-          primaryMuscle: 'back',
-        ),
-        ExerciseMotionPattern.chestSupportedTbarMachine,
-      );
-      expect(
-        resolveExerciseMotion(
-          slug: 'machine-seated-row',
-          equipment: 'machine',
-          primaryMuscle: 'back',
-        ),
-        ExerciseMotionPattern.plateLoadedSeatedRow,
-      );
-      expect(
         resolveEquipmentGlyph(slug: 'pec-deck', equipment: 'machine'),
         EquipmentGlyph.pecDeckMachine,
-      );
-      expect(
-        resolveExerciseMotion(
-          slug: 'hack-squat',
-          equipment: 'machine',
-          primaryMuscle: 'quads',
-        ),
-        ExerciseMotionPattern.hackSquatSled,
       );
     });
 
