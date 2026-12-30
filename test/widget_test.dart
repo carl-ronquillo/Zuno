@@ -10,7 +10,8 @@ import 'package:zuno/main.dart';
 
 final class _FakeSyncEngine extends SyncEngine {
   @override
-  SyncStatus build() => const SyncStatus(phase: SyncPhase.synced, pendingCount: 0);
+  SyncStatus build() =>
+      const SyncStatus(phase: SyncPhase.synced, pendingCount: 0);
 
   @override
   Future<void> flushOutbox() async {}

@@ -50,9 +50,8 @@ final class ActiveWorkoutResumeBanner extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 'WORKOUT IN PROGRESS',
-                style: ZunoTextStyles.labelMono(
-                  colors.accentText,
-                ).copyWith(fontWeight: FontWeight.w800),
+                style: ZunoTextStyles.labelMono(colors.accentText)
+                    .copyWith(fontWeight: FontWeight.w800),
               ),
               const Spacer(),
               Text(
@@ -118,14 +117,15 @@ final class AthleticHeroBackdropPainter extends CustomPainter {
       center,
       size.width * 0.52,
       Paint()
-        ..shader = RadialGradient(
-          colors: <Color>[
-            accent.withValues(alpha: isDark ? 0.16 : 0.10),
-            accent.withValues(alpha: 0),
-          ],
-        ).createShader(
-          Rect.fromCircle(center: center, radius: size.width * 0.52),
-        ),
+        ..shader =
+            RadialGradient(
+              colors: <Color>[
+                accent.withValues(alpha: isDark ? 0.16 : 0.10),
+                accent.withValues(alpha: 0),
+              ],
+            ).createShader(
+              Rect.fromCircle(center: center, radius: size.width * 0.52),
+            ),
     );
     final ringPaint = Paint()
       ..color = (isDark ? Colors.white : accent).withValues(

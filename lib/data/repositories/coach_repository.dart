@@ -147,20 +147,15 @@ final class CoachRepository {
 
   Future<void> deleteThread(String threadId) async {
     final now = DateTime.now();
-    await (db.update(db.chatThreadsTable)..where((t) => t.id.equals(threadId)))
-        .write(
-          ChatThreadsTableCompanion(
-            deletedAt: Value(now),
-            updatedAt: Value(now),
-          ),
-        );
+    await (db.update(
+      db.chatThreadsTable,
+    )..where((t) => t.id.equals(threadId))).write(
+      ChatThreadsTableCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+    );
     await (db.update(
       db.chatMessagesTable,
     )..where((t) => t.threadId.equals(threadId))).write(
-      ChatMessagesTableCompanion(
-        deletedAt: Value(now),
-        updatedAt: Value(now),
-      ),
+      ChatMessagesTableCompanion(deletedAt: Value(now), updatedAt: Value(now)),
     );
   }
 
@@ -220,13 +215,14 @@ final class CoachRepository {
         .map((m) => m.content)
         .toList();
     final contextTitle = generateContextTitle(userMsgs);
-    await (db.update(db.chatThreadsTable)..where((t) => t.id.equals(threadId)))
-        .write(
-          ChatThreadsTableCompanion(
-            title: Value(contextTitle),
-            updatedAt: Value(now),
-          ),
-        );
+    await (db.update(
+      db.chatThreadsTable,
+    )..where((t) => t.id.equals(threadId))).write(
+      ChatThreadsTableCompanion(
+        title: Value(contextTitle),
+        updatedAt: Value(now),
+      ),
+    );
 
     String replyText;
     String? provider;
@@ -262,7 +258,10 @@ final class CoachRepository {
               await client.auth.refreshSession();
               resp = await client.functions.invoke(
                 'coach-chat',
-                body: <String, Object>{'thread_id': threadId, 'message': capped},
+                body: <String, Object>{
+                  'thread_id': threadId,
+                  'message': capped,
+                },
               );
             } else {
               rethrow;
@@ -274,8 +273,7 @@ final class CoachRepository {
             provider = data['provider']?.toString();
             modelId = data['model_id']?.toString();
           } else {
-            replyText =
-                'Uno had trouble answering right now. Try sending your question again.';
+            replyText = 'Uno had trouble answering right now. Try sending your question again.';
           }
         }
       } on FunctionException catch (e) {
@@ -286,15 +284,13 @@ final class CoachRepository {
           replyText =
               'Uno is temporarily busy. Wait a few seconds and try again.';
         } else if (e.status == 401 || e.status == 403) {
-          replyText =
-              'Your session needs a quick refresh. Sign out and back in if this continues.';
+          replyText = 'Your session needs a quick refresh. Sign out and back in if this continues.';
         } else {
           replyText =
               'Uno ran into a server hiccup (code ${e.status}). Try again in a moment.';
         }
       } catch (_) {
-        replyText =
-            'Uno could not reach the server. Check your Wi-Fi or mobile data and try again.';
+        replyText = 'Uno could not reach the server. Check your Wi-Fi or mobile data and try again.';
       }
     }
 

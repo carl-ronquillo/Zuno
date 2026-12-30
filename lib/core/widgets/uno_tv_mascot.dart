@@ -370,8 +370,7 @@ final class _UnoTvPainter extends CustomPainter {
     // Mirror horizontally when docked on left edge; flip upside-down when hanging from top!
     final mirrorX = pose == UnoPose.dockedLeft;
     final hangUpsideDown = pose == UnoPose.dockedTop;
-    final isSideDocked =
-        pose == UnoPose.peek || pose == UnoPose.dockedLeft;
+    final isSideDocked = pose == UnoPose.peek || pose == UnoPose.dockedLeft;
 
     canvas.save();
     if (mirrorX) {
@@ -444,7 +443,7 @@ final class _UnoTvPainter extends CustomPainter {
         eyeLookX = math.sin(rad * 2) * 0.35;
         antennaSway = math.sin(rad * 4) * 0.10 + sitBounce * 0.16;
       case UnoPose.dragging:
-        // Excited "Wooo!" mid-air carry — leans & stretches into drag velocity!
+        // Excited "Wooo!" mid-air carry: leans and stretches into drag velocity!
         final dxClamp = dragTilt.dx.clamp(-1.0, 1.0);
         final dyClamp = dragTilt.dy.clamp(-1.0, 1.0);
         headTilt = (dxClamp * 0.34) + math.sin(rad * 18) * 0.06;
@@ -482,12 +481,8 @@ final class _UnoTvPainter extends CustomPainter {
         final waveBeat = _window(0.55, 0.72);
         final miniHop = _window(0.86, 0.94);
         hop = miniHop * s * 0.075 + tapPop * s * 0.09;
-        headTilt =
-            curious * 0.11 -
-            waveBeat * 0.06 +
-            math.sin(rad * 2) * 0.025;
-        eyeLookX =
-            _window(0.18, 0.30) * 0.45 - _window(0.30, 0.42) * 0.40;
+        headTilt = curious * 0.11 - waveBeat * 0.06 + math.sin(rad * 2) * 0.025;
+        eyeLookX = _window(0.18, 0.30) * 0.45 - _window(0.30, 0.42) * 0.40;
         eyeLookY = -curious * 0.15;
         leftArmWave = waveBeat + tapPop;
         antennaSway =
@@ -515,10 +510,10 @@ final class _UnoTvPainter extends CustomPainter {
 
     // Squash & stretch tied to hop + drag/giggle physics
     final stretchY =
-        (1.0 + (hop / s) * 0.42 - (tapPop > 0.85 ? 0.06 : 0.0)) *
-        extraStretchY;
+        (1.0 + (hop / s) * 0.42 - (tapPop > 0.85 ? 0.06 : 0.0)) * extraStretchY;
     final squashX = (1.0 / math.sqrt(stretchY)) * extraSquashX;
-    final breathY = math.sin(rad * (pose == UnoPose.sleepy ? 2 : 4)) * s * 0.008;
+    final breathY =
+        math.sin(rad * (pose == UnoPose.sleepy ? 2 : 4)) * s * 0.008;
 
     // Ground contact shadow (omitted in edge-peeks, top hang, and mid-air drag)
     if (!isSideDocked && !hangUpsideDown && pose != UnoPose.dragging) {
@@ -693,7 +688,10 @@ final class _UnoTvPainter extends CustomPainter {
         canvas.drawCircle(
           tip,
           s * 0.055,
-          Paint()..color = red.withValues(alpha: 0.25 + 0.18 * math.sin(rad * 8).abs()),
+          Paint()
+            ..color = red.withValues(
+              alpha: 0.25 + 0.18 * math.sin(rad * 8).abs(),
+            ),
         );
       }
       canvas.drawCircle(tip, s * 0.036, Paint()..color = red);
@@ -965,7 +963,10 @@ final class _UnoTvPainter extends CustomPainter {
       }
     } else {
       // Classic adorable tall pill eyes (from attached reference!) with smooth blink
-      final eyeH = (s * 0.125 * (1.0 - blink * 0.88)).clamp(s * 0.016, s * 0.13);
+      final eyeH = (s * 0.125 * (1.0 - blink * 0.88)).clamp(
+        s * 0.016,
+        s * 0.13,
+      );
       final eyeW = s * 0.056 + blink * s * 0.012;
       for (final c in <Offset>[leftEyeCenter, rightEyeCenter]) {
         canvas.drawRRect(
@@ -1151,14 +1152,11 @@ final class _UnoTvPainter extends CustomPainter {
       canvas.drawCircle(hand, s * 0.052, inkStroke);
     }
 
-    // LEFT ARM (viewer's left — waves hello in peek/idle/happy/pointing!)
+    // LEFT ARM (viewer's left: waves hello in peek/idle/happy/pointing!)
     final lShoulder = Offset(s * 0.17, s * 0.48);
     if (leftArmWave > 0.05) {
       final waveOsc = math.sin(rad * 14) * 0.28 * leftArmWave;
-      final lElbow = Offset(
-        s * 0.085,
-        s * (0.48 - 0.10 * leftArmWave),
-      );
+      final lElbow = Offset(s * 0.085, s * (0.48 - 0.10 * leftArmWave));
       final lHand = Offset(
         lElbow.dx + math.sin(-0.45 + waveOsc) * s * 0.13,
         lElbow.dy - math.cos(-0.45 + waveOsc) * s * 0.14,
@@ -1173,7 +1171,7 @@ final class _UnoTvPainter extends CustomPainter {
       );
     }
 
-    // RIGHT ARM (viewer's right — grips screen edge when docked, chin-tap in thinking, cheer/flail!)
+    // RIGHT ARM (viewer's right: grips screen edge when docked, chin-tap in thinking, cheer/flail!)
     final rShoulder = Offset(s * 0.83, s * 0.48);
     if (pose == UnoPose.peek || pose == UnoPose.dockedLeft) {
       drawArticulatedArm(

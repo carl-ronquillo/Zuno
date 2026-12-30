@@ -117,12 +117,9 @@ final class WorkoutRepository {
     final payload = userSettingsToRemotePayload(saved);
 
     // Replace any older queued settings rows so sync never stalls on stale payloads.
-    await (db.delete(db.syncOutboxTable)
-          ..where(
-            (t) =>
-                t.targetTable.equals('user_settings') &
-                t.recordId.equals(id),
-          ))
+    await (db.delete(db.syncOutboxTable)..where(
+          (t) => t.targetTable.equals('user_settings') & t.recordId.equals(id),
+        ))
         .go();
 
     // Best-effort immediate push when signed in & online so onboarding never resets.
@@ -396,9 +393,8 @@ final class WorkoutRepository {
   }
 
   Future<PlanDaysTableData?> getPlanDayById(String planDayId) {
-    return (db.select(
-      db.planDaysTable,
-    )..where((t) => t.id.equals(planDayId) & t.deletedAt.isNull()))
+    return (db.select(db.planDaysTable)
+          ..where((t) => t.id.equals(planDayId) & t.deletedAt.isNull()))
         .getSingleOrNull();
   }
 
@@ -431,7 +427,9 @@ final class WorkoutRepository {
             id: dayId,
             userId: userId,
             planId: planId,
-            name: name.trim().isEmpty ? 'Workout ${existing.length + 1}' : name.trim(),
+            name: name.trim().isEmpty
+                ? 'Workout ${existing.length + 1}'
+                : name.trim(),
             sessionType: Value(sessionType),
             weekday: Value(weekday),
             sortOrder: Value(existing.length),

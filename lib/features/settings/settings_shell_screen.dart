@@ -101,7 +101,9 @@ final class _SettingsShellScreenState
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not export your data right now.')),
+          const SnackBar(
+            content: Text('Could not export your data right now.'),
+          ),
         );
       }
     } finally {
@@ -270,8 +272,7 @@ final class _SettingsShellScreenState
           const SizedBox(height: ZunoSpacing.s24),
           const ZunoSectionHeader(
             title: 'Starting Weight Unit & Rest',
-            subtitle:
-                'You can still mix kg, lbs, and plates freely on any exercise or set',
+            subtitle: 'You can still mix kg, lbs, and plates freely on any exercise or set',
           ),
           const SizedBox(height: ZunoSpacing.s8),
           ZunoCard(
@@ -445,9 +446,8 @@ final class _SettingsShellScreenState
           Center(
             child: Text(
               env.isConfigured ? 'Cloud sync connected' : 'Offline mode active',
-              style: ZunoTextStyles.bodyMedium(
-                colors.textSecondary,
-              ).copyWith(fontSize: 12.5),
+              style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                  .copyWith(fontSize: 12.5),
             ),
           ),
         ],

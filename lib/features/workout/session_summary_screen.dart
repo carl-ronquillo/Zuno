@@ -226,9 +226,8 @@ final class _StatCol extends StatelessWidget {
       children: <Widget>[
         Text(
           label,
-          style: ZunoTextStyles.bodyMedium(
-            colors.textSecondary,
-          ).copyWith(fontSize: 12.5),
+          style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+              .copyWith(fontSize: 12.5),
         ),
         const SizedBox(height: ZunoSpacing.s4),
         Text(

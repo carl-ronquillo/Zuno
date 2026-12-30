@@ -112,9 +112,7 @@ final class AuthController extends Notifier<AuthState> {
                   existing?.equipmentAccess,
             ),
             unitSystem: Value(
-              remote['unit_system'] as String? ??
-                  existing?.unitSystem ??
-                  'kg',
+              remote['unit_system'] as String? ?? existing?.unitSystem ?? 'kg',
             ),
             defaultRestSec: Value(
               (remote['default_rest_sec'] as num?)?.toInt() ??

@@ -14,12 +14,7 @@ import 'package:zuno/features/workout/rest_timer_controller.dart';
 
 const String kUnoTutorialSeenKey = 'zuno_uno_tutorial_seen_v1';
 
-enum TutorialVisualMode {
-  none,
-  startWorkout,
-  logSets,
-  floatingTimer,
-}
+enum TutorialVisualMode { none, startWorkout, logSets, floatingTimer }
 
 @immutable
 final class UnoTutorialStep {
@@ -79,8 +74,7 @@ final class UnoTutorialController extends Notifier<UnoTutorialState> {
       route: '/today',
       bubble: "Hi! I'm Uno!",
       title: 'Welcome to Zuno',
-      summary:
-          'I stay right on your screen while you train. Drag me anywhere out of the way, or tap me anytime to ask workout, form, or meal questions.',
+      summary: 'I stay right on your screen while you train. Drag me anywhere out of the way, or tap me anytime to ask workout, form, or meal questions.',
       tip: 'This quick live tour moves through the real tabs so you know where everything lives.',
       pose: UnoPose.idle,
       highlightTabIndex: 0,
@@ -91,8 +85,7 @@ final class UnoTutorialController extends Notifier<UnoTutorialState> {
       route: '/today',
       bubble: 'Start in 1 tap!',
       title: 'How to Start a Workout',
-      summary:
-          'Your next scheduled workout is always ready right on Home. Tap the red Start button to open your checklist, then tap Exercise 1 to begin.',
+      summary: 'Your next scheduled workout is always ready right on Home. Tap the red Start button to open your checklist, then tap Exercise 1 to begin.',
       tip: 'Want a different day? Open Workouts below and tap Start Workout on any day.',
       pose: UnoPose.pointing,
       highlightTabIndex: 0,
@@ -104,8 +97,7 @@ final class UnoTutorialController extends Notifier<UnoTutorialState> {
       route: '/plan',
       bubble: 'Super easy logging!',
       title: 'How to Log Sets & Finish',
-      summary:
-          'Inside an exercise, type your weight and reps, then tap the checkmark on the right. Your rest timer starts automatically, and tap Finish at the top when done.',
+      summary: 'Inside an exercise, type your weight and reps, then tap the checkmark on the right. Your rest timer starts automatically, and tap Finish at the top when done.',
       tip: 'Tap kg, lbs, or plt on any set row to mix plates and weights freely.',
       pose: UnoPose.happy,
       highlightTabIndex: 1,
@@ -117,8 +109,7 @@ final class UnoTutorialController extends Notifier<UnoTutorialState> {
       route: '/plan',
       bubble: 'Edit anything!',
       title: 'Workouts & Splits',
-      summary:
-          'Here is your Workouts tab. Tap Edit Routine on any day to adjust sets, reps, rest time, or swap lifts. You can switch splits anytime.',
+      summary: 'Here is your Workouts tab. Tap Edit Routine on any day to adjust sets, reps, rest time, or swap lifts. You can switch splits anytime.',
       tip: 'Short on time? Tap Quick 30-Min on any day for a fast session.',
       pose: UnoPose.pointing,
       highlightTabIndex: 1,
@@ -129,8 +120,7 @@ final class UnoTutorialController extends Notifier<UnoTutorialState> {
       route: '/exercises-tab',
       bubble: 'Tap any muscle!',
       title: '3D Body & Form Guides',
-      summary:
-          'Here is your Exercises tab. Tap directly on the 3D Male or Female model to filter lifts, then open any exercise to watch realistic 3D equipment form demos.',
+      summary: 'Here is your Exercises tab. Tap directly on the 3D Male or Female model to filter lifts, then open any exercise to watch realistic 3D equipment form demos.',
       tip: 'Every form guide includes plain-English cues and busy-machine swaps.',
       pose: UnoPose.happy,
       highlightTabIndex: 2,
@@ -141,8 +131,7 @@ final class UnoTutorialController extends Notifier<UnoTutorialState> {
       route: '/food',
       bubble: 'Fuel your gains!',
       title: 'Food & Protein Log',
-      summary:
-          'Welcome to your Food tab. Search Filipino dishes and everyday staples, scan barcodes, snap a meal photo, or copy yesterday in one tap.',
+      summary: 'Welcome to your Food tab. Search Filipino dishes and everyday staples, scan barcodes, snap a meal photo, or copy yesterday in one tap.',
       tip: 'Your daily protein goal stays front and center so recovery never lags.',
       pose: UnoPose.pointing,
       highlightTabIndex: 3,
@@ -153,8 +142,7 @@ final class UnoTutorialController extends Notifier<UnoTutorialState> {
       route: '/progress',
       bubble: 'Watch lifts grow!',
       title: 'Progress & Recovery',
-      summary:
-          'Your Progress tab tracks strength gains, body weight trends, and highlights which muscles are fresh or still recovering on your 3D body.',
+      summary: 'Your Progress tab tracks strength gains, body weight trends, and highlights which muscles are fresh or still recovering on your 3D body.',
       tip: 'Weekly check-ins give clear, plain-English suggestions if a lift slows down.',
       pose: UnoPose.thinking,
       highlightTabIndex: 4,
@@ -165,8 +153,7 @@ final class UnoTutorialController extends Notifier<UnoTutorialState> {
       route: '/today',
       bubble: 'Never miss a set!',
       title: 'Floating Rest Timer',
-      summary:
-          'Turn on "Display over other apps" so your Rest Timer floats cleanly while you switch to music or press Home. Tap the floating timer anytime (counting down or flashing red at 00:00) to jump straight back to Zuno.',
+      summary: 'Turn on "Display over other apps" so your Rest Timer floats cleanly while you switch to music or press Home. Tap the floating timer anytime (counting down or flashing red at 00:00) to jump straight back to Zuno.',
       tip: 'Tap the button below to turn it on now, or anytime later in Settings.',
       pose: UnoPose.happy,
       highlightTabIndex: 0,
@@ -327,10 +314,11 @@ final class _UnoLiveTutorialOverlayState
                   !step.showFloatingTimerDemo &&
                   viewW > 80)
                 Positioned(
-                  left: (((viewW / 5.0) * step.highlightTabIndex!) +
-                          (viewW / 10.0) -
-                          46)
-                      .clamp(8.0, math.max(8.0, viewW - 100)),
+                  left:
+                      (((viewW / 5.0) * step.highlightTabIndex!) +
+                              (viewW / 10.0) -
+                              46)
+                          .clamp(8.0, math.max(8.0, viewW - 100)),
                   bottom: bottomPad + 58,
                   child: _BottomTabSpotlight(
                     label: step.tabSpotlightLabel ?? 'HERE',
@@ -439,12 +427,13 @@ final class _UnoLiveTutorialOverlayState
                                             ),
                                             child: Text(
                                               'Skip',
-                                              style: ZunoTextStyles.bodyMedium(
-                                                colors.textSecondary,
-                                              ).copyWith(
-                                                fontSize: 12.5,
-                                                fontWeight: FontWeight.w700,
-                                              ),
+                                              style:
+                                                  ZunoTextStyles.bodyMedium(
+                                                    colors.textSecondary,
+                                                  ).copyWith(
+                                                    fontSize: 12.5,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
                                             ),
                                           ),
                                         ),
@@ -486,9 +475,8 @@ final class _UnoLiveTutorialOverlayState
 
                                   // Visual walkthrough widgets for key workflows
                                   if (step.visualMode ==
-                                      TutorialVisualMode.startWorkout) ...<
-                                    Widget
-                                  >[
+                                      TutorialVisualMode
+                                          .startWorkout) ...<Widget>[
                                     const _StartWorkoutPreviewCard(),
                                     const SizedBox(height: ZunoSpacing.s12),
                                   ] else if (step.visualMode ==
@@ -496,9 +484,8 @@ final class _UnoLiveTutorialOverlayState
                                     const _LogSetWalkthroughAnim(),
                                     const SizedBox(height: ZunoSpacing.s12),
                                   ] else if (step.visualMode ==
-                                      TutorialVisualMode.floatingTimer) ...<
-                                    Widget
-                                  >[
+                                      TutorialVisualMode
+                                          .floatingTimer) ...<Widget>[
                                     const _FloatingTimerWalkthroughAnim(),
                                     const SizedBox(height: ZunoSpacing.s12),
                                   ],
@@ -549,7 +536,8 @@ final class _UnoLiveTutorialOverlayState
                                           : 'Turn On Floating Rest Timer',
                                       icon: _overlayPermGranted
                                           ? Icons.check_circle_rounded
-                                          : Icons.picture_in_picture_alt_rounded,
+                                          : Icons
+                                                .picture_in_picture_alt_rounded,
                                       compact: true,
                                       variant: _overlayPermGranted
                                           ? ZunoButtonVariant.secondary
@@ -588,11 +576,10 @@ final class _UnoLiveTutorialOverlayState
                                                 color: i == tour.stepIndex
                                                     ? colors.accent
                                                     : i < tour.stepIndex
-                                                        ? colors.accent
-                                                            .withValues(
-                                                              alpha: 0.42,
-                                                            )
-                                                        : colors.line,
+                                                    ? colors.accent.withValues(
+                                                        alpha: 0.42,
+                                                      )
+                                                    : colors.line,
                                                 borderRadius:
                                                     BorderRadius.circular(6),
                                               ),
@@ -727,9 +714,7 @@ final class _FlowPill extends StatelessWidget {
               ? colors.accent.withValues(alpha: 0.16)
               : colors.surface2,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: highlight ? colors.accent : colors.line,
-          ),
+          border: Border.all(color: highlight ? colors.accent : colors.line),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -846,15 +831,9 @@ final class _LogSetWalkthroughAnimState extends State<_LogSetWalkthroughAnim>
                       ),
                     ),
                     const SizedBox(width: 8),
-                    _MiniFieldChip(
-                      text: '60 kg',
-                      focused: phase == 0,
-                    ),
+                    _MiniFieldChip(text: '60 kg', focused: phase == 0),
                     const SizedBox(width: 6),
-                    _MiniFieldChip(
-                      text: '10 reps',
-                      focused: phase == 0,
-                    ),
+                    _MiniFieldChip(text: '10 reps', focused: phase == 0),
                     const Spacer(),
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
@@ -907,14 +886,15 @@ final class _LogSetWalkthroughAnimState extends State<_LogSetWalkthroughAnim>
                           const SizedBox(width: 4),
                           Text(
                             checked ? 'Rest 01:30' : 'Rest Ready',
-                            style: ZunoTextStyles.bodyMedium(
-                              checked && !finished
-                                  ? colors.accentText
-                                  : colors.textSecondary,
-                            ).copyWith(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style:
+                                ZunoTextStyles.bodyMedium(
+                                  checked && !finished
+                                      ? colors.accentText
+                                      : colors.textSecondary,
+                                ).copyWith(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                           ),
                         ],
                       ),
@@ -945,10 +925,7 @@ final class _LogSetWalkthroughAnimState extends State<_LogSetWalkthroughAnim>
               const SizedBox(height: 8),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 5,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 decoration: BoxDecoration(
                   color: colors.accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
@@ -956,9 +933,8 @@ final class _LogSetWalkthroughAnimState extends State<_LogSetWalkthroughAnim>
                 child: Text(
                   caption,
                   textAlign: TextAlign.center,
-                  style: ZunoTextStyles.bodyMedium(
-                    colors.accentText,
-                  ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w700),
+                  style: ZunoTextStyles.bodyMedium(colors.accentText)
+                      .copyWith(fontSize: 11.5, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -990,9 +966,8 @@ final class _MiniFieldChip extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: ZunoTextStyles.bodyMedium(
-          colors.text,
-        ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w700),
+        style: ZunoTextStyles.bodyMedium(colors.text)
+            .copyWith(fontSize: 11.5, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -1192,9 +1167,8 @@ final class _FloatingTimerWalkthroughAnimState
                 child: Text(
                   stepCaption,
                   textAlign: TextAlign.center,
-                  style: ZunoTextStyles.bodyMedium(
-                    colors.accentText,
-                  ).copyWith(fontSize: 12, fontWeight: FontWeight.w700),
+                  style: ZunoTextStyles.bodyMedium(colors.accentText)
+                      .copyWith(fontSize: 12, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -1240,7 +1214,10 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    tp.paint(canvas, Offset(center.dx - tp.width / 2, center.dy - tp.height / 2));
+    tp.paint(
+      canvas,
+      Offset(center.dx - tp.width / 2, center.dy - tp.height / 2),
+    );
   }
 
   @override
@@ -1304,7 +1281,11 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
         ),
         const Radius.circular(8),
       );
-      final trackColor = Color.lerp(const Color(0xFF475166), positive, toggled)!;
+      final trackColor = Color.lerp(
+        const Color(0xFF475166),
+        positive,
+        toggled,
+      )!;
       canvas.drawRRect(trackRect, Paint()..color = trackColor);
       final thumbX = trackRect.left + 8 + toggled * 14;
       canvas.drawCircle(
@@ -1318,7 +1299,9 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
           trackRect.center,
           r,
           Paint()
-            ..color = accent.withValues(alpha: (1 - (localT - 0.22) / 0.43) * 0.7)
+            ..color = accent.withValues(
+              alpha: (1 - (localT - 0.22) / 0.43) * 0.7,
+            )
             ..style = PaintingStyle.stroke
             ..strokeWidth = 2,
         );
@@ -1340,13 +1323,7 @@ final class _FloatingTimerMiniPhonePainter extends CustomPainter {
         const Radius.circular(9),
       );
       canvas.drawRRect(barRect, Paint()..color = const Color(0xFF1F2533));
-      _drawText(
-        canvas,
-        'Rest 01:58',
-        barRect.center,
-        11.5,
-        Colors.white,
-      );
+      _drawText(canvas, 'Rest 01:58', barRect.center, 11.5, Colors.white);
       final homePill = RRect.fromRectAndRadius(
         Rect.fromCenter(
           center: Offset(cx, inner.bottom - 10),

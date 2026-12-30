@@ -268,8 +268,12 @@ final class _ExerciseLoggingScreenState
         .hasOverlayPermission();
 
     final prefs = await SharedPreferences.getInstance();
-    final savedExUnitCode = prefs.getString('zuno_ex_unit_${target.exerciseSlug}');
-    final savedPlateKg = prefs.getDouble('zuno_ex_plate_${target.exerciseSlug}');
+    final savedExUnitCode = prefs.getString(
+      'zuno_ex_unit_${target.exerciseSlug}',
+    );
+    final savedPlateKg = prefs.getDouble(
+      'zuno_ex_plate_${target.exerciseSlug}',
+    );
 
     // Smart natural default if user hasn't picked a per-exercise unit yet:
     // cable/machine exercises can start in plates or user's preference freely.
@@ -436,11 +440,10 @@ final class _ExerciseLoggingScreenState
       );
       unawaited(HapticFeedback.selectionClick());
       await SessionRepository.clearExerciseDraft(widget.sessionExerciseId);
-    await _load(preserveUnit: true);
+      await _load(preserveUnit: true);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Updated set ${index + 1}.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Updated set ${index + 1}.')));
       }
       return;
     }
@@ -492,7 +495,7 @@ final class _ExerciseLoggingScreenState
     if (row.savedSet != null) {
       await ref.read(sessionRepositoryProvider).deleteSet(row.savedSet!.id);
       await SessionRepository.clearExerciseDraft(widget.sessionExerciseId);
-    await _load(preserveUnit: true);
+      await _load(preserveUnit: true);
     } else if (_rows.length > 1) {
       setState(() {
         row.dispose();
@@ -601,7 +604,7 @@ final class _ExerciseLoggingScreenState
             restSec: int.tryParse(restCtrl.text) ?? ex.restSec,
           );
       await SessionRepository.clearExerciseDraft(widget.sessionExerciseId);
-    await _load(preserveUnit: true);
+      await _load(preserveUnit: true);
     }
     setsCtrl.dispose();
     minCtrl.dispose();
@@ -784,9 +787,8 @@ final class _ExerciseLoggingScreenState
                   const SizedBox(height: ZunoSpacing.s8),
                   Text(
                     barbellHint,
-                    style: ZunoTextStyles.bodyMedium(
-                      colors.positive,
-                    ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
+                    style: ZunoTextStyles.bodyMedium(colors.positive)
+                        .copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
                   ),
                 ],
               ],
@@ -812,9 +814,8 @@ final class _ExerciseLoggingScreenState
                       children: <Widget>[
                         Text(
                           _progressionCard!.headline,
-                          style: ZunoTextStyles.bodyMedium(
-                            colors.positive,
-                          ).copyWith(fontWeight: FontWeight.w700),
+                          style: ZunoTextStyles.bodyMedium(colors.positive)
+                              .copyWith(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -838,9 +839,8 @@ final class _ExerciseLoggingScreenState
                 children: <Widget>[
                   Text(
                     'Same weight for 3 workouts. Ideas to break through:',
-                    style: ZunoTextStyles.bodyMedium(
-                      colors.caution,
-                    ).copyWith(fontWeight: FontWeight.w700),
+                    style: ZunoTextStyles.bodyMedium(colors.caution)
+                        .copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
                   for (final opt in _plateauCard!.options.take(2))
@@ -977,9 +977,8 @@ final class _ExerciseLoggingScreenState
                       Expanded(
                         child: Text(
                           'Enter weight & reps, then tap the checkmark to log and start your rest timer.',
-                          style: ZunoTextStyles.bodyMedium(
-                            colors.textSecondary,
-                          ).copyWith(fontSize: 12),
+                          style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                              .copyWith(fontSize: 12),
                         ),
                       ),
                     ],
@@ -994,9 +993,11 @@ final class _ExerciseLoggingScreenState
                         child: Text(
                           'Set',
                           textAlign: TextAlign.center,
-                          style: ZunoTextStyles.bodyMedium(
-                            colors.textSecondary,
-                          ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
+                          style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                              .copyWith(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ),
                       Expanded(
@@ -1004,9 +1005,11 @@ final class _ExerciseLoggingScreenState
                         child: Text(
                           'Last',
                           textAlign: TextAlign.center,
-                          style: ZunoTextStyles.bodyMedium(
-                            colors.textSecondary,
-                          ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
+                          style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                              .copyWith(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ),
                       Expanded(
@@ -1014,9 +1017,11 @@ final class _ExerciseLoggingScreenState
                         child: Text(
                           'Weight + Unit',
                           textAlign: TextAlign.center,
-                          style: ZunoTextStyles.bodyMedium(
-                            colors.textSecondary,
-                          ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
+                          style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                              .copyWith(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ),
                       const SizedBox(width: 5),
@@ -1025,9 +1030,11 @@ final class _ExerciseLoggingScreenState
                         child: Text(
                           'Reps',
                           textAlign: TextAlign.center,
-                          style: ZunoTextStyles.bodyMedium(
-                            colors.textSecondary,
-                          ).copyWith(fontSize: 11.5, fontWeight: FontWeight.w600),
+                          style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                              .copyWith(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ),
                       const SizedBox(width: 66),
@@ -1058,9 +1065,8 @@ final class _ExerciseLoggingScreenState
               children: <Widget>[
                 Text(
                   'How hard did the set feel? (optional)',
-                  style: ZunoTextStyles.bodyMedium(
-                    colors.textSecondary,
-                  ).copyWith(fontSize: 13),
+                  style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                      .copyWith(fontSize: 13),
                 ),
                 const SizedBox(height: ZunoSpacing.s8),
                 Wrap(
@@ -1126,7 +1132,9 @@ final class _ExerciseLoggingScreenState
         border: Border.all(
           color: row.dirty
               ? colors.accent
-              : (isDone ? colors.positive.withValues(alpha: 0.45) : colors.line),
+              : (isDone
+                    ? colors.positive.withValues(alpha: 0.45)
+                    : colors.line),
         ),
       ),
       child: Row(
@@ -1169,9 +1177,8 @@ final class _ExerciseLoggingScreenState
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: ZunoTextStyles.bodyMedium(
-                colors.textSecondary,
-              ).copyWith(fontSize: 11.5),
+              style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                  .copyWith(fontSize: 11.5),
             ),
           ),
           // Inline Weight Input + Per-Set Free Unit Badge (tap to switch kg/plt/lbs!)
@@ -1312,9 +1319,8 @@ final class _CompactNumberField extends StatelessWidget {
         onChanged: onChanged,
         textAlign: TextAlign.center,
         keyboardType: TextInputType.numberWithOptions(decimal: allowDecimal),
-        style: ZunoTextStyles.bodyLarge(
-          colors.text,
-        ).copyWith(fontSize: 15, fontWeight: FontWeight.w700),
+        style: ZunoTextStyles.bodyLarge(colors.text)
+            .copyWith(fontSize: 15, fontWeight: FontWeight.w700),
         decoration: InputDecoration(
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(

@@ -49,11 +49,7 @@ final class CoachActiveThreadController extends Notifier<String?> {
 /// Shared interactive Uno chat panel used inside both the global
 /// slide-over side drawer and the standalone `/coach` screen.
 final class CoachChatPanel extends ConsumerStatefulWidget {
-  const CoachChatPanel({
-    super.key,
-    this.currentRoute = '/today',
-    this.onClose,
-  });
+  const CoachChatPanel({super.key, this.currentRoute = '/today', this.onClose});
 
   final String currentRoute;
   final VoidCallback? onClose;
@@ -119,7 +115,9 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
     _inputCtrl.dispose();
     _scrollCtrl.dispose();
     // Flush Android IME client state when closing the chat drawer/screen.
-    unawaited(SystemChannels.textInput.invokeMethod<void>('TextInput.clearClient'));
+    unawaited(
+      SystemChannels.textInput.invokeMethod<void>('TextInput.clearClient'),
+    );
     super.dispose();
   }
 
@@ -482,9 +480,8 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
                   ],
                   Text(
                     'Quick questions',
-                    style: ZunoTextStyles.bodyMedium(
-                      colors.textSecondary,
-                    ).copyWith(fontWeight: FontWeight.w600),
+                    style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                        .copyWith(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: ZunoSpacing.s8),
                   Wrap(
@@ -583,12 +580,13 @@ final class _CoachChatPanelState extends ConsumerState<CoachChatPanel> {
                         children: <Widget>[
                           Text(
                             isUser ? 'You' : 'Uno',
-                            style: ZunoTextStyles.bodyMedium(
-                              isUser ? colors.accentText : colors.positive,
-                            ).copyWith(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style:
+                                ZunoTextStyles.bodyMedium(
+                                  isUser ? colors.accentText : colors.positive,
+                                ).copyWith(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -796,15 +794,16 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay>
   @override
   void initState() {
     super.initState();
-    _snapCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 340),
-    )..addListener(() {
-        final anim = _snapAnim;
-        if (anim != null && mounted) {
-          setState(() => _position = anim.value);
-        }
-      });
+    _snapCtrl =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 340),
+        )..addListener(() {
+          final anim = _snapAnim;
+          if (anim != null && mounted) {
+            setState(() => _position = anim.value);
+          }
+        });
     _resetSleepTimer();
   }
 
@@ -822,7 +821,11 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay>
       setState(() => _isSleepy = false);
     }
     _sleepTimer = Timer(const Duration(seconds: 30), () {
-      if (mounted && !_isDragging && !_drawerOpen && !_isDizzy && !_isGiggling) {
+      if (mounted &&
+          !_isDragging &&
+          !_drawerOpen &&
+          !_isDizzy &&
+          !_isGiggling) {
         setState(() => _isSleepy = true);
       }
     });
@@ -860,7 +863,10 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay>
   Offset _clampedDockedPosition(UnoDockEdge edge, Offset current, Size screen) {
     final safeTop = MediaQuery.paddingOf(context).top + 54;
     final safeBottom =
-        (screen.height - MediaQuery.paddingOf(context).bottom - 90 - _mascotSize)
+        (screen.height -
+                MediaQuery.paddingOf(context).bottom -
+                90 -
+                _mascotSize)
             .clamp(safeTop + 40, screen.height - _mascotSize);
     final maxX = (screen.width - _mascotSize).clamp(0.0, screen.width);
 
@@ -906,16 +912,26 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay>
     final dy = details.delta.dy;
     final stepDist = details.delta.distance;
 
-    if ((dx.abs() > 4 && _lastDeltaX.abs() > 4 && dx.sign != _lastDeltaX.sign) ||
-        (dy.abs() > 4 && _lastDeltaY.abs() > 4 && dy.sign != _lastDeltaY.sign)) {
+    if ((dx.abs() > 4 &&
+            _lastDeltaX.abs() > 4 &&
+            dx.sign != _lastDeltaX.sign) ||
+        (dy.abs() > 4 &&
+            _lastDeltaY.abs() > 4 &&
+            dy.sign != _lastDeltaY.sign)) {
       _shakeReversals++;
     }
     if (dx.abs() > 3) _lastDeltaX = dx;
     if (dy.abs() > 3) _lastDeltaY = dy;
     _dragDistance += stepDist;
 
-    final nextX = (_position.dx + dx).clamp(-18.0, screen.width - _mascotSize + 18);
-    final nextY = (_position.dy + dy).clamp(24.0, screen.height - _mascotSize - 24);
+    final nextX = (_position.dx + dx).clamp(
+      -18.0,
+      screen.width - _mascotSize + 18,
+    );
+    final nextY = (_position.dy + dy).clamp(
+      24.0,
+      screen.height - _mascotSize - 24,
+    );
 
     setState(() {
       _position = Offset(nextX, nextY);
@@ -930,8 +946,14 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay>
     final vel = details.velocity.pixelsPerSecond;
     final flingSpeed = vel.distance;
     final projectedCenter = Offset(
-      (_position.dx + _mascotSize * 0.5 + vel.dx * 0.12).clamp(0.0, screen.width),
-      (_position.dy + _mascotSize * 0.5 + vel.dy * 0.12).clamp(0.0, screen.height),
+      (_position.dx + _mascotSize * 0.5 + vel.dx * 0.12).clamp(
+        0.0,
+        screen.width,
+      ),
+      (_position.dy + _mascotSize * 0.5 + vel.dy * 0.12).clamp(
+        0.0,
+        screen.height,
+      ),
     );
     final edge = UnoSideCoachOverlay.nearestEdge(
       center: projectedCenter,
@@ -969,9 +991,10 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay>
       unawaited(HapticFeedback.selectionClick());
     }
 
-    _snapAnim = Tween<Offset>(begin: _position, end: target).animate(
-      CurvedAnimation(parent: _snapCtrl, curve: Curves.easeOutBack),
-    );
+    _snapAnim = Tween<Offset>(
+      begin: _position,
+      end: target,
+    ).animate(CurvedAnimation(parent: _snapCtrl, curve: Curves.easeOutBack));
     _snapCtrl
       ..reset()
       ..forward();
@@ -1060,7 +1083,10 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay>
         ? null
         : (!_isDragging && _dockEdge == UnoDockEdge.left)
         ? 18
-        : (_position.dx - 16).clamp(12.0, (screen.width - 148).clamp(12.0, screen.width));
+        : (_position.dx - 16).clamp(
+            12.0,
+            (screen.width - 148).clamp(12.0, screen.width),
+          );
     final double? bubbleRight = (!_isDragging && _dockEdge == UnoDockEdge.right)
         ? 18
         : null;
@@ -1105,9 +1131,7 @@ final class _UnoSideCoachOverlayState extends State<UnoSideCoachOverlay>
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _closeDrawer,
-              child: ColoredBox(
-                color: Colors.black.withValues(alpha: 0.55),
-              ),
+              child: ColoredBox(color: Colors.black.withValues(alpha: 0.55)),
             ),
           ),
         // Slide-over Uno drawer

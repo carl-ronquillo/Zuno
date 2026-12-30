@@ -76,8 +76,7 @@ abstract final class PlannerRules {
           id: 'full_body_2',
           title: 'Full Body (2-Day)',
           badge: 'Best for 2 days',
-          reason:
-              'Great for busy schedules. Trains every major muscle twice a week so nothing falls behind.',
+          reason: 'Great for busy schedules. Trains every major muscle twice a week so nothing falls behind.',
           dayPreview: <String>['Full Body A', 'Full Body B'],
           idealDays: 2,
         ),
@@ -85,8 +84,7 @@ abstract final class PlannerRules {
           id: 'full_body',
           title: 'Full Body (3-Day)',
           badge: 'Top pick',
-          reason:
-              'Great for balanced overall growth. Hits every muscle 3 times a week with full rest days between workouts.',
+          reason: 'Great for balanced overall growth. Hits every muscle 3 times a week with full rest days between workouts.',
           dayPreview: <String>['Full Body A', 'Full Body B', 'Full Body C'],
           idealDays: 3,
         ),
@@ -94,8 +92,7 @@ abstract final class PlannerRules {
           id: 'ppl_3',
           title: 'Push / Pull / Legs (3-Day)',
           badge: 'Focused days',
-          reason:
-              'Clean and simple. Groups pushing muscles, pulling muscles, and legs into 3 focused gym sessions.',
+          reason: 'Clean and simple. Groups pushing muscles, pulling muscles, and legs into 3 focused gym sessions.',
           dayPreview: <String>['Push', 'Pull', 'Legs'],
           idealDays: 3,
         ),
@@ -103,8 +100,7 @@ abstract final class PlannerRules {
           id: 'upper_lower',
           title: 'Upper / Lower (4-Day)',
           badge: 'Best for overall growth',
-          reason:
-              'Great for balanced overall growth. Hits upper body twice and lower body twice a week with strong recovery.',
+          reason: 'Great for balanced overall growth. Hits upper body twice and lower body twice a week with strong recovery.',
           dayPreview: <String>['Upper A', 'Lower A', 'Upper B', 'Lower B'],
           idealDays: 4,
         ),
@@ -112,8 +108,7 @@ abstract final class PlannerRules {
           id: 'anterior_posterior',
           title: 'Anterior / Posterior (4-Day)',
           badge: 'No full leg day',
-          reason:
-              'Great if you get tired of a whole workout just for legs. Pairs front-body and back-body muscles so you train upper body every session.',
+          reason: 'Great if you get tired of a whole workout just for legs. Pairs front-body and back-body muscles so you train upper body every session.',
           dayPreview: <String>[
             'Anterior A',
             'Posterior A',
@@ -126,8 +121,7 @@ abstract final class PlannerRules {
           id: 'phul',
           title: 'PHUL Strength + Size (4-Day)',
           badge: 'Strength + Pump',
-          reason:
-              'Mixes 2 heavy strength days with 2 higher-rep muscle-building days for both size and heavier lifts.',
+          reason: 'Mixes 2 heavy strength days with 2 higher-rep muscle-building days for both size and heavier lifts.',
           dayPreview: <String>[
             'Upper Power',
             'Lower Power',
@@ -140,8 +134,7 @@ abstract final class PlannerRules {
           id: 'ppl_ul_5',
           title: 'PPL + Upper / Lower (5-Day)',
           badge: 'Top 5-day pick',
-          reason:
-              'Best balance for 5 days. Trains every major muscle twice a week without needing 6 gym days.',
+          reason: 'Best balance for 5 days. Trains every major muscle twice a week without needing 6 gym days.',
           dayPreview: <String>['Push', 'Pull', 'Legs', 'Upper', 'Lower'],
           idealDays: 5,
         ),
@@ -149,8 +142,7 @@ abstract final class PlannerRules {
           id: 'bro',
           title: '5-Day Body Part Split',
           badge: 'Max muscle focus',
-          reason:
-              'One dedicated day each for Chest, Back, Shoulders, Legs, and Arms. Easy to stay fresh and chase a big pump.',
+          reason: 'One dedicated day each for Chest, Back, Shoulders, Legs, and Arms. Easy to stay fresh and chase a big pump.',
           dayPreview: <String>['Chest', 'Back', 'Shoulders', 'Legs', 'Arms'],
           idealDays: 5,
         ),
@@ -158,8 +150,7 @@ abstract final class PlannerRules {
           id: 'ppl_6',
           title: 'Push / Pull / Legs (6-Day)',
           badge: 'Classic 6-day',
-          reason:
-              'The go-to 6-day split. Trains every muscle twice a week with separate Push, Pull, and Leg workouts.',
+          reason: 'The go-to 6-day split. Trains every muscle twice a week with separate Push, Pull, and Leg workouts.',
           dayPreview: <String>[
             'Push A',
             'Pull A',
@@ -174,8 +165,7 @@ abstract final class PlannerRules {
           id: 'arnold_6',
           title: 'Arnold Split (6-Day)',
           badge: 'Bigger arms & delts',
-          reason:
-              'Pairs Chest & Back together and gives Shoulders & Arms their own dedicated day twice a week.',
+          reason: 'Pairs Chest & Back together and gives Shoulders & Arms their own dedicated day twice a week.',
           dayPreview: <String>[
             'Chest+Back A',
             'Delts+Arms A',

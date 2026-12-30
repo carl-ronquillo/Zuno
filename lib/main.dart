@@ -98,7 +98,8 @@ final class _RouteAwareCoachHost extends ConsumerStatefulWidget {
       _RouteAwareCoachHostState();
 }
 
-final class _RouteAwareCoachHostState extends ConsumerState<_RouteAwareCoachHost> {
+final class _RouteAwareCoachHostState
+    extends ConsumerState<_RouteAwareCoachHost> {
   String _currentPath = '/';
 
   @override
@@ -156,9 +157,7 @@ final class _RouteAwareCoachHostState extends ConsumerState<_RouteAwareCoachHost
           child: widget.child,
         ),
         if (tourActive)
-          Positioned.fill(
-            child: UnoLiveTutorialOverlay(router: widget.router),
-          ),
+          Positioned.fill(child: UnoLiveTutorialOverlay(router: widget.router)),
       ],
     );
   }

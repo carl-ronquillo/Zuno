@@ -42,7 +42,9 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
       if (mounted) {
         final router = ref.read(appRouterProvider);
         unawaited(
-          ref.read(unoTutorialControllerProvider.notifier).startIfNeeded(router),
+          ref
+              .read(unoTutorialControllerProvider.notifier)
+              .startIfNeeded(router),
         );
       }
     });
@@ -176,7 +178,9 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
       ),
     );
     if (discard == true) {
-      await ref.read(sessionRepositoryProvider).discardSession(active.session.id);
+      await ref
+          .read(sessionRepositoryProvider)
+          .discardSession(active.session.id);
       await _load();
     }
   }
@@ -244,18 +248,14 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: colors.isDark
-                  ? <Color>[
-                      const Color(0xFF1D1F28),
-                      const Color(0xFF15171E),
-                    ]
-                  : <Color>[
-                      ZunoPalette.pureWhite,
-                      const Color(0xFFF6F2F3),
-                    ],
+                  ? <Color>[const Color(0xFF1D1F28), const Color(0xFF15171E)]
+                  : <Color>[ZunoPalette.pureWhite, const Color(0xFFF6F2F3)],
             ),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: colors.accent.withValues(alpha: colors.isDark ? 0.14 : 0.08),
+                color: colors.accent.withValues(
+                  alpha: colors.isDark ? 0.14 : 0.08,
+                ),
                 blurRadius: 20,
                 offset: const Offset(0, 8),
               ),
@@ -439,9 +439,8 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
                     children: <Widget>[
                       Text(
                         'Calendar',
-                        style: ZunoTextStyles.bodyMedium(
-                          colors.accentText,
-                        ).copyWith(fontWeight: FontWeight.w600),
+                        style: ZunoTextStyles.bodyMedium(colors.accentText)
+                            .copyWith(fontWeight: FontWeight.w600),
                       ),
                       Icon(
                         Icons.chevron_right_rounded,
@@ -584,12 +583,13 @@ final class _WeekDayPill extends StatelessWidget {
       children: <Widget>[
         Text(
           letters[date.weekday - 1],
-          style: ZunoTextStyles.bodyMedium(
-            isToday ? colors.text : colors.textSecondary,
-          ).copyWith(
-            fontSize: 12,
-            fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
-          ),
+          style:
+              ZunoTextStyles.bodyMedium(
+                isToday ? colors.text : colors.textSecondary,
+              ).copyWith(
+                fontSize: 12,
+                fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
+              ),
         ),
         const SizedBox(height: 6),
         Container(
@@ -658,9 +658,8 @@ final class _MacroChip extends StatelessWidget {
           const SizedBox(height: 1),
           Text(
             value,
-            style: ZunoTextStyles.headingMedium(colors.text).copyWith(
-              fontSize: 14,
-            ),
+            style: ZunoTextStyles.headingMedium(colors.text)
+                .copyWith(fontSize: 14),
           ),
         ],
       ),

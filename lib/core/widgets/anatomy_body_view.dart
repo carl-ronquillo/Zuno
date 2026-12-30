@@ -145,8 +145,7 @@ final class _AnatomyBodyViewState extends ConsumerState<AnatomyBodyView>
   @override
   Widget build(BuildContext context) {
     final colors = ZunoColors.of(context);
-    final gender =
-        widget.genderOverride ?? ref.watch(bodyModelGenderProvider);
+    final gender = widget.genderOverride ?? ref.watch(bodyModelGenderProvider);
     final modelWidth = widget.height * (2 / 3);
 
     return Column(

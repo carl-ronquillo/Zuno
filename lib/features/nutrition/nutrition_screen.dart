@@ -58,12 +58,13 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
     return '${months[d.month - 1]} ${d.day}, ${d.year}';
   }
 
-  (IconData, Color) _mealVisual(String meal, ZunoColors colors) => switch (meal) {
-    'breakfast' => (Icons.wb_sunny_rounded, colors.caution),
-    'lunch' => (Icons.lunch_dining_rounded, colors.positive),
-    'dinner' => (Icons.dinner_dining_rounded, colors.accent),
-    _ => (Icons.local_cafe_rounded, const Color(0xFF4C9AFF)),
-  };
+  (IconData, Color) _mealVisual(String meal, ZunoColors colors) =>
+      switch (meal) {
+        'breakfast' => (Icons.wb_sunny_rounded, colors.caution),
+        'lunch' => (Icons.lunch_dining_rounded, colors.positive),
+        'dinner' => (Icons.dinner_dining_rounded, colors.accent),
+        _ => (Icons.local_cafe_rounded, const Color(0xFF4C9AFF)),
+      };
 
   String _mealTitle(String meal) => switch (meal) {
     'breakfast' => 'Breakfast',
@@ -496,15 +497,13 @@ final class _MacroLine extends StatelessWidget {
           children: <Widget>[
             Text(
               label,
-              style: ZunoTextStyles.bodyMedium(
-                colors.textSecondary,
-              ).copyWith(fontSize: 12.5),
+              style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                  .copyWith(fontSize: 12.5),
             ),
             Text(
               '${cur.round()} / ${target.round()}g',
-              style: ZunoTextStyles.bodyMedium(
-                colors.text,
-              ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
+              style: ZunoTextStyles.bodyMedium(colors.text)
+                  .copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
             ),
           ],
         ),

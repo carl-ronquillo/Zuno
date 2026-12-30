@@ -91,13 +91,13 @@ final class _MuscleBrowserScreenState
     final filtered = _query.isEmpty
         ? list
         : list
-            .where(
-              (e) =>
-                  e.name.toLowerCase().contains(_query) ||
-                  e.primaryMuscle.toLowerCase().contains(_query) ||
-                  e.equipment.toLowerCase().contains(_query),
-            )
-            .toList();
+              .where(
+                (e) =>
+                    e.name.toLowerCase().contains(_query) ||
+                    e.primaryMuscle.toLowerCase().contains(_query) ||
+                    e.equipment.toLowerCase().contains(_query),
+              )
+              .toList();
     if (mounted) {
       setState(() {
         _items = filtered;
@@ -333,9 +333,8 @@ final class _MuscleBrowserScreenState
                             Expanded(
                               child: Text(
                                 ex.name,
-                                style: ZunoTextStyles.bodyLarge(
-                                  colors.text,
-                                ).copyWith(fontWeight: FontWeight.w600),
+                                style: ZunoTextStyles.bodyLarge(colors.text)
+                                    .copyWith(fontWeight: FontWeight.w600),
                               ),
                             ),
                             if (ex.isBestPick)
@@ -350,12 +349,13 @@ final class _MuscleBrowserScreenState
                                 ),
                                 child: Text(
                                   'Top Pick',
-                                  style: ZunoTextStyles.bodyMedium(
-                                    colors.accentText,
-                                  ).copyWith(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style:
+                                      ZunoTextStyles.bodyMedium(
+                                        colors.accentText,
+                                      ).copyWith(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                 ),
                               ),
                           ],
@@ -363,9 +363,8 @@ final class _MuscleBrowserScreenState
                         const SizedBox(height: 2),
                         Text(
                           '${_titleCase(ex.primaryMuscle)}  •  ${_titleCase(ex.equipment)}  •  ${ex.defaultRepMin}-${ex.defaultRepMax} reps',
-                          style: ZunoTextStyles.bodyMedium(
-                            colors.textSecondary,
-                          ).copyWith(fontSize: 13),
+                          style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                              .copyWith(fontSize: 13),
                         ),
                       ],
                     ),

@@ -38,40 +38,50 @@ void main() {
         'Weekly Workout Split',
       );
       expect(
-        CoachTitleGenerator.generate(<String>[
-          'Why am I stuck on a lift?',
-        ]),
+        CoachTitleGenerator.generate(<String>['Why am I stuck on a lift?']),
         'Breaking a Lift Plateau',
       );
     });
 
-    test('strips conversational prefixes, leading articles, and caps length', () {
-      expect(
-        CoachTitleGenerator.generate(<String>[
-          'can you tell me a good bench press grip width?',
-        ]),
-        'Good Bench Press Grip Width',
-      );
-      final longTitle = CoachTitleGenerator.generate(<String>[
-        'supercalifragilisticexpialidocious overhead barbell shoulder hypertrophy routine',
-      ]);
-      expect(longTitle.length, lessThanOrEqualTo(38));
-    });
+    test(
+      'strips conversational prefixes, leading articles, and caps length',
+      () {
+        expect(
+          CoachTitleGenerator.generate(<String>[
+            'can you tell me a good bench press grip width?',
+          ]),
+          'Good Bench Press Grip Width',
+        );
+        final longTitle = CoachTitleGenerator.generate(<String>[
+          'supercalifragilisticexpialidocious overhead barbell shoulder hypertrophy routine',
+        ]);
+        expect(longTitle.length, lessThanOrEqualTo(38));
+      },
+    );
   });
 
   group('CoachHistoryView.formatTimestamp', () {
     test('formats today, yesterday, and older dates cleanly', () {
       final now = DateTime(2026, 12, 31, 15, 30);
       expect(
-        CoachHistoryView.formatTimestamp(DateTime(2026, 12, 31, 9, 5), now: now),
+        CoachHistoryView.formatTimestamp(
+          DateTime(2026, 12, 31, 9, 5),
+          now: now,
+        ),
         'Today, 9:05 AM',
       );
       expect(
-        CoachHistoryView.formatTimestamp(DateTime(2026, 12, 30, 20, 15), now: now),
+        CoachHistoryView.formatTimestamp(
+          DateTime(2026, 12, 30, 20, 15),
+          now: now,
+        ),
         'Yesterday, 8:15 PM',
       );
       expect(
-        CoachHistoryView.formatTimestamp(DateTime(2026, 12, 26, 14, 0), now: now),
+        CoachHistoryView.formatTimestamp(
+          DateTime(2026, 12, 26, 14, 0),
+          now: now,
+        ),
         'Dec 26',
       );
     });

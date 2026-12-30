@@ -123,9 +123,8 @@ final class _NutritionTargetsScreenState
               children: <Widget>[
                 Text(
                   'Recommended Daily Goal',
-                  style: ZunoTextStyles.bodyMedium(
-                    colors.accentText,
-                  ).copyWith(fontWeight: FontWeight.w700),
+                  style: ZunoTextStyles.bodyMedium(colors.accentText)
+                      .copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: ZunoSpacing.s4),
                 Text(

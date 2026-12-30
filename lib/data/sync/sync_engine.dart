@@ -80,18 +80,21 @@ class SyncEngine extends Notifier<SyncStatus> {
     try {
       final connectivity = Connectivity();
       unawaited(
-        connectivity.checkConnectivity().then((results) {
-          _isOnline = results.any((r) => r != ConnectivityResult.none);
-          if (_isOnline) {
-            unawaited(flushOutbox());
-          } else {
-            state = SyncStatus(
-              phase: SyncPhase.offline,
-              pendingCount: state.pendingCount,
-              lastSyncedAt: state.lastSyncedAt,
-            );
-          }
-        }).catchError((_) {}),
+        connectivity
+            .checkConnectivity()
+            .then((results) {
+              _isOnline = results.any((r) => r != ConnectivityResult.none);
+              if (_isOnline) {
+                unawaited(flushOutbox());
+              } else {
+                state = SyncStatus(
+                  phase: SyncPhase.offline,
+                  pendingCount: state.pendingCount,
+                  lastSyncedAt: state.lastSyncedAt,
+                );
+              }
+            })
+            .catchError((_) {}),
       );
       _connSub = connectivity.onConnectivityChanged.listen((results) {
         _isOnline = results.any((r) => r != ConnectivityResult.none);
@@ -142,10 +145,11 @@ class SyncEngine extends Notifier<SyncStatus> {
     }
 
     final db = ref.read(zunoDatabaseProvider);
-    final rows = await (db.select(db.syncOutboxTable)
-          ..orderBy([(t) => OrderingTerm.asc(t.seq)])
-          ..limit(50))
-        .get();
+    final rows =
+        await (db.select(db.syncOutboxTable)
+              ..orderBy([(t) => OrderingTerm.asc(t.seq)])
+              ..limit(50))
+            .get();
 
     if (rows.isEmpty) {
       state = SyncStatus(

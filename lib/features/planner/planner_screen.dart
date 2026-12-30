@@ -22,7 +22,8 @@ final class PlannerScreen extends ConsumerStatefulWidget {
 final class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   PlansTableData? _activePlan;
   List<PlanDaysTableData> _days = const <PlanDaysTableData>[];
-  Map<String, List<String>> _dayExercisePreviews = const <String, List<String>>{};
+  Map<String, List<String>> _dayExercisePreviews =
+      const <String, List<String>>{};
   List<Map<String, Object?>> _templates = const <Map<String, Object?>>[];
   int _userDaysPerWeek = 4;
   bool _loading = true;
@@ -273,7 +274,8 @@ final class _PlannerScreenState extends ConsumerState<PlannerScreen> {
         const SizedBox(height: ZunoSpacing.s24),
         ZunoSectionHeader(
           title: _activePlan?.name ?? 'My Routines',
-          subtitle: 'Tap Edit on any day to customize exercises, sets, and reps',
+          subtitle:
+              'Tap Edit on any day to customize exercises, sets, and reps',
         ),
         const SizedBox(height: ZunoSpacing.s12),
         if (_timeLimitedPreview != null) ...<Widget>[
@@ -417,7 +419,8 @@ final class _PlannerScreenState extends ConsumerState<PlannerScreen> {
         const SizedBox(height: ZunoSpacing.s16),
         ZunoSectionHeader(
           title: 'Switch Weekly Program',
-          subtitle: 'Sorted by best fit for your $_userDaysPerWeek days/week schedule',
+          subtitle:
+              'Sorted by best fit for your $_userDaysPerWeek days/week schedule',
         ),
         const SizedBox(height: ZunoSpacing.s8),
         for (var i = 0; i < sortedTemplates.length; i++) ...<Widget>[
@@ -460,12 +463,13 @@ final class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                                   ),
                                   child: Text(
                                     'Best Fit',
-                                    style: ZunoTextStyles.bodyMedium(
-                                      colors.accentText,
-                                    ).copyWith(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                    style:
+                                        ZunoTextStyles.bodyMedium(
+                                          colors.accentText,
+                                        ).copyWith(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                   ),
                                 ),
                               ],

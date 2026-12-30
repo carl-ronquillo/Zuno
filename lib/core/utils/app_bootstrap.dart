@@ -43,9 +43,7 @@ final bootstrapProvider = FutureProvider<BootstrapResult>((ref) async {
     await Supabase.initialize(
       url: env.supabaseUrl,
       publishableKey: env.supabaseAnonKey,
-      authOptions: FlutterAuthClientOptions(
-        localStorage: storage,
-      ),
+      authOptions: FlutterAuthClientOptions(localStorage: storage),
     );
     _supabaseInitialized = true;
   }

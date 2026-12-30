@@ -96,13 +96,10 @@ final class _ExerciseDemoAnimatorState
 
     final provider = AssetImage(path);
     final stream = provider.resolve(createLocalImageConfiguration(context));
-    final listener = ImageStreamListener(
-      (info, _) {
-        if (!mounted) return;
-        setState(() => _sheetImage = info.image);
-      },
-      onError: (_, _) {},
-    );
+    final listener = ImageStreamListener((info, _) {
+      if (!mounted) return;
+      setState(() => _sheetImage = info.image);
+    }, onError: (_, _) {});
     stream.addListener(listener);
     _imageStream = stream;
     _imageListener = listener;
@@ -213,14 +210,14 @@ final class _ExerciseDemoAnimatorState
                           ? Image.asset(
                               iconFallback,
                               fit: BoxFit.contain,
-                              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                              errorBuilder: (_, _, _) =>
+                                  const SizedBox.shrink(),
                             )
                           : AnimatedBuilder(
                               animation: _controller,
                               builder: (context, _) {
-                                final progress = _repProgress(
-                                  _controller.value,
-                                ).clamp(0.0, 1.0);
+                                final progress = _repProgress(_controller.value)
+                                    .clamp(0.0, 1.0);
                                 return CustomPaint(
                                   painter: _SpriteFramePainter(
                                     image: _sheetImage!,
@@ -244,7 +241,8 @@ final class _ExerciseDemoAnimatorState
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0E1118).withValues(alpha: 0.84),
+                          color: const Color(0xFF0E1118)
+                              .withValues(alpha: 0.84),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: Colors.white.withValues(alpha: 0.14),
@@ -302,7 +300,8 @@ final class _ExerciseDemoAnimatorState
                     child: AnimatedBuilder(
                       animation: _controller,
                       builder: (context, _) {
-                        final p = _repProgress(_controller.value).clamp(0.0, 1.0);
+                        final p = _repProgress(_controller.value)
+                            .clamp(0.0, 1.0);
                         return LinearProgressIndicator(
                           value: p,
                           minHeight: 3,
@@ -365,11 +364,12 @@ final class _ExerciseDemoAnimatorState
                         child: Text(
                           tipText,
                           softWrap: true,
-                          style: ZunoTextStyles.bodyMedium(colors.text).copyWith(
-                            fontSize: 12.5,
-                            height: 1.35,
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: ZunoTextStyles.bodyMedium(colors.text)
+                              .copyWith(
+                                fontSize: 12.5,
+                                height: 1.35,
+                                fontWeight: FontWeight.w500,
+                              ),
                         ),
                       ),
                     ],

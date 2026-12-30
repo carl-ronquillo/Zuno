@@ -23,55 +23,58 @@ import 'package:zuno/features/tutorial/uno_tutorial_overlay.dart';
 
 void main() {
   group('Editable plans, live sets, 3D gender default, and Uno overlay', () {
-    test('updatePlanExercise edits sets, rep range, and rest seconds', () async {
-      final db = ZunoDatabase.inMemory();
-      addTearDown(db.close);
-      final repo = WorkoutRepository(db: db, userId: 'test-user');
+    test(
+      'updatePlanExercise edits sets, rep range, and rest seconds',
+      () async {
+        final db = ZunoDatabase.inMemory();
+        addTearDown(db.close);
+        final repo = WorkoutRepository(db: db, userId: 'test-user');
 
-      final planId = await db
-          .into(db.plansTable)
-          .insert(
-            PlansTableCompanion.insert(
-              id: 'plan-1',
-              userId: 'test-user',
-              name: 'Custom Plan',
-              splitType: 'custom',
-              daysPerWeek: const Value(3),
-              isActive: const Value(true),
-            ),
-          );
-      expect(planId, greaterThan(0));
+        final planId = await db
+            .into(db.plansTable)
+            .insert(
+              PlansTableCompanion.insert(
+                id: 'plan-1',
+                userId: 'test-user',
+                name: 'Custom Plan',
+                splitType: 'custom',
+                daysPerWeek: const Value(3),
+                isActive: const Value(true),
+              ),
+            );
+        expect(planId, greaterThan(0));
 
-      final dayId = await repo.createPlanDay(
-        planId: 'plan-1',
-        name: 'Push Day',
-      );
-      await repo.addExerciseToPlanDay(
-        planDayId: dayId,
-        exerciseSlug: 'flat-barbell-bench-press',
-        targetSets: 3,
-        repMin: 6,
-        repMax: 8,
-      );
+        final dayId = await repo.createPlanDay(
+          planId: 'plan-1',
+          name: 'Push Day',
+        );
+        await repo.addExerciseToPlanDay(
+          planDayId: dayId,
+          exerciseSlug: 'flat-barbell-bench-press',
+          targetSets: 3,
+          repMin: 6,
+          repMax: 8,
+        );
 
-      final initial = await repo.getPlanExercises(dayId);
-      expect(initial, hasLength(1));
-      expect(initial.first.targetSets, 3);
+        final initial = await repo.getPlanExercises(dayId);
+        expect(initial, hasLength(1));
+        expect(initial.first.targetSets, 3);
 
-      await repo.updatePlanExercise(
-        planExerciseId: initial.first.id,
-        targetSets: 5,
-        repMin: 8,
-        repMax: 12,
-        restSec: 120,
-      );
+        await repo.updatePlanExercise(
+          planExerciseId: initial.first.id,
+          targetSets: 5,
+          repMin: 8,
+          repMax: 12,
+          restSec: 120,
+        );
 
-      final updated = await repo.getPlanExercises(dayId);
-      expect(updated.first.targetSets, 5);
-      expect(updated.first.targetRepMin, 8);
-      expect(updated.first.targetRepMax, 12);
-      expect(updated.first.restSec, 120);
-    });
+        final updated = await repo.getPlanExercises(dayId);
+        expect(updated.first.targetSets, 5);
+        expect(updated.first.targetRepMin, 8);
+        expect(updated.first.targetRepMax, 12);
+        expect(updated.first.restSec, 120);
+      },
+    );
 
     test('SessionRepository.updateSet edits logged weight and reps', () async {
       final db = ZunoDatabase.inMemory();
@@ -84,29 +87,30 @@ void main() {
       );
 
       final sessionId = await sRepo.startEmptySession(title: 'Quick Lift');
-      await db.into(db.exercisesTable).insert(
-        ExercisesTableCompanion.insert(
-          id: 'ex-bench',
-          slug: 'flat-barbell-bench-press',
-          name: 'Barbell Bench Press',
-          primaryMuscle: 'chest',
-          equipment: 'barbell',
-          movementType: 'compound',
-          defaultRepMin: const Value(6),
-          defaultRepMax: const Value(10),
-        ),
-      );
-      final ex = await (db.select(db.exercisesTable)
-            ..where((t) => t.slug.equals('flat-barbell-bench-press')))
-          .getSingle();
+      await db
+          .into(db.exercisesTable)
+          .insert(
+            ExercisesTableCompanion.insert(
+              id: 'ex-bench',
+              slug: 'flat-barbell-bench-press',
+              name: 'Barbell Bench Press',
+              primaryMuscle: 'chest',
+              equipment: 'barbell',
+              movementType: 'compound',
+              defaultRepMin: const Value(6),
+              defaultRepMax: const Value(10),
+            ),
+          );
+      final ex = await (db.select(
+        db.exercisesTable,
+      )..where((t) => t.slug.equals('flat-barbell-bench-press'))).getSingle();
 
       final sExId = await sRepo.addExerciseToSession(
         sessionId: sessionId,
         exercise: ex,
       );
-      final sessionEx = (await sRepo.getSessionExercises(sessionId)).firstWhere(
-        (e) => e.id == sExId,
-      );
+      final sessionEx = (await sRepo.getSessionExercises(sessionId))
+          .firstWhere((e) => e.id == sExId);
 
       await sRepo.logSet(
         sessionExercise: sessionEx,
@@ -132,35 +136,38 @@ void main() {
       expect(edited.first.isWarmup, isTrue);
     });
 
-    test('bodyModelGenderProvider defaults to male and switches to female', () async {
-      final db = ZunoDatabase.inMemory();
-      addTearDown(db.close);
-      final container = ProviderContainer(
-        overrides: [zunoDatabaseProvider.overrideWithValue(db)],
-      );
-      addTearDown(container.dispose);
+    test(
+      'bodyModelGenderProvider defaults to male and switches to female',
+      () async {
+        final db = ZunoDatabase.inMemory();
+        addTearDown(db.close);
+        final container = ProviderContainer(
+          overrides: [zunoDatabaseProvider.overrideWithValue(db)],
+        );
+        addTearDown(container.dispose);
 
-      // Default before settings exist -> male
-      expect(container.read(bodyModelGenderProvider), 'male');
+        // Default before settings exist -> male
+        expect(container.read(bodyModelGenderProvider), 'male');
 
-      // Watch stream and update to female
-      final sub = container.listen(bodyModelGenderProvider, (_, _) {});
-      addTearDown(sub.close);
+        // Watch stream and update to female
+        final sub = container.listen(bodyModelGenderProvider, (_, _) {});
+        addTearDown(sub.close);
 
-      final repo = container.read(workoutRepositoryProvider);
-      await repo.saveSettings(
-        const UserSettingsTableCompanion(sex: Value('female')),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(container.read(bodyModelGenderProvider), 'female');
+        final repo = container.read(workoutRepositoryProvider);
+        await repo.saveSettings(
+          const UserSettingsTableCompanion(sex: Value('female')),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expect(container.read(bodyModelGenderProvider), 'female');
 
-      // Setting 'other' falls back to male default
-      await repo.saveSettings(
-        const UserSettingsTableCompanion(sex: Value('other')),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(container.read(bodyModelGenderProvider), 'male');
-    });
+        // Setting 'other' falls back to male default
+        await repo.saveSettings(
+          const UserSettingsTableCompanion(sex: Value('other')),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expect(container.read(bodyModelGenderProvider), 'male');
+      },
+    );
 
     test('UnoSideCoachOverlay shows mid-workout and hides on auth/admin', () {
       expect(UnoSideCoachOverlay.shouldShowForRoute('/'), isFalse);
@@ -200,7 +207,10 @@ void main() {
         EquipmentGlyph.ezBar,
       );
       expect(
-        resolveEquipmentGlyph(slug: 'chest-supported-row', equipment: 'machine'),
+        resolveEquipmentGlyph(
+          slug: 'chest-supported-row',
+          equipment: 'machine',
+        ),
         EquipmentGlyph.chestSupportedTbar,
       );
       expect(
@@ -243,25 +253,40 @@ void main() {
         expect(opt.dayPreview, isNotEmpty);
       }
       expect(PlannerRules.recommendedSplitsForDays(5).first.id, 'ppl_ul_5');
-      expect(PlannerRules.recommendedSplitsForDays(6).map((s) => s.id), contains('arnold_6'));
+      expect(
+        PlannerRules.recommendedSplitsForDays(6).map((s) => s.id),
+        contains('arnold_6'),
+      );
     });
 
     test('Uno free-drag edge snapping and dizzy trigger rules', () {
       const screen = Size(400, 800);
       expect(
-        UnoSideCoachOverlay.nearestEdge(center: const Offset(370, 420), screen: screen),
+        UnoSideCoachOverlay.nearestEdge(
+          center: const Offset(370, 420),
+          screen: screen,
+        ),
         UnoDockEdge.right,
       );
       expect(
-        UnoSideCoachOverlay.nearestEdge(center: const Offset(30, 420), screen: screen),
+        UnoSideCoachOverlay.nearestEdge(
+          center: const Offset(30, 420),
+          screen: screen,
+        ),
         UnoDockEdge.left,
       );
       expect(
-        UnoSideCoachOverlay.nearestEdge(center: const Offset(200, 80), screen: screen),
+        UnoSideCoachOverlay.nearestEdge(
+          center: const Offset(200, 80),
+          screen: screen,
+        ),
         UnoDockEdge.top,
       );
       expect(
-        UnoSideCoachOverlay.nearestEdge(center: const Offset(200, 710), screen: screen),
+        UnoSideCoachOverlay.nearestEdge(
+          center: const Offset(200, 710),
+          screen: screen,
+        ),
         UnoDockEdge.bottom,
       );
       expect(
@@ -294,7 +319,13 @@ void main() {
       final routes = UnoTutorialController.steps.map((s) => s.route).toSet();
       expect(
         routes,
-        containsAll(<String>['/today', '/plan', '/exercises-tab', '/food', '/progress']),
+        containsAll(<String>[
+          '/today',
+          '/plan',
+          '/exercises-tab',
+          '/food',
+          '/progress',
+        ]),
       );
       expect(
         UnoTutorialController.steps.any((s) => s.showFloatingTimerDemo),
@@ -313,7 +344,8 @@ void main() {
         isTrue,
       );
       for (final step in UnoTutorialController.steps) {
-        final combined = '${step.title} ${step.summary} ${step.tip}'.toLowerCase();
+        final combined = '${step.title} ${step.summary} ${step.tip}'
+            .toLowerCase();
         expect(combined.contains('dizzy'), isFalse);
         expect(combined.contains('shake'), isFalse);
         expect(combined.contains('tickle'), isFalse);
@@ -422,27 +454,174 @@ void main() {
 
     test('all 150 exercises map accurately to 53 unified 12-frame 3D animation sheets and icons on disk', () {
       // Verify critical previously-mismatched exercises now have their own dedicated 3D scenes!
-      expect(resolveExerciseSceneKey(slug: 'chest-dip', equipment: 'bodyweight', primaryMuscle: 'chest'), 'chest_tricep_dip');
-      expect(resolveExerciseSceneKey(slug: 'tricep-dip', equipment: 'bodyweight', primaryMuscle: 'triceps'), 'chest_tricep_dip');
-      expect(resolveExerciseSceneKey(slug: 'push-up-weighted', equipment: 'bodyweight', primaryMuscle: 'chest'), 'push_up');
-      expect(resolveExerciseSceneKey(slug: 'dumbbell-fly', equipment: 'dumbbell', primaryMuscle: 'chest'), 'db_fly');
-      expect(resolveExerciseSceneKey(slug: 'single-arm-dumbbell-row', equipment: 'dumbbell', primaryMuscle: 'back'), 'single_arm_db_row');
-      expect(resolveExerciseSceneKey(slug: 'straight-arm-pulldown', equipment: 'cable', primaryMuscle: 'back'), 'straight_arm_pulldown');
-      expect(resolveExerciseSceneKey(slug: 'barbell-shrug', equipment: 'barbell', primaryMuscle: 'back'), 'shrug');
-      expect(resolveExerciseSceneKey(slug: 'back-extension', equipment: 'bodyweight', primaryMuscle: 'back'), 'back_extension');
-      expect(resolveExerciseSceneKey(slug: 'reverse-pec-deck', equipment: 'machine', primaryMuscle: 'shoulders'), 'reverse_pec_deck');
-      expect(resolveExerciseSceneKey(slug: 'face-pull', equipment: 'cable', primaryMuscle: 'shoulders'), 'face_pull');
-      expect(resolveExerciseSceneKey(slug: 'ez-bar-skullcrusher', equipment: 'barbell', primaryMuscle: 'triceps'), 'skullcrusher');
-      expect(resolveExerciseSceneKey(slug: 'tricep-extension', equipment: 'cable', primaryMuscle: 'triceps'), 'overhead_tricep_ext');
-      expect(resolveExerciseSceneKey(slug: 'hack-squat', equipment: 'machine', primaryMuscle: 'quads'), 'hack_squat');
-      expect(resolveExerciseSceneKey(slug: 'goblet-squat', equipment: 'dumbbell', primaryMuscle: 'quads'), 'goblet_squat');
-      expect(resolveExerciseSceneKey(slug: 'hip-abduction-machine', equipment: 'machine', primaryMuscle: 'glutes'), 'hip_abduction');
-      expect(resolveExerciseSceneKey(slug: 'cable-kickback-glute', equipment: 'cable', primaryMuscle: 'glutes'), 'cable_glute_kickback');
-      expect(resolveExerciseSceneKey(slug: 'hanging-leg-raise', equipment: 'bodyweight', primaryMuscle: 'abs'), 'hanging_leg_raise');
-      expect(resolveExerciseSceneKey(slug: 'ab-wheel-rollout', equipment: 'bodyweight', primaryMuscle: 'abs'), 'ab_wheel');
-      expect(resolveExerciseSceneKey(slug: 'plank-weighted', equipment: 'bodyweight', primaryMuscle: 'abs'), 'plank_hold');
-      expect(resolveExerciseSceneKey(slug: 'wrist-curl', equipment: 'barbell', primaryMuscle: 'forearms'), 'wrist_curl');
-      expect(resolveExerciseSceneKey(slug: 'farmers-walk', equipment: 'dumbbell', primaryMuscle: 'forearms'), 'farmers_walk');
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'chest-dip',
+          equipment: 'bodyweight',
+          primaryMuscle: 'chest',
+        ),
+        'chest_tricep_dip',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'tricep-dip',
+          equipment: 'bodyweight',
+          primaryMuscle: 'triceps',
+        ),
+        'chest_tricep_dip',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'push-up-weighted',
+          equipment: 'bodyweight',
+          primaryMuscle: 'chest',
+        ),
+        'push_up',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'dumbbell-fly',
+          equipment: 'dumbbell',
+          primaryMuscle: 'chest',
+        ),
+        'db_fly',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'single-arm-dumbbell-row',
+          equipment: 'dumbbell',
+          primaryMuscle: 'back',
+        ),
+        'single_arm_db_row',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'straight-arm-pulldown',
+          equipment: 'cable',
+          primaryMuscle: 'back',
+        ),
+        'straight_arm_pulldown',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'barbell-shrug',
+          equipment: 'barbell',
+          primaryMuscle: 'back',
+        ),
+        'shrug',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'back-extension',
+          equipment: 'bodyweight',
+          primaryMuscle: 'back',
+        ),
+        'back_extension',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'reverse-pec-deck',
+          equipment: 'machine',
+          primaryMuscle: 'shoulders',
+        ),
+        'reverse_pec_deck',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'face-pull',
+          equipment: 'cable',
+          primaryMuscle: 'shoulders',
+        ),
+        'face_pull',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'ez-bar-skullcrusher',
+          equipment: 'barbell',
+          primaryMuscle: 'triceps',
+        ),
+        'skullcrusher',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'tricep-extension',
+          equipment: 'cable',
+          primaryMuscle: 'triceps',
+        ),
+        'overhead_tricep_ext',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'hack-squat',
+          equipment: 'machine',
+          primaryMuscle: 'quads',
+        ),
+        'hack_squat',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'goblet-squat',
+          equipment: 'dumbbell',
+          primaryMuscle: 'quads',
+        ),
+        'goblet_squat',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'hip-abduction-machine',
+          equipment: 'machine',
+          primaryMuscle: 'glutes',
+        ),
+        'hip_abduction',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'cable-kickback-glute',
+          equipment: 'cable',
+          primaryMuscle: 'glutes',
+        ),
+        'cable_glute_kickback',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'hanging-leg-raise',
+          equipment: 'bodyweight',
+          primaryMuscle: 'abs',
+        ),
+        'hanging_leg_raise',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'ab-wheel-rollout',
+          equipment: 'bodyweight',
+          primaryMuscle: 'abs',
+        ),
+        'ab_wheel',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'plank-weighted',
+          equipment: 'bodyweight',
+          primaryMuscle: 'abs',
+        ),
+        'plank_hold',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'wrist-curl',
+          equipment: 'barbell',
+          primaryMuscle: 'forearms',
+        ),
+        'wrist_curl',
+      );
+      expect(
+        resolveExerciseSceneKey(
+          slug: 'farmers-walk',
+          equipment: 'dumbbell',
+          primaryMuscle: 'forearms',
+        ),
+        'farmers_walk',
+      );
 
       expect(kAllExerciseSceneKeys, hasLength(53));
       for (final sceneKey in kAllExerciseSceneKeys) {
@@ -462,7 +641,8 @@ void main() {
       }
 
       final raw = File('assets/seed/exercises.json').readAsStringSync();
-      final list = (jsonDecode(raw) as List<Object?>).cast<Map<String, Object?>>();
+      final list = (jsonDecode(raw) as List<Object?>)
+          .cast<Map<String, Object?>>();
       expect(list.length, greaterThanOrEqualTo(150));
       for (final item in list) {
         final slug = item['slug']! as String;
@@ -513,7 +693,10 @@ void main() {
       ];
       final stall = ProgressionEngine.detectPlateau(flat);
       expect(stall, isNotNull);
-      expect(stall!.options.join(' ').toLowerCase().contains('deload'), isFalse);
+      expect(
+        stall!.options.join(' ').toLowerCase().contains('deload'),
+        isFalse,
+      );
     });
 
     testWidgets(

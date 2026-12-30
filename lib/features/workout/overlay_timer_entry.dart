@@ -20,7 +20,8 @@ final class FloatingOverlayTimerApp extends StatefulWidget {
       _FloatingOverlayTimerAppState();
 }
 
-final class _FloatingOverlayTimerAppState extends State<FloatingOverlayTimerApp> {
+final class _FloatingOverlayTimerAppState
+    extends State<FloatingOverlayTimerApp> {
   static const MethodChannel _launcherChannel = MethodChannel(
     'com.zuno.zuno/launcher',
   );
@@ -222,10 +223,7 @@ final class _FloatingOverlayTimerAppState extends State<FloatingOverlayTimerApp>
             decoration: BoxDecoration(
               color: bgColor,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: borderColor,
-                width: isZero ? 2.5 : 1.5,
-              ),
+              border: Border.all(color: borderColor, width: isZero ? 2.5 : 1.5),
               boxShadow: <BoxShadow>[
                 BoxShadow(
                   color: isZero

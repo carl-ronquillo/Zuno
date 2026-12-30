@@ -171,7 +171,9 @@ abstract final class RecoveryAndCheckinEngine {
     }
 
     if (tips.isEmpty) {
-      tips.add('Your progress and consistency are right on track. Keep up the great work.');
+      tips.add(
+        'Your progress and consistency are right on track. Keep up the great work.',
+      );
     }
     return tips;
   }

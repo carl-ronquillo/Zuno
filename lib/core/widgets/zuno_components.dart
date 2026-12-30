@@ -67,9 +67,8 @@ final class _ZunoButtonState extends State<ZunoButton> {
 
     final effectiveFg = enabled ? fg : fg.withValues(alpha: 0.5);
     final labelStyle = widget.compact
-        ? ZunoTextStyles.bodyMedium(
-            effectiveFg,
-          ).copyWith(fontWeight: FontWeight.w700)
+        ? ZunoTextStyles.bodyMedium(effectiveFg)
+              .copyWith(fontWeight: FontWeight.w700)
         : ZunoTextStyles.buttonLabel(effectiveFg);
 
     final child = AnimatedScale(
@@ -91,7 +90,10 @@ final class _ZunoButtonState extends State<ZunoButton> {
         decoration: BoxDecoration(
           color: enabled ? bg : bg.withValues(alpha: 0.45),
           borderRadius: ZunoRadius.smBorder,
-          boxShadow: widget.variant == ZunoButtonVariant.primary && enabled && !_pressed
+          boxShadow:
+              widget.variant == ZunoButtonVariant.primary &&
+                  enabled &&
+                  !_pressed
               ? <BoxShadow>[
                   BoxShadow(
                     color: colors.accent.withValues(alpha: 0.28),
@@ -285,8 +287,9 @@ final class _ZunoPillChipState extends State<ZunoPillChip> {
                 Text(
                   widget.label,
                   style: ZunoTextStyles.bodyMedium(fg).copyWith(
-                    fontWeight:
-                        widget.selected ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: widget.selected
+                        ? FontWeight.w700
+                        : FontWeight.w500,
                   ),
                 ),
               ],
@@ -342,9 +345,8 @@ final class ZunoSectionHeader extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               child: Text(
                 actionLabel!,
-                style: ZunoTextStyles.bodyMedium(
-                  colors.accentText,
-                ).copyWith(fontWeight: FontWeight.w600),
+                style: ZunoTextStyles.bodyMedium(colors.accentText)
+                    .copyWith(fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -452,7 +454,10 @@ final class _BottomBarTile extends StatelessWidget {
                 curve: Curves.easeOutBack,
                 child: AnimatedContainer(
                   duration: ZunoMotion.fast,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: active
                         ? colors.accent.withValues(alpha: 0.16)
@@ -469,7 +474,9 @@ final class _BottomBarTile extends StatelessWidget {
                           glyph: item.glyph ?? ZunoIconGlyph.home,
                           size: 21,
                           color: active ? colors.text : colors.textSecondary,
-                          accentColor: active ? colors.accent : colors.textSecondary,
+                          accentColor: active
+                              ? colors.accent
+                              : colors.textSecondary,
                         ),
                 ),
               ),
@@ -482,12 +489,15 @@ final class _BottomBarTile extends StatelessWidget {
                     item.label,
                     maxLines: 1,
                     softWrap: false,
-                    style: ZunoTextStyles.bodyMedium(
-                      active ? colors.text : colors.textSecondary,
-                    ).copyWith(
-                      fontSize: 11.5,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                    ),
+                    style:
+                        ZunoTextStyles.bodyMedium(
+                          active ? colors.text : colors.textSecondary,
+                        ).copyWith(
+                          fontSize: 11.5,
+                          fontWeight: active
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
                   ),
                 ),
               ),

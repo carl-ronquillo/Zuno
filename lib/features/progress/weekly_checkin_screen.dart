@@ -158,7 +158,9 @@ final class _WeeklyCheckinScreenState
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(labelText: 'Body Weight (kg)'),
+                  decoration: const InputDecoration(
+                    labelText: 'Body Weight (kg)',
+                  ),
                 ),
               ),
               const SizedBox(width: ZunoSpacing.s12),

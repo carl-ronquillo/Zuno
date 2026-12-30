@@ -136,10 +136,7 @@ final class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 ),
               ),
               Expanded(
-                child: _MiniScore(
-                  label: 'Push / Pull',
-                  value: '${pushPull}x',
-                ),
+                child: _MiniScore(label: 'Push / Pull', value: '${pushPull}x'),
               ),
             ],
           ),
@@ -282,9 +279,8 @@ final class _MiniScore extends StatelessWidget {
       children: <Widget>[
         Text(
           label,
-          style: ZunoTextStyles.bodyMedium(
-            colors.textSecondary,
-          ).copyWith(fontSize: 12.5),
+          style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+              .copyWith(fontSize: 12.5),
         ),
         const SizedBox(height: ZunoSpacing.s4),
         Text(value, style: ZunoTextStyles.displayMedium(colors.text)),
@@ -320,15 +316,13 @@ final class _MuscleRecoveryRow extends StatelessWidget {
           children: <Widget>[
             Text(
               name,
-              style: ZunoTextStyles.bodyMedium(
-                colors.text,
-              ).copyWith(fontWeight: FontWeight.w600),
+              style: ZunoTextStyles.bodyMedium(colors.text)
+                  .copyWith(fontWeight: FontWeight.w600),
             ),
             Text(
               '$recoveryPct% fresh  •  $setsDone / $setsTarget sets',
-              style: ZunoTextStyles.bodyMedium(
-                colors.textSecondary,
-              ).copyWith(fontSize: 12.5),
+              style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                  .copyWith(fontSize: 12.5),
             ),
           ],
         ),

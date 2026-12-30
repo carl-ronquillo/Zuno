@@ -276,9 +276,8 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             : null,
         title: Text(
           'Step ${_step + 1} of $_totalSteps',
-          style: ZunoTextStyles.bodyMedium(
-            colors.textSecondary,
-          ).copyWith(fontWeight: FontWeight.w600),
+          style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+              .copyWith(fontWeight: FontWeight.w600),
         ),
         centerTitle: true,
       ),
@@ -332,9 +331,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ZunoSpacing.s16,
               ),
               child: ZunoButton(
-                label: _step == _totalSteps - 1
-                    ? 'Start My Plan'
-                    : 'Continue',
+                label: _step == _totalSteps - 1 ? 'Start My Plan' : 'Continue',
                 icon: _step == _totalSteps - 1
                     ? Icons.rocket_launch_rounded
                     : Icons.arrow_forward_rounded,
@@ -499,10 +496,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return <Widget>[
       _unoBanner('What are we training for?', UnoPose.pointing),
       const SizedBox(height: ZunoSpacing.s16),
-      Text(
-        'Your main goal',
-        style: ZunoTextStyles.headingLarge(colors.text),
-      ),
+      Text('Your main goal', style: ZunoTextStyles.headingLarge(colors.text)),
       const SizedBox(height: ZunoSpacing.s12),
       for (final g in goals) ...<Widget>[
         _RichChoiceCard(
@@ -611,9 +605,8 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       const SizedBox(height: 4),
       Text(
         'Tap to adjust which days of the week you prefer.',
-        style: ZunoTextStyles.bodyMedium(
-          colors.textSecondary,
-        ).copyWith(fontSize: 12.5),
+        style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+            .copyWith(fontSize: 12.5),
       ),
       const SizedBox(height: ZunoSpacing.s8),
       Wrap(
@@ -645,9 +638,8 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       const SizedBox(height: 4),
       Text(
         'Pick how long you usually spend at the gym, or set your own custom time.',
-        style: ZunoTextStyles.bodyMedium(
-          colors.textSecondary,
-        ).copyWith(fontSize: 12.5),
+        style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+            .copyWith(fontSize: 12.5),
       ),
       const SizedBox(height: ZunoSpacing.s8),
       Wrap(
@@ -761,9 +753,7 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   List<Widget> _buildSplitAndGearStep(ZunoColors colors) {
     final recommended = PlannerRules.recommendedSplitsForDays(_daysPerWeek);
-    final options = _showAllSplits
-        ? PlannerRules.allSplitOptions
-        : recommended;
+    final options = _showAllSplits ? PlannerRules.allSplitOptions : recommended;
 
     return <Widget>[
       _unoBanner(
@@ -807,9 +797,8 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             _showAllSplits
                 ? 'Show only top $_daysPerWeek-day picks'
                 : 'See all workout splits',
-            style: ZunoTextStyles.bodyMedium(
-              colors.accentText,
-            ).copyWith(fontWeight: FontWeight.w700),
+            style: ZunoTextStyles.bodyMedium(colors.accentText)
+                .copyWith(fontWeight: FontWeight.w700),
           ),
         ),
       ),
@@ -864,9 +853,8 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                     Text(
                       eq.$3,
-                      style: ZunoTextStyles.bodyMedium(
-                        colors.textSecondary,
-                      ).copyWith(fontSize: 12.5),
+                      style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                          .copyWith(fontSize: 12.5),
                     ),
                   ],
                 ),
@@ -933,9 +921,8 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           children: <Widget>[
             Text(
               'Selected Split',
-              style: ZunoTextStyles.bodyMedium(
-                colors.textSecondary,
-              ).copyWith(fontSize: 12.5),
+              style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                  .copyWith(fontSize: 12.5),
             ),
             const SizedBox(height: 2),
             Text(
@@ -967,9 +954,8 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             const SizedBox(height: ZunoSpacing.s16),
             Text(
               'Daily Calorie & Protein Target',
-              style: ZunoTextStyles.bodyMedium(
-                colors.textSecondary,
-              ).copyWith(fontSize: 12.5),
+              style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                  .copyWith(fontSize: 12.5),
             ),
             const SizedBox(height: 2),
             Text(
@@ -979,9 +965,8 @@ final class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             const SizedBox(height: 4),
             Text(
               'Protein ${plan.proteinG.round()}g  •  Carbs ${plan.carbsG.round()}g  •  Fat ${plan.fatG.round()}g',
-              style: ZunoTextStyles.bodyMedium(
-                colors.positive,
-              ).copyWith(fontWeight: FontWeight.w600),
+              style: ZunoTextStyles.bodyMedium(colors.positive)
+                  .copyWith(fontWeight: FontWeight.w600),
             ),
           ],
         ),
@@ -1115,9 +1100,8 @@ final class _SplitChoiceCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             info.reason,
-            style: ZunoTextStyles.bodyMedium(
-              colors.textSecondary,
-            ).copyWith(height: 1.38),
+            style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                .copyWith(height: 1.38),
           ),
           const SizedBox(height: 10),
           Wrap(
@@ -1303,9 +1287,8 @@ final class _RichChoiceCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: ZunoTextStyles.bodyMedium(
-                    colors.textSecondary,
-                  ).copyWith(fontSize: 12.5),
+                  style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                      .copyWith(fontSize: 12.5),
                 ),
               ],
             ),
@@ -1341,9 +1324,8 @@ final class _TimeStepBtn extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           label,
-          style: ZunoTextStyles.bodyMedium(
-            colors.text,
-          ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+          style: ZunoTextStyles.bodyMedium(colors.text)
+              .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
         ),
       ),
     );

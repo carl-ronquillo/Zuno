@@ -186,10 +186,8 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
             const SizedBox(height: ZunoSpacing.s24),
             Text(
               LaunchTimeline.wordmark,
-              style: ZunoTextStyles.displayLarge(colors.text).copyWith(
-                letterSpacing: 4.5,
-                fontWeight: FontWeight.w900,
-              ),
+              style: ZunoTextStyles.displayLarge(colors.text)
+                  .copyWith(letterSpacing: 4.5, fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: ZunoSpacing.s8),
             Text(
@@ -379,9 +377,8 @@ final class _LaunchScreenState extends ConsumerState<LaunchScreen>
                       offset: Offset(0, (1.0 - tagIn) * 10),
                       child: Text(
                         'Train smarter. Lift stronger.',
-                        style: ZunoTextStyles.bodyMedium(
-                          colors.textSecondary,
-                        ).copyWith(letterSpacing: 0.4),
+                        style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                            .copyWith(letterSpacing: 0.4),
                       ),
                     ),
                   ),

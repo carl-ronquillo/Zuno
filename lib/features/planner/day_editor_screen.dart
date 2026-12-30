@@ -297,7 +297,9 @@ final class _PlanDayEditorScreenState
                                                   style:
                                                       ZunoTextStyles.bodyMedium(
                                                         colors.textSecondary,
-                                                      ).copyWith(fontSize: 12.5),
+                                                      ).copyWith(
+                                                        fontSize: 12.5,
+                                                      ),
                                                 ),
                                             ],
                                           ),
@@ -523,19 +525,15 @@ final class _StepperBox extends StatelessWidget {
         children: <Widget>[
           Text(
             label,
-            style: ZunoTextStyles.bodyMedium(
-              colors.textSecondary,
-            ).copyWith(fontSize: 11.5),
+            style: ZunoTextStyles.bodyMedium(colors.textSecondary)
+                .copyWith(fontSize: 11.5),
           ),
           const SizedBox(height: 4),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               _TinyStepBtn(icon: Icons.remove_rounded, onTap: onMinus),
-              Text(
-                valueText,
-                style: ZunoTextStyles.headingMedium(colors.text),
-              ),
+              Text(valueText, style: ZunoTextStyles.headingMedium(colors.text)),
               _TinyStepBtn(icon: Icons.add_rounded, onTap: onPlus),
             ],
           ),
@@ -606,7 +604,8 @@ final class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
     'abs',
   ];
 
-  String _cap(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
+  String _cap(String s) =>
+      s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
 
   @override
   Widget build(BuildContext context) {
@@ -684,9 +683,8 @@ final class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                             children: <Widget>[
                               Text(
                                 e.name,
-                                style: ZunoTextStyles.bodyLarge(
-                                  colors.text,
-                                ).copyWith(fontWeight: FontWeight.w600),
+                                style: ZunoTextStyles.bodyLarge(colors.text)
+                                    .copyWith(fontWeight: FontWeight.w600),
                               ),
                               Text(
                                 '${_cap(e.primaryMuscle)}  •  ${_cap(e.equipment)}  •  ${e.defaultRepMin}-${e.defaultRepMax} reps',
@@ -709,12 +707,12 @@ final class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                             ),
                             child: Text(
                               'Top Pick',
-                              style: ZunoTextStyles.bodyMedium(
-                                colors.accentText,
-                              ).copyWith(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style:
+                                  ZunoTextStyles.bodyMedium(colors.accentText)
+                                      .copyWith(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                             ),
                           ),
                       ],
