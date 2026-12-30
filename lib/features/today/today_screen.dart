@@ -12,6 +12,7 @@ import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/nutrition_repository.dart';
 import 'package:zuno/data/repositories/session_repository.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
+import 'package:zuno/features/today/today_hero_cards.dart';
 import 'package:zuno/features/tutorial/uno_tutorial_overlay.dart';
 
 /// Home tab: clear action-first layout inspired by Hevy & MacroFactor.
@@ -226,75 +227,11 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
         Text(greeting, style: ZunoTextStyles.headingLarge(colors.text)),
         const SizedBox(height: ZunoSpacing.s16),
         if (_activeWorkout != null) ...<Widget>[
-          Container(
-            padding: const EdgeInsets.all(ZunoSpacing.s16),
-            decoration: BoxDecoration(
-              color: colors.accent.withValues(alpha: colors.isDark ? 0.16 : 0.09),
-              borderRadius: ZunoRadius.mdBorder,
-              border: Border.all(color: colors.accent, width: 1.5),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Container(
-                      width: 9,
-                      height: 9,
-                      decoration: BoxDecoration(
-                        color: colors.accent,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'WORKOUT IN PROGRESS',
-                      style: ZunoTextStyles.labelMono(
-                        colors.accentText,
-                      ).copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '${now.difference(_activeWorkout!.session.startedAt).inMinutes.clamp(0, 999)}m',
-                      style: ZunoTextStyles.labelMono(colors.textSecondary),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  _activeWorkout!.session.title,
-                  style: ZunoTextStyles.headingLarge(colors.text),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${_activeWorkout!.completedSets} of ${_activeWorkout!.totalTargetSets} sets logged • Your progress is safely saved',
-                  style: ZunoTextStyles.bodyMedium(colors.textSecondary),
-                ),
-                const SizedBox(height: ZunoSpacing.s12),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      flex: 2,
-                      child: ZunoButton(
-                        label: 'Resume Workout',
-                        icon: Icons.play_arrow_rounded,
-                        compact: true,
-                        onPressed: () => _resumeActiveWorkout(_activeWorkout!),
-                      ),
-                    ),
-                    const SizedBox(width: ZunoSpacing.s8),
-                    Expanded(
-                      child: ZunoButton(
-                        label: 'Discard',
-                        compact: true,
-                        variant: ZunoButtonVariant.secondary,
-                        onPressed: () => _confirmDiscardActive(_activeWorkout!),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+          ActiveWorkoutResumeBanner(
+            activeWorkout: _activeWorkout!,
+            now: now,
+            onResume: () => _resumeActiveWorkout(_activeWorkout!),
+            onDiscard: () => _confirmDiscardActive(_activeWorkout!),
           ),
           const SizedBox(height: ZunoSpacing.s12),
         ],
@@ -326,7 +263,7 @@ final class _TodayScreenState extends ConsumerState<TodayScreen> {
           ),
           clipBehavior: Clip.antiAlias,
           child: CustomPaint(
-            painter: _AthleticHeroBackdropPainter(
+            painter: AthleticHeroBackdropPainter(
               accent: colors.accent,
               isDark: colors.isDark,
             ),
@@ -729,44 +666,4 @@ final class _MacroChip extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Bespoke geometric Olympic weight-plate arcs & subtle top-right studio glow
-/// for the Home hero card (100% original procedural art, crisp at all DPIs).
-final class _AthleticHeroBackdropPainter extends CustomPainter {
-  const _AthleticHeroBackdropPainter({
-    required this.accent,
-    required this.isDark,
-  });
-
-  final Color accent;
-  final bool isDark;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width * 0.92, size.height * 0.18);
-    canvas.drawCircle(
-      center,
-      size.width * 0.52,
-      Paint()
-        ..shader = RadialGradient(
-          colors: <Color>[
-            accent.withValues(alpha: isDark ? 0.16 : 0.10),
-            accent.withValues(alpha: 0),
-          ],
-        ).createShader(Rect.fromCircle(center: center, radius: size.width * 0.52)),
-    );
-    final ringPaint = Paint()
-      ..color = (isDark ? Colors.white : accent).withValues(
-        alpha: isDark ? 0.045 : 0.055,
-      )
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 6.0;
-    canvas.drawCircle(center, 58, ringPaint);
-    canvas.drawCircle(center, 92, ringPaint..strokeWidth = 2.0);
-  }
-
-  @override
-  bool shouldRepaint(covariant _AthleticHeroBackdropPainter oldDelegate) =>
-      oldDelegate.accent != accent || oldDelegate.isDark != isDark;
 }
