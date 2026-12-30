@@ -22,7 +22,7 @@ import 'package:zuno/features/coach/side_coach_sheet.dart';
 import 'package:zuno/features/tutorial/uno_tutorial_overlay.dart';
 
 void main() {
-  group('Editable plans, live sets, 3D gender default, and Coach Uno overlay', () {
+  group('Editable plans, live sets, 3D gender default, and Uno overlay', () {
     test('updatePlanExercise edits sets, rep range, and rest seconds', () async {
       final db = ZunoDatabase.inMemory();
       addTearDown(db.close);

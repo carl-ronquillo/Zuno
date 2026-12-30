@@ -10,7 +10,7 @@ import 'package:zuno/data/repositories/session_repository.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
 import 'package:zuno/domain/calorie_calculator.dart';
 
-/// Post-workout celebration summary with animated 3D Coach Uno, total weight
+/// Post-workout celebration summary with animated Uno, total weight
 /// lifted, personal records, duration, and optional cooldown walk card.
 final class SessionSummaryScreen extends ConsumerStatefulWidget {
   const SessionSummaryScreen({super.key, required this.sessionId});

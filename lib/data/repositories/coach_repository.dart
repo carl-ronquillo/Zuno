@@ -396,13 +396,13 @@ final class CoachRepository {
   static String _offlineRuleFallback(String prompt) {
     final p = prompt.toLowerCase();
     if (p.contains('stall') || p.contains('plateau') || p.contains('bench')) {
-      return 'Quick gym tip: If your lift has stalled for 3 sessions, run a 1-week lighter deload (drop weight about 15% and trim sets by a third), or swap to a fresh variation for 4 to 6 weeks.';
+      return 'Quick gym tip: If your lift has stalled for 3 sessions, run a 1-week lighter recovery week (drop weight about 15% and trim sets by a third), or swap to a fresh variation for 4 to 6 weeks.';
     }
     if (p.contains('protein')) {
       return 'Quick gym tip: Aim for 1.6 to 2.2 g of protein per kg of body weight each day, spread across 3 to 5 meals.';
     }
-    if (p.contains('deload')) {
-      return 'Quick gym tip: Take a lighter week when strength dips for 2+ sessions or joints feel beat up. Drop weights 10 to 15% and trim accessory sets for 5 to 7 days.';
+    if (p.contains('deload') || p.contains('recovery')) {
+      return 'Quick gym tip: Take a lighter recovery week when strength dips for 2+ sessions or joints feel beat up. Drop weights 10 to 15% and trim accessory sets for 5 to 7 days.';
     }
     return 'Uno needs an internet connection for custom answers. Your workouts, rest timer, and food logs keep working offline.';
   }

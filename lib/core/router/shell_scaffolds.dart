@@ -6,7 +6,7 @@ import 'package:zuno/core/widgets/zuno_components.dart';
 import 'package:zuno/core/widgets/zuno_fitness_logo.dart';
 
 /// Primary user navigation shell (Home, Workouts, Exercises, Food, Progress).
-/// Coach Uno is available globally from the side edge on every user screen.
+/// Uno is available globally from the side edge on every user screen.
 final class UserShellScaffold extends StatelessWidget {
   const UserShellScaffold({super.key, required this.navigationShell});
 

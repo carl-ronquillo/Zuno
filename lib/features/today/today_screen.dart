@@ -17,7 +17,7 @@ import 'package:zuno/features/tutorial/uno_tutorial_overlay.dart';
 
 /// Home tab: clear action-first layout inspired by Hevy & MacroFactor.
 /// Shows today's workout front-and-center, weekly consistency pills,
-/// daily calories & protein progress, and Coach Uno's weekly check-in.
+/// daily calories & protein progress, and Uno's weekly check-in.
 final class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
 
