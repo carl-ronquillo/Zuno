@@ -121,14 +121,17 @@ final class CoachTitleGenerator {
       return 'Hitting Daily Calories';
     }
 
-    var topic = best
-        .replaceFirst(
-          RegExp(
-            r'^(hey uno|hi uno|hello uno|uno|can you|could you|please|help me|tell me|what is|what are|whats|how do i|how to|how much|how many|how long|should i|i want to|i need to|why am i|why is|give me)\b[\s,:-]*',
-            caseSensitive: false,
-          ),
-          '',
-        )
+    final prefixPattern = RegExp(
+      r'^(hey uno|hi uno|hello uno|uno|can you|could you|please|help me|tell me|what is|what are|whats|how do i|how to|how much|how many|how long|should i|i want to|i need to|why am i|why is|give me)\b[\s,:-]*',
+      caseSensitive: false,
+    );
+    var topic = best;
+    while (true) {
+      final stripped = topic.replaceFirst(prefixPattern, '').trim();
+      if (stripped == topic || stripped.length < 4) break;
+      topic = stripped;
+    }
+    topic = topic
         .replaceFirst(RegExp(r'^(a|an|the)\b\s*', caseSensitive: false), '')
         .trim();
     if (topic.length < 4) topic = best;
