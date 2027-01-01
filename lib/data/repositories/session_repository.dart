@@ -646,4 +646,38 @@ final class SessionRepository {
     }
     return totals;
   }
+
+  /// Returns the most recent working-set timestamp per primary muscle over the
+  /// last 14 days so Muscle Freshness reflects actual elapsed recovery hours.
+  Future<Map<String, DateTime>> lastTrainedAtByMuscle() async {
+    final cutoff = DateTime.now().subtract(const Duration(days: 14));
+    final sessions =
+        await (db.select(db.workoutSessionsTable)..where(
+              (t) =>
+                  t.userId.equals(userId) &
+                  t.startedAt.isBiggerOrEqualValue(cutoff) &
+                  t.deletedAt.isNull(),
+            ))
+            .get();
+    final latestByMuscle = <String, DateTime>{};
+    for (final s in sessions) {
+      final exRows = await getSessionExercises(s.id);
+      for (final se in exRows) {
+        final sets = await getSetsForExercise(se.id);
+        final hardSets = sets.where((x) => !x.isWarmup).toList();
+        if (hardSets.isEmpty) continue;
+        final catalog = await workoutRepo.getExerciseBySlug(se.exerciseSlug);
+        final muscle = catalog?.primaryMuscle ?? 'chest';
+        var latest = s.endedAt ?? s.startedAt;
+        for (final st in hardSets) {
+          if (st.completedAt.isAfter(latest)) latest = st.completedAt;
+        }
+        final prev = latestByMuscle[muscle];
+        if (prev == null || latest.isAfter(prev)) {
+          latestByMuscle[muscle] = latest;
+        }
+      }
+    }
+    return latestByMuscle;
+  }
 }

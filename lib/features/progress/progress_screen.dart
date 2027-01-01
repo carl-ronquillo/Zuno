@@ -27,8 +27,10 @@ final class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   String _selectedLiftSlug = 'incline-dumbbell-press';
   List<SessionLiftSummary> _liftHistory = const <SessionLiftSummary>[];
   Map<String, int> _weeklySets = const <String, int>{};
+  Map<String, DateTime> _lastTrainedByMuscle = const <String, DateTime>{};
   List<BodyMetricsTableData> _metrics = const <BodyMetricsTableData>[];
   int _completedSessionsCount = 0;
+  int _weekStreak = 0;
   int _weeklyTarget = 14;
   bool _loading = true;
 
@@ -54,16 +56,22 @@ final class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final settings = await wRepo.getSettings();
     final history = await sRepo.recentLiftHistory(_selectedLiftSlug);
     final sets = await sRepo.weeklyHardSetsByMuscle();
+    final lastTrained = await sRepo.lastTrainedAtByMuscle();
     final metrics = await wRepo.listBodyMetrics();
     final sessions = await sRepo.listCompletedSessions();
+    final streak = RecoveryAndCheckinEngine.computeActiveWeekStreak(
+      sessions.map((s) => s.startedAt).toList(),
+    );
 
     if (mounted) {
       setState(() {
         _weeklyTarget = settings?.weeklyHardSetsTarget ?? 14;
         _liftHistory = history;
         _weeklySets = sets;
+        _lastTrainedByMuscle = lastTrained;
         _metrics = metrics;
         _completedSessionsCount = sessions.length;
+        _weekStreak = streak;
         _loading = false;
       });
     }
@@ -77,14 +85,24 @@ final class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final colors = ZunoColors.of(context);
     if (_loading) return const Center(child: DotScanner());
 
+    final now = DateTime.now();
     final pushPull = RecoveryAndCheckinEngine.pushToPullRatio(_weeklySets);
     final recoveryPctMap = <String, int>{
       for (final m in DotBodyMap.muscleClusters.keys)
-        m: RecoveryAndCheckinEngine.estimateMuscleRecovery(
-          muscle: m,
-          hardSets: _weeklySets[m] ?? 0,
-          hoursSinceSession: 36,
-        ).recoveryPct,
+        m: (() {
+          final hardSets = _weeklySets[m] ?? 0;
+          final lastAt = _lastTrainedByMuscle[m];
+          if (hardSets == 0 || lastAt == null) return 100;
+          final hoursElapsed = (now.difference(lastAt).inMinutes / 60.0).clamp(
+            0.5,
+            168.0,
+          );
+          return RecoveryAndCheckinEngine.estimateMuscleRecovery(
+            muscle: m,
+            hardSets: hardSets,
+            hoursSinceSession: hoursElapsed,
+          ).recoveryPct;
+        })(),
     };
     // Convert recovery % (100 = fresh) into fatigue intensity (0 = fresh, 1 = fatigued)
     final muscleHeat = <String, double>{
@@ -131,7 +149,13 @@ final class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               ),
               Expanded(
                 child: _MiniScore(
-                  label: 'Sets this week',
+                  label: 'Week streak',
+                  value: '${_weekStreak}w',
+                ),
+              ),
+              Expanded(
+                child: _MiniScore(
+                  label: 'Sets / wk',
                   value: '$totalWeeklySets',
                 ),
               ),

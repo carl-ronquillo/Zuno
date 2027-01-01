@@ -177,4 +177,35 @@ abstract final class RecoveryAndCheckinEngine {
     }
     return tips;
   }
+
+  /// Counts consecutive calendar weeks (Monday-Sunday) with at least one
+  /// completed workout, starting from this week (or last week if this week
+  /// hasn't been trained yet).
+  static int computeActiveWeekStreak(
+    List<DateTime> completedDates, {
+    DateTime? now,
+  }) {
+    if (completedDates.isEmpty) return 0;
+    final ref = now ?? DateTime.now();
+    DateTime mondayOf(DateTime d) {
+      final dateOnly = DateTime(d.year, d.month, d.day);
+      return dateOnly.subtract(Duration(days: dateOnly.weekday - 1));
+    }
+
+    final trainedWeeks = <DateTime>{
+      for (final d in completedDates) mondayOf(d),
+    };
+    var cursor = mondayOf(ref);
+    if (!trainedWeeks.contains(cursor)) {
+      cursor = cursor.subtract(const Duration(days: 7));
+      if (!trainedWeeks.contains(cursor)) return 0;
+    }
+
+    var streak = 0;
+    while (trainedWeeks.contains(cursor)) {
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 7));
+    }
+    return streak;
+  }
 }
