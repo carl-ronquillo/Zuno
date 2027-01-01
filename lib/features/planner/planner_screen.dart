@@ -8,6 +8,7 @@ import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/session_repository.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
 import 'package:zuno/domain/planner_rules.dart';
+import 'package:zuno/features/today/today_hero_cards.dart';
 
 /// Workouts & Routines tab inspired by Hevy & Strong:
 /// Quick-start empty workout, add custom workout days, see exercises inside
@@ -21,6 +22,7 @@ final class PlannerScreen extends ConsumerStatefulWidget {
 
 final class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   PlansTableData? _activePlan;
+  ActiveWorkoutSummary? _activeWorkout;
   List<PlanDaysTableData> _days = const <PlanDaysTableData>[];
   Map<String, List<String>> _dayExercisePreviews =
       const <String, List<String>>{};
@@ -63,15 +65,115 @@ final class _PlannerScreenState extends ConsumerState<PlannerScreen> {
       previews[day.id] = names;
     }
 
+    final activeWorkout = await ref
+        .read(sessionRepositoryProvider)
+        .getActiveInProgressSession();
+
     if (mounted) {
       setState(() {
         _userDaysPerWeek = settings?.trainingDaysPerWeek ?? 4;
         _templates = templates;
         _activePlan = active;
+        _activeWorkout = activeWorkout;
         _days = days;
         _dayExercisePreviews = previews;
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _resumeActiveWorkout(ActiveWorkoutSummary active) async {
+    final savedRoute = await SessionRepository.readActiveWorkoutRoute(
+      active.session.id,
+    );
+    if (!mounted) return;
+    final target =
+        (savedRoute != null &&
+            savedRoute.startsWith('/workout/${active.session.id}'))
+        ? savedRoute
+        : '/workout/${active.session.id}';
+    await context.push(target);
+    await _load();
+  }
+
+  Future<bool> _confirmDiscardActive(ActiveWorkoutSummary active) async {
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Discard saved workout?'),
+        content: Text(
+          active.completedSets > 0
+              ? 'You have ${active.completedSets} logged ${active.completedSets == 1 ? 'set' : 'sets'} in ${active.session.title}. Discarding will erase them.'
+              : 'Stop ${active.session.title} and remove it?',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Keep Workout'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(
+              'Discard',
+              style: TextStyle(color: ZunoColors.of(ctx).accent),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (discard == true) {
+      await ref
+          .read(sessionRepositoryProvider)
+          .discardSession(active.session.id);
+      await _load();
+      return true;
+    }
+    return false;
+  }
+
+  Future<void> _guardedStart(Future<String> Function() createSession) async {
+    final existing = _activeWorkout;
+    if (existing != null) {
+      final choice = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Workout already running'),
+          content: Text(
+            '${existing.session.title} is still in progress (${existing.completedSets} sets logged). Would you like to resume it or discard it and start fresh?',
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, 'cancel'),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, 'discard'),
+              child: Text(
+                'Discard & Start New',
+                style: TextStyle(color: ZunoColors.of(ctx).accent),
+              ),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, 'resume'),
+              child: const Text('Resume Workout'),
+            ),
+          ],
+        ),
+      );
+      if (choice == 'resume') {
+        await _resumeActiveWorkout(existing);
+        return;
+      }
+      if (choice != 'discard') return;
+      await ref
+          .read(sessionRepositoryProvider)
+          .discardSession(existing.session.id);
+    }
+
+    final sessionId = await createSession();
+    if (mounted) {
+      await context.push('/workout/$sessionId');
+      await _load();
     }
   }
 
@@ -234,18 +336,22 @@ final class _PlannerScreenState extends ConsumerState<PlannerScreen> {
         96,
       ),
       children: <Widget>[
+        if (_activeWorkout != null) ...<Widget>[
+          ActiveWorkoutResumeBanner(
+            activeWorkout: _activeWorkout!,
+            now: DateTime.now(),
+            onResume: () => _resumeActiveWorkout(_activeWorkout!),
+            onDiscard: () => _confirmDiscardActive(_activeWorkout!),
+          ),
+          const SizedBox(height: ZunoSpacing.s12),
+        ],
         // Quick Start Section (Hevy-style)
         ZunoButton(
           label: 'Start Empty Workout',
           icon: Icons.play_arrow_rounded,
-          onPressed: () async {
-            final sessionId = await ref
-                .read(sessionRepositoryProvider)
-                .startEmptySession();
-            if (context.mounted) {
-              await context.push('/workout/$sessionId');
-            }
-          },
+          onPressed: () => _guardedStart(
+            () => ref.read(sessionRepositoryProvider).startEmptySession(),
+          ),
         ),
         const SizedBox(height: ZunoSpacing.s8),
         Row(
@@ -373,14 +479,11 @@ final class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                       label: 'Start Workout',
                       icon: Icons.play_arrow_rounded,
                       compact: true,
-                      onPressed: () async {
-                        final sessionId = await ref
+                      onPressed: () => _guardedStart(
+                        () => ref
                             .read(sessionRepositoryProvider)
-                            .startSessionFromPlanDay(day);
-                        if (context.mounted) {
-                          await context.push('/workout/$sessionId');
-                        }
-                      },
+                            .startSessionFromPlanDay(day),
+                      ),
                     ),
                     const SizedBox(height: ZunoSpacing.s8),
                     Row(
