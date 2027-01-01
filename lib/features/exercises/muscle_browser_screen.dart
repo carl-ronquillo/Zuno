@@ -255,7 +255,7 @@ final class _MuscleBrowserScreenState
               for (final (eqSlug, eqLabel) in _equipmentOptions) ...<Widget>[
                 ZunoPillChip(
                   label: eqLabel,
-                  selected: _selectedEquipment == eqSlug && eqSlug != 'all',
+                  selected: _selectedEquipment == eqSlug,
                   onTap: () {
                     setState(() => _selectedEquipment = eqSlug);
                     _load();
@@ -267,9 +267,42 @@ final class _MuscleBrowserScreenState
           ),
         ),
         const SizedBox(height: ZunoSpacing.s12),
-        Text(
-          '${_items.length} ${_items.length == 1 ? 'exercise' : 'exercises'} found',
-          style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                _query.isNotEmpty
+                    ? '${_items.length} ${_items.length == 1 ? 'match' : 'matches'} for "$_query"'
+                    : '${_items.length} ${_titleCase(_selectedMuscle)} ${_items.length == 1 ? 'exercise' : 'exercises'}',
+                style: ZunoTextStyles.bodyMedium(colors.textSecondary),
+              ),
+            ),
+            if (_selectedEquipment != 'all' || _query.isNotEmpty || _tab != 0)
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  _searchCtrl.clear();
+                  setState(() {
+                    _query = '';
+                    _selectedEquipment = 'all';
+                    _tab = 0;
+                  });
+                  _load();
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  child: Text(
+                    'Reset filters',
+                    style: ZunoTextStyles.bodyMedium(colors.accentText)
+                        .copyWith(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+          ],
         ),
         const SizedBox(height: ZunoSpacing.s8),
         if (_loading)
