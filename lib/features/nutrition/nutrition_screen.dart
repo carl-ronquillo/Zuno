@@ -159,16 +159,29 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
       ),
     );
     if (ok == true) {
+      final parsedKcal = (double.tryParse(kcalCtrl.text) ?? 350).clamp(
+        0.0,
+        10000.0,
+      );
+      final parsedProt = (double.tryParse(protCtrl.text) ?? 0).clamp(
+        0.0,
+        1000.0,
+      );
+      final parsedCarbs = (double.tryParse(carbCtrl.text) ?? 0).clamp(
+        0.0,
+        1000.0,
+      );
+      final parsedFat = (double.tryParse(fatCtrl.text) ?? 0).clamp(0.0, 500.0);
       await ref
           .read(nutritionRepositoryProvider)
           .quickAddMacros(
             loggedOn: _iso(_date),
             mealType: mealType,
             label: labelCtrl.text.trim(),
-            kcal: double.tryParse(kcalCtrl.text) ?? 350,
-            proteinG: double.tryParse(protCtrl.text) ?? 0,
-            carbsG: double.tryParse(carbCtrl.text) ?? 0,
-            fatG: double.tryParse(fatCtrl.text) ?? 0,
+            kcal: parsedKcal,
+            proteinG: parsedProt,
+            carbsG: parsedCarbs,
+            fatG: parsedFat,
           );
       await _load();
     }
@@ -189,6 +202,16 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
     final targetP = _settings?.proteinTargetG ?? 150;
     final targetC = _settings?.carbsTargetG ?? 260;
     final targetF = _settings?.fatTargetG ?? 65;
+    final isToday = _iso(_date) == _iso(DateTime.now());
+    final kcalDiff = targetKcal - t.kcal.round();
+    final proteinLeft = (targetP - t.proteinG.round()).clamp(0, 999);
+    final remainingLine = kcalDiff >= 0
+        ? (proteinLeft > 0
+              ? '$kcalDiff cal left  •  ${proteinLeft}g protein to go'
+              : '$kcalDiff cal left  •  Protein goal hit!')
+        : (proteinLeft > 0
+              ? '${kcalDiff.abs()} cal over goal  •  ${proteinLeft}g protein left'
+              : 'Daily calories & protein hit (+${kcalDiff.abs()} cal)');
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -198,23 +221,41 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
         96,
       ),
       children: <Widget>[
-        // Date Navigation Row
+        // Date Navigation Row with quick jump back to Today
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
             IconButton(
               icon: Icon(Icons.chevron_left_rounded, color: colors.text),
+              tooltip: 'Previous day',
               onPressed: () {
                 setState(() => _date = _date.subtract(const Duration(days: 1)));
                 _load();
               },
             ),
-            Text(
-              _friendlyDay(_date),
-              style: ZunoTextStyles.headingLarge(colors.text),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  _friendlyDay(_date),
+                  style: ZunoTextStyles.headingLarge(colors.text),
+                ),
+                if (!isToday) ...<Widget>[
+                  const SizedBox(width: ZunoSpacing.s8),
+                  ZunoPillChip(
+                    label: 'Today',
+                    selected: true,
+                    onTap: () {
+                      setState(() => _date = DateTime.now());
+                      _load();
+                    },
+                  ),
+                ],
+              ],
             ),
             IconButton(
               icon: Icon(Icons.chevron_right_rounded, color: colors.text),
+              tooltip: 'Next day',
               onPressed: () {
                 setState(() => _date = _date.add(const Duration(days: 1)));
                 _load();
@@ -225,47 +266,91 @@ final class _NutritionScreenState extends ConsumerState<NutritionScreen> {
         const SizedBox(height: ZunoSpacing.s8),
         // Daily Calories & Macros Card
         ZunoCard(
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              DotRingGauge(
-                size: 132,
-                progress: targetKcal > 0 ? t.kcal / targetKcal : 0,
-                centerText: '${t.kcal.round()}',
-                subtitle: 'of $targetKcal cal',
+              Row(
+                children: <Widget>[
+                  DotRingGauge(
+                    size: 132,
+                    progress: targetKcal > 0 ? t.kcal / targetKcal : 0,
+                    centerText: '${t.kcal.round()}',
+                    subtitle: 'of $targetKcal cal',
+                  ),
+                  const SizedBox(width: ZunoSpacing.s16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        _MacroLine(
+                          label: 'Protein',
+                          cur: t.proteinG,
+                          target: targetP,
+                          barColor: colors.accent,
+                        ),
+                        const SizedBox(height: ZunoSpacing.s8),
+                        _MacroLine(
+                          label: 'Carbs',
+                          cur: t.carbsG,
+                          target: targetC,
+                          barColor: colors.positive,
+                        ),
+                        const SizedBox(height: ZunoSpacing.s8),
+                        _MacroLine(
+                          label: 'Fat',
+                          cur: t.fatG,
+                          target: targetF,
+                          barColor: colors.caution,
+                        ),
+                        const SizedBox(height: ZunoSpacing.s8),
+                        Text(
+                          'Fiber ${t.fiberG.round()}g  •  Sodium ${t.sodiumMg.round()}mg',
+                          style: ZunoTextStyles.bodyMedium(
+                            t.sodiumMg > 2300
+                                ? colors.caution
+                                : colors.textSecondary,
+                          ).copyWith(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: ZunoSpacing.s16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: ZunoSpacing.s12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: kcalDiff < -150
+                      ? colors.caution.withValues(alpha: 0.12)
+                      : (proteinLeft == 0
+                            ? colors.positive.withValues(alpha: 0.12)
+                            : colors.surface2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
                   children: <Widget>[
-                    _MacroLine(
-                      label: 'Protein',
-                      cur: t.proteinG,
-                      target: targetP,
-                      barColor: colors.accent,
+                    Icon(
+                      proteinLeft == 0
+                          ? Icons.check_circle_rounded
+                          : Icons.flag_rounded,
+                      size: 15,
+                      color: kcalDiff < -150
+                          ? colors.caution
+                          : (proteinLeft == 0
+                                ? colors.positive
+                                : colors.accentText),
                     ),
-                    const SizedBox(height: ZunoSpacing.s8),
-                    _MacroLine(
-                      label: 'Carbs',
-                      cur: t.carbsG,
-                      target: targetC,
-                      barColor: colors.positive,
-                    ),
-                    const SizedBox(height: ZunoSpacing.s8),
-                    _MacroLine(
-                      label: 'Fat',
-                      cur: t.fatG,
-                      target: targetF,
-                      barColor: colors.caution,
-                    ),
-                    const SizedBox(height: ZunoSpacing.s8),
-                    Text(
-                      'Fiber ${t.fiberG.round()}g  •  Sodium ${t.sodiumMg.round()}mg',
-                      style: ZunoTextStyles.bodyMedium(
-                        t.sodiumMg > 2300
-                            ? colors.caution
-                            : colors.textSecondary,
-                      ).copyWith(fontSize: 12),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        remainingLine,
+                        style: ZunoTextStyles.bodyMedium(
+                          colors.text,
+                        ).copyWith(fontSize: 12.5, fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ],
                 ),
