@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:zuno/core/theme/zuno_tokens.dart';
 import 'package:zuno/core/widgets/uno_tv_mascot.dart';
 import 'package:zuno/core/widgets/zuno_components.dart';
@@ -9,6 +10,7 @@ import 'package:zuno/data/database/zuno_database.dart';
 import 'package:zuno/data/repositories/session_repository.dart';
 import 'package:zuno/data/repositories/workout_repository.dart';
 import 'package:zuno/domain/calorie_calculator.dart';
+import 'package:zuno/domain/workout_summary_formatter.dart';
 
 /// Post-workout celebration summary with animated Uno, total weight
 /// lifted, personal records, duration, and optional cooldown walk card.
@@ -25,6 +27,7 @@ final class SessionSummaryScreen extends ConsumerStatefulWidget {
 final class _SessionSummaryScreenState
     extends ConsumerState<SessionSummaryScreen> {
   WorkoutSessionsTableData? _session;
+  int _completedSets = 0;
   bool _showTreadmillCard = true;
   double _bodyWeightKg = 75;
   bool _walkLogged = false;
@@ -36,9 +39,14 @@ final class _SessionSummaryScreenState
   }
 
   Future<void> _load() async {
-    final s = await ref
-        .read(sessionRepositoryProvider)
-        .getSession(widget.sessionId);
+    final sRepo = ref.read(sessionRepositoryProvider);
+    final s = await sRepo.getSession(widget.sessionId);
+    final exRows = await sRepo.getSessionExercises(widget.sessionId);
+    var totalSets = 0;
+    for (final ex in exRows) {
+      final sets = await sRepo.getSetsForExercise(ex.id);
+      totalSets += sets.length;
+    }
     final wRepo = ref.read(workoutRepositoryProvider);
     final settings = await wRepo.getSettings();
     final metrics = await wRepo.listBodyMetrics();
@@ -48,17 +56,35 @@ final class _SessionSummaryScreenState
     if (mounted) {
       setState(() {
         _session = s;
+        _completedSets = totalSets;
         _showTreadmillCard = settings?.treadmillPromptEnabled ?? true;
         _bodyWeightKg = latestWeight;
       });
     }
   }
 
+  Future<void> _shareSummary() async {
+    final s = _session;
+    final text = WorkoutSummaryFormatter.buildShareText(
+      title: s?.title ?? 'Workout',
+      totalVolumeKg: s?.totalVolumeKg ?? 0,
+      completedSets: _completedSets,
+      prCount: s?.prCount ?? 0,
+      durationSec: s?.durationSec ?? 0,
+    );
+    await SharePlus.instance.share(ShareParams(text: text));
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = ZunoColors.of(context);
     final s = _session;
-    final mins = ((s?.durationSec ?? 0) / 60).round();
+    final durationLabel = WorkoutSummaryFormatter.formatDuration(
+      s?.durationSec ?? 0,
+    );
+    final weightLabel = WorkoutSummaryFormatter.formatWeightKg(
+      s?.totalVolumeKg ?? 0,
+    );
     final estKcal12 = CalorieCalculator.estimateInclineWalkKcal(
       weightKg: _bodyWeightKg,
       minutes: 12,
@@ -107,19 +133,40 @@ final class _SessionSummaryScreenState
               ),
               const SizedBox(height: ZunoSpacing.s24),
               ZunoCard(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Column(
                   children: <Widget>[
-                    _StatCol(
-                      label: 'Total Weight',
-                      value: '${(s?.totalVolumeKg ?? 0).round()} kg',
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        _StatCol(label: 'Total Weight', value: weightLabel),
+                        _StatCol(
+                          label: 'New PRs',
+                          value: '$prCount',
+                          highlight: prCount > 0,
+                        ),
+                        _StatCol(label: 'Time', value: durationLabel),
+                      ],
                     ),
-                    _StatCol(
-                      label: 'New PRs',
-                      value: '$prCount',
-                      highlight: prCount > 0,
-                    ),
-                    _StatCol(label: 'Time', value: '$mins min'),
+                    if (_completedSets > 0) ...<Widget>[
+                      const SizedBox(height: ZunoSpacing.s12),
+                      Divider(color: colors.line, height: 1),
+                      const SizedBox(height: ZunoSpacing.s8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Text(
+                            'Sets logged',
+                            style: ZunoTextStyles.bodyMedium(
+                              colors.textSecondary,
+                            ),
+                          ),
+                          Text(
+                            '$_completedSets ${_completedSets == 1 ? 'set' : 'sets'}',
+                            style: ZunoTextStyles.headingMedium(colors.text),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -194,6 +241,13 @@ final class _SessionSummaryScreenState
                 ),
               ],
               const Spacer(),
+              ZunoButton(
+                label: 'Share Summary',
+                icon: Icons.ios_share_rounded,
+                variant: ZunoButtonVariant.secondary,
+                onPressed: _shareSummary,
+              ),
+              const SizedBox(height: ZunoSpacing.s8),
               ZunoButton(
                 label: 'Back to Home',
                 icon: Icons.home_rounded,
